@@ -1,14 +1,27 @@
-import { applyViewport, renderShell, renderWorkspace } from './render.js';
+import { bindCardController } from './card-controller.js';
 import { clampZoom } from './geometry.js';
-import { createSeedWorkspace, normalizeWorkspace } from './state.js';
+import { createHistory } from './history.js';
+import {
+  applyViewport,
+  renderConnections,
+  renderLayers,
+  renderShell,
+  renderWorkspace,
+} from './render.js';
+import { createSeedWorkspace, normalizeWorkspace, upsertCard } from './state.js';
 import { bindViewportController } from './viewport-controller.js';
 
 export function createCanvasApp(root) {
   const elements = renderShell(root);
   let workspace = createSeedWorkspace();
   let selection = null;
+  let interactionMode = 'idle';
+  const history = createHistory(50);
 
   const render = () => renderWorkspace(elements, workspace, selection);
+  const updateUndoButton = () => {
+    elements.undoButton.disabled = history.size() === 0;
+  };
   render();
 
   elements.addCardButton.addEventListener('click', () => {
@@ -27,6 +40,30 @@ export function createCanvasApp(root) {
 
   const controllerApi = {
     getWorkspace: () => workspace,
+    getInteractionMode: () => interactionMode,
+    setInteractionMode(mode) {
+      interactionMode = mode;
+    },
+    showToast(message) {
+      elements.toast.textContent = message;
+      elements.toast.hidden = false;
+    },
+    setSelection(next, rerender = true) {
+      selection = next === null ? null : structuredClone(next);
+      if (rerender) {
+        render();
+        return;
+      }
+
+      for (const cardElement of elements.cardsLayer.querySelectorAll('[data-card-id]')) {
+        cardElement.classList.toggle(
+          'is-selected',
+          selection?.type === 'card' && selection.id === cardElement.dataset.cardId,
+        );
+      }
+      renderConnections(elements, workspace, selection);
+      renderLayers(elements, workspace, selection);
+    },
     updateViewport(viewport) {
       workspace = {
         ...workspace,
@@ -40,9 +77,34 @@ export function createCanvasApp(root) {
     },
     // Viewport movement is intentionally excluded from Ctrl+Z history.
     commitViewport() {},
+    previewCard(card) {
+      workspace = upsertCard(workspace, card);
+      const cardElement = elements.cardsLayer.querySelector(
+        `[data-card-id="${CSS.escape(card.id)}"]`,
+      );
+      if (cardElement) {
+        cardElement.style.left = `${card.x}px`;
+        cardElement.style.top = `${card.y}px`;
+        cardElement.style.zIndex = String(card.zIndex);
+      }
+      renderConnections(elements, workspace, selection);
+    },
+    finishPreview(command) {
+      history.push(command);
+      renderLayers(elements, workspace, selection);
+      updateUndoButton();
+    },
+    commitWorkspace(next, command) {
+      workspace = normalizeWorkspace(structuredClone(next));
+      history.push(command);
+      render();
+      updateUndoButton();
+    },
   };
 
   bindViewportController(elements, controllerApi);
+  bindCardController(root, elements, controllerApi);
+  updateUndoButton();
   if (import.meta.env.DEV) window.__canvasApp = publicApi;
   return publicApi;
 }
