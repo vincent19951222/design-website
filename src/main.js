@@ -1,4 +1,5 @@
 import './styles/canvas.css';
+import { createCanvasApp } from './canvas/app.js';
 
 const root = document.querySelector('#app');
-root.innerHTML = '<main class="boot-screen">Infinite Canvas Learning Lab</main>';
+createCanvasApp(root);
