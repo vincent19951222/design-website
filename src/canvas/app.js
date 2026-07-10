@@ -1,4 +1,5 @@
 import { applyViewport, renderShell, renderWorkspace } from './render.js';
+import { clampZoom } from './geometry.js';
 import { createSeedWorkspace, normalizeWorkspace } from './state.js';
 import { bindViewportController } from './viewport-controller.js';
 
@@ -15,23 +16,33 @@ export function createCanvasApp(root) {
     elements.addCardButton.classList.toggle('is-active', !elements.templatePicker.hidden);
   });
 
-  const api = {
+  const publicApi = {
     getState: () => structuredClone(workspace),
     getSelection: () => (selection === null ? null : structuredClone(selection)),
-    getWorkspace: () => workspace,
-    updateViewport(viewport) {
-      workspace = structuredClone({ ...workspace, viewport });
-      applyViewport(elements, workspace.viewport);
-    },
-    // Viewport movement is intentionally excluded from Ctrl+Z history.
-    commitViewport() {},
     replaceState(nextWorkspace) {
       workspace = normalizeWorkspace(structuredClone(nextWorkspace));
       render();
     },
   };
 
-  bindViewportController(elements, api);
-  if (import.meta.env.DEV) window.__canvasApp = api;
-  return api;
+  const controllerApi = {
+    getWorkspace: () => workspace,
+    updateViewport(viewport) {
+      workspace = {
+        ...workspace,
+        viewport: {
+          panX: Number.isFinite(viewport.panX) ? viewport.panX : workspace.viewport.panX,
+          panY: Number.isFinite(viewport.panY) ? viewport.panY : workspace.viewport.panY,
+          zoom: Number.isFinite(viewport.zoom) ? clampZoom(viewport.zoom) : workspace.viewport.zoom,
+        },
+      };
+      applyViewport(elements, workspace.viewport);
+    },
+    // Viewport movement is intentionally excluded from Ctrl+Z history.
+    commitViewport() {},
+  };
+
+  bindViewportController(elements, controllerApi);
+  if (import.meta.env.DEV) window.__canvasApp = publicApi;
+  return publicApi;
 }

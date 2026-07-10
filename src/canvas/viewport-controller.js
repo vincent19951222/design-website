@@ -6,7 +6,9 @@ export function bindViewportController(elements, api) {
   elements.viewport.addEventListener('pointerdown', (event) => {
     if (
       event.button !== 0 ||
-      event.target.closest('.canvas-card, .connection, .canvas-connection, .zoom-dock')
+      event.target.closest(
+        '.canvas-card, .connection, .canvas-connection, .template-picker, .zoom-dock, .canvas-toast, button, input, [contenteditable]',
+      )
     ) {
       return;
     }
@@ -48,6 +50,8 @@ export function bindViewportController(elements, api) {
   elements.viewport.addEventListener(
     'wheel',
     (event) => {
+      if (event.deltaY === 0) return;
+
       event.preventDefault();
       const before = structuredClone(api.getWorkspace().viewport);
       const rect = elements.viewport.getBoundingClientRect();

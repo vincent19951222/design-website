@@ -39,3 +39,39 @@ test('supports zoom in and fit viewport controls', async ({ page }) => {
   expect(fitted).toBeGreaterThanOrEqual(0.15);
   expect(fitted).toBeLessThanOrEqual(1);
 });
+
+test('keeps controller state methods out of the public API', async ({ page }) => {
+  await page.goto('/');
+
+  const publicMethods = await page.evaluate(() => Object.keys(window.__canvasApp).sort());
+
+  expect(publicMethods).toEqual(['getSelection', 'getState', 'replaceState']);
+});
+
+test('does not pan while dragging template picker controls', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-action="add-card"]').click();
+
+  const before = await page.evaluate(() => window.__canvasApp.getState().viewport);
+  const optionBox = await page.locator('[data-template-type]').first().boundingBox();
+  await page.mouse.move(optionBox.x + optionBox.width / 2, optionBox.y + optionBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    optionBox.x + optionBox.width / 2 + 20,
+    optionBox.y + optionBox.height / 2 + 10,
+  );
+  await page.mouse.up();
+
+  const headingBox = await page.locator('.template-picker-heading').boundingBox();
+  await page.mouse.move(headingBox.x + headingBox.width / 2, headingBox.y + headingBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    headingBox.x + headingBox.width / 2 + 20,
+    headingBox.y + headingBox.height / 2 + 10,
+  );
+  await page.mouse.up();
+  const after = await page.evaluate(() => window.__canvasApp.getState().viewport);
+
+  expect(after.panX).toBe(before.panX);
+  expect(after.panY).toBe(before.panY);
+});
