@@ -818,7 +818,7 @@ input:focus-visible {
   background: var(--cream-dark);
 }
 
-.zoom-dock [data-zoom-value] {
+.zoom-dock [data-zoom-label] {
   min-width: 45px;
   color: var(--blue);
 }

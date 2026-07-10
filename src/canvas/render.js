@@ -125,7 +125,7 @@ export function renderShell(root) {
       <section class="canvas-viewport" data-testid="canvas-viewport" aria-label="无限画布">
         <div class="dot-grid" aria-hidden="true"></div>
         <div class="canvas-world">
-          <svg class="canvas-connections" viewBox="0 0 2400 1600" aria-label="卡片连线"></svg>
+          <svg class="canvas-connections" data-connections-svg viewBox="0 0 2400 1600" aria-label="卡片连线"></svg>
           <div class="cards-layer"></div>
         </div>
 
@@ -148,10 +148,10 @@ export function renderShell(root) {
 
         <nav class="zoom-dock" aria-label="画布缩放">
           <button type="button" data-action="zoom-out" aria-label="缩小">−</button>
-          <span data-zoom-value>85%</span>
+          <span data-zoom-label>85%</span>
           <button type="button" data-action="zoom-in" aria-label="放大">＋</button>
           <span class="zoom-divider" aria-hidden="true"></span>
-          <button type="button" data-action="fit" aria-label="适应视图">⌗</button>
+          <button type="button" data-action="zoom-fit" aria-label="适应视图">⌗</button>
           <button class="zoom-save" type="button" data-action="save" aria-label="保存">保存</button>
         </nav>
 
@@ -175,10 +175,10 @@ export function renderShell(root) {
     viewport: app.querySelector('[data-testid="canvas-viewport"]'),
     grid: app.querySelector('.dot-grid'),
     world: app.querySelector('.canvas-world'),
-    connections: app.querySelector('.canvas-connections'),
+    connectionsSvg: app.querySelector('[data-connections-svg]'),
     cardsLayer: app.querySelector('.cards-layer'),
     templatePicker: app.querySelector('.template-picker'),
-    zoomValue: app.querySelector('[data-zoom-value]'),
+    zoomLabel: app.querySelector('[data-zoom-label]'),
     toast: app.querySelector('.canvas-toast'),
   };
 }
@@ -210,7 +210,7 @@ export function renderCards(elements, workspace, selection) {
 
 export function renderConnections(elements, workspace, selection) {
   const cards = new Map(workspace.cards.map((card) => [card.id, card]));
-  elements.connections.innerHTML = workspace.connections
+  elements.connectionsSvg.innerHTML = workspace.connections
     .map((connection) => {
       const source = cards.get(connection.from);
       const target = cards.get(connection.to);
@@ -251,7 +251,7 @@ export function applyViewport(elements, viewport) {
   elements.world.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
   elements.grid.style.backgroundPosition = `${panX}px ${panY}px`;
   elements.grid.style.backgroundSize = `${24 * zoom}px ${24 * zoom}px`;
-  elements.zoomValue.textContent = `${Math.round(zoom * 100)}%`;
+  elements.zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
   elements.minimapViewport.style.transform = `translate(${Math.max(4, 18 - panX / 40)}px, ${Math.max(4, 13 - panY / 40)}px)`;
 }
 

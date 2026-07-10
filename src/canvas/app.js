@@ -15,11 +15,10 @@ export function createCanvasApp(root) {
   });
 
   const api = {
-    getState: () => workspace,
-    getSelection: () => selection,
-    replaceState(nextWorkspace, nextSelection = null) {
-      workspace = nextWorkspace;
-      selection = nextSelection;
+    getState: () => structuredClone(workspace),
+    getSelection: () => (selection === null ? null : structuredClone(selection)),
+    replaceState(nextWorkspace) {
+      workspace = structuredClone(nextWorkspace);
       render();
     },
   };
