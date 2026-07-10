@@ -47,6 +47,7 @@ export function bindCardController(root, elements, api) {
   });
 
   elements.cardsLayer.addEventListener('pointerdown', (event) => {
+    if (drag) return;
     if (api.getInteractionMode() === 'connecting') return;
     if (event.button !== 0) return;
     if (
@@ -89,20 +90,26 @@ export function bindCardController(root, elements, api) {
   });
 
   const finishDrag = (event) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
+    if (!drag) return;
+    if (Number.isFinite(event.pointerId) && event.pointerId !== drag.pointerId) return;
 
-    const after = api.getWorkspace().cards.find((card) => card.id === drag.before.id);
+    const finishedDrag = drag;
+    drag = null;
+    const after = api
+      .getWorkspace()
+      .cards.find((card) => card.id === finishedDrag.before.id);
     api.finishPreview({
       entity: 'card',
-      id: drag.before.id,
-      before: drag.before,
+      id: finishedDrag.before.id,
+      before: finishedDrag.before,
       after,
     });
-    drag = null;
   };
 
   elements.cardsLayer.addEventListener('pointerup', finishDrag);
   elements.cardsLayer.addEventListener('pointercancel', finishDrag);
+  elements.cardsLayer.addEventListener('lostpointercapture', finishDrag);
+  window.addEventListener('blur', finishDrag);
 
   elements.cardsLayer.addEventListener('click', (event) => {
     const deleteButton = event.target.closest(

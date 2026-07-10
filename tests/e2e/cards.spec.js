@@ -3,6 +3,17 @@ import { expect, test } from '@playwright/test';
 test('creates a selected card at viewport center', async ({ page }) => {
   await page.goto('/');
 
+  const expectedCenter = await page.evaluate(() => {
+    const viewport = window.__canvasApp.getState().viewport;
+    const rect = document
+      .querySelector('[data-testid="canvas-viewport"]')
+      .getBoundingClientRect();
+    return {
+      x: (rect.width / 2 - viewport.panX) / viewport.zoom,
+      y: (rect.height / 2 - viewport.panY) / viewport.zoom,
+    };
+  });
+
   await page.locator('[data-action="add-card"]').click();
   await page.locator('[data-template-type="basic"]').click();
 
@@ -15,6 +26,8 @@ test('creates a selected card at viewport center', async ({ page }) => {
 
   expect(result.selection?.type).toBe('card');
   expect(result.card?.type).toBe('basic');
+  expect(result.card.x + result.card.width / 2).toBeCloseTo(expectedCenter.x, 1);
+  expect(result.card.y + result.card.height / 2).toBeCloseTo(expectedCenter.y, 1);
 });
 
 test('drags a card in world coordinates and raises z-index', async ({ page }) => {
@@ -40,9 +53,157 @@ test('drags a card in world coordinates and raises z-index', async ({ page }) =>
     };
   });
 
-  expect(result.card.x).toBeGreaterThan(before.x);
-  expect(result.card.y).toBeGreaterThan(before.y);
+  const zoom = await page.evaluate(() => window.__canvasApp.getState().viewport.zoom);
+  expect(result.card.x - before.x).toBeCloseTo(80 / zoom, 1);
+  expect(result.card.y - before.y).toBeCloseTo(50 / zoom, 1);
   expect(result.card.zIndex).toBe(result.highestZIndex);
+});
+
+test('finishes a drag once on lost capture or blur and allows the next drag', async ({ page }) => {
+  await page.addInitScript(() => {
+    const clone = window.structuredClone.bind(window);
+    window.__cardDragHistoryCount = 0;
+    window.structuredClone = (value, options) => {
+      if (
+        value?.entity === 'card' &&
+        value.id === 'card-welcome' &&
+        value.before &&
+        value.after
+      ) {
+        window.__cardDragHistoryCount += 1;
+      }
+      return clone(value, options);
+    };
+  });
+  await page.goto('/');
+
+  const dragCard = async (dx, dy, finish) => {
+    const box = await page
+      .locator('[data-card-id="card-welcome"] .card-toolbar')
+      .boundingBox();
+    await page.evaluate(() => {
+      document.addEventListener(
+        'pointerdown',
+        (event) => {
+          window.__cardDragPointerId = event.pointerId;
+        },
+        { capture: true, once: true },
+      );
+    });
+    await page.mouse.move(box.x + 30, box.y + 15);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 30 + dx, box.y + 15 + dy);
+    await page.evaluate((eventType) => {
+      if (eventType === 'blur') {
+        window.dispatchEvent(new Event('blur'));
+        return;
+      }
+      document
+        .querySelector('[data-card-id="card-welcome"]')
+        .dispatchEvent(
+          new PointerEvent('lostpointercapture', {
+            bubbles: true,
+            pointerId: window.__cardDragPointerId,
+          }),
+        );
+    }, finish);
+  };
+
+  const before = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  await dragCard(40, 20, 'lostpointercapture');
+  expect(await page.evaluate(() => window.__cardDragHistoryCount)).toBe(1);
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.__cardDragHistoryCount)).toBe(1);
+
+  const afterLostCapture = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  expect(afterLostCapture.x).toBeGreaterThan(before.x);
+
+  await dragCard(35, 25, 'blur');
+  expect(await page.evaluate(() => window.__cardDragHistoryCount)).toBe(2);
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.__cardDragHistoryCount)).toBe(2);
+
+  const afterBlur = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  expect(afterBlur.x).toBeGreaterThan(afterLostCapture.x);
+  expect(afterBlur.y).toBeGreaterThan(afterLostCapture.y);
+});
+
+test('updates only connections related to the dragged card', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const workspace = window.__canvasApp.getState();
+    const third = structuredClone(workspace.cards[0]);
+    third.id = 'card-third';
+    third.x = 1100;
+    third.y = 220;
+    const fourth = structuredClone(workspace.cards[1]);
+    fourth.id = 'card-fourth';
+    fourth.x = 1450;
+    fourth.y = 520;
+    workspace.cards.push(third, fourth);
+    workspace.connections.push({
+      id: 'connection-unrelated',
+      from: third.id,
+      to: fourth.id,
+      color: 'red',
+    });
+    window.__canvasApp.replaceState(workspace);
+    window.__unrelatedConnectionPath = document.querySelector(
+      '[data-connection-id="connection-unrelated"]',
+    );
+    window.__relatedConnectionPathBefore = document
+      .querySelector('[data-connection-id="connection-welcome"]')
+      .getAttribute('d');
+  });
+
+  const toolbarBox = await page
+    .locator('[data-card-id="card-welcome"] .card-toolbar')
+    .boundingBox();
+  await page.mouse.move(toolbarBox.x + 30, toolbarBox.y + 15);
+  await page.mouse.down();
+  await page.mouse.move(toolbarBox.x + 110, toolbarBox.y + 65);
+  await page.mouse.up();
+
+  const result = await page.evaluate(() => ({
+    unrelatedPathPreserved:
+      window.__unrelatedConnectionPath ===
+      document.querySelector('[data-connection-id="connection-unrelated"]'),
+    relatedPathChanged:
+      window.__relatedConnectionPathBefore !==
+      document.querySelector('[data-connection-id="connection-welcome"]').getAttribute('d'),
+  }));
+  expect(result.unrelatedPathPreserved).toBe(true);
+  expect(result.relatedPathChanged).toBe(true);
+});
+
+test('replaceState clears selection and history', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-action="add-card"]').click();
+  await page.locator('[data-template-type="basic"]').click();
+  await expect(page.locator('[data-action="undo"]')).toBeEnabled();
+
+  const result = await page.evaluate(() => {
+    const selectedId = window.__canvasApp.getSelection().id;
+    const replacement = window.__canvasApp.getState();
+    replacement.cards = replacement.cards.filter((card) => card.id !== selectedId);
+    replacement.connections = replacement.connections.filter(
+      (connection) => connection.from !== selectedId && connection.to !== selectedId,
+    );
+    window.__canvasApp.replaceState(replacement);
+    return {
+      selection: window.__canvasApp.getSelection(),
+      undoDisabled: document.querySelector('[data-action="undo"]').disabled,
+    };
+  });
+
+  expect(result.selection).toBeNull();
+  expect(result.undoDisabled).toBe(true);
 });
 
 test('deletes a card after confirmation', async ({ page }) => {
@@ -56,4 +217,9 @@ test('deletes a card after confirmation', async ({ page }) => {
     .click();
 
   await expect(page.locator('[data-card-id="card-welcome"]')).toHaveCount(0);
+  const workspace = await page.evaluate(() => window.__canvasApp.getState());
+  expect(workspace.cards.some((card) => card.id === 'card-welcome')).toBe(false);
+  expect(
+    workspace.connections.some((connection) => connection.id === 'connection-welcome'),
+  ).toBe(false);
 });

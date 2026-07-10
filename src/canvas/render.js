@@ -227,6 +227,21 @@ export function renderConnections(elements, workspace, selection) {
     .join('');
 }
 
+export function updateCardConnections(elements, workspace, cardId) {
+  const cards = new Map(workspace.cards.map((card) => [card.id, card]));
+  for (const connection of workspace.connections) {
+    if (connection.from !== cardId && connection.to !== cardId) continue;
+
+    const source = cards.get(connection.from);
+    const target = cards.get(connection.to);
+    const path = elements.connectionsSvg.querySelector(
+      `[data-connection-id="${CSS.escape(connection.id)}"]`,
+    );
+    if (!path || !source || !target || source.hidden || target.hidden) continue;
+    path.setAttribute('d', connectionPath(source, target));
+  }
+}
+
 export function renderLayers(elements, workspace, selection) {
   const ordered = [...workspace.cards].sort((a, b) => b.zIndex - a.zIndex);
   elements.layerCount.textContent = String(ordered.length).padStart(2, '0');

@@ -3,10 +3,10 @@ import { clampZoom } from './geometry.js';
 import { createHistory } from './history.js';
 import {
   applyViewport,
-  renderConnections,
   renderLayers,
   renderShell,
   renderWorkspace,
+  updateCardConnections,
 } from './render.js';
 import { createSeedWorkspace, normalizeWorkspace, upsertCard } from './state.js';
 import { bindViewportController } from './viewport-controller.js';
@@ -34,6 +34,9 @@ export function createCanvasApp(root) {
     getSelection: () => (selection === null ? null : structuredClone(selection)),
     replaceState(nextWorkspace) {
       workspace = normalizeWorkspace(structuredClone(nextWorkspace));
+      history.clear();
+      selection = null;
+      updateUndoButton();
       render();
     },
   };
@@ -61,7 +64,12 @@ export function createCanvasApp(root) {
           selection?.type === 'card' && selection.id === cardElement.dataset.cardId,
         );
       }
-      renderConnections(elements, workspace, selection);
+      for (const path of elements.connectionsSvg.querySelectorAll('[data-connection-id]')) {
+        path.classList.toggle(
+          'is-selected',
+          selection?.type === 'connection' && selection.id === path.dataset.connectionId,
+        );
+      }
       renderLayers(elements, workspace, selection);
     },
     updateViewport(viewport) {
@@ -87,7 +95,7 @@ export function createCanvasApp(root) {
         cardElement.style.top = `${card.y}px`;
         cardElement.style.zIndex = String(card.zIndex);
       }
-      renderConnections(elements, workspace, selection);
+      updateCardConnections(elements, workspace, card.id);
     },
     finishPreview(command) {
       history.push(command);
