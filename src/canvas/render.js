@@ -37,6 +37,11 @@ function isSelected(selection, type, id) {
   return selection?.id === id && (!selection.type || selection.type === type);
 }
 
+function safeImageSource(value) {
+  const source = String(value ?? '').trim();
+  return /^(data:image\/|https?:\/\/)/i.test(source) ? source : '';
+}
+
 export function cardContent(card) {
   const content = card.content ?? {};
 
@@ -48,8 +53,9 @@ export function cardContent(card) {
         ${editable('p', 'author', content.author, 'card-author')}
       `;
     case 'image': {
-      const image = content.imageDataUrl
-        ? `<img src="${escapeHtml(content.imageDataUrl)}" alt="${escapeHtml(content.alt)}">`
+      const imageSource = safeImageSource(content.imageDataUrl);
+      const image = imageSource
+        ? `<img src="${escapeHtml(imageSource)}" alt="${escapeHtml(content.alt)}">`
         : '<span class="image-placeholder"><b>＋</b> 放入一张图片</span>';
       return `
         <div class="image-zone" data-image-zone>${image}</div>

@@ -1,5 +1,5 @@
 import { renderShell, renderWorkspace } from './render.js';
-import { createSeedWorkspace } from './state.js';
+import { createSeedWorkspace, normalizeWorkspace } from './state.js';
 
 export function createCanvasApp(root) {
   const elements = renderShell(root);
@@ -18,7 +18,7 @@ export function createCanvasApp(root) {
     getState: () => structuredClone(workspace),
     getSelection: () => (selection === null ? null : structuredClone(selection)),
     replaceState(nextWorkspace) {
-      workspace = structuredClone(nextWorkspace);
+      workspace = normalizeWorkspace(structuredClone(nextWorkspace));
       render();
     },
   };
