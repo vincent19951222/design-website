@@ -249,6 +249,38 @@ test('edits card text without dragging', async ({ page }) => {
   expect(after.y).toBe(before.y);
 });
 
+test('persists and undoes link URL edits', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-action="add-card"]').click();
+  await page.locator('[data-template-type="link"]').click();
+
+  const card = page.locator('.canvas-card.is-selected');
+  const cardId = await card.getAttribute('data-card-id');
+  const persistedCard = page.locator(`[data-card-id="${cardId}"]`);
+  const url = persistedCard.locator('[data-field="url"]');
+  const originalUrl = await url.inputValue();
+
+  await url.fill('https://example.org/first');
+  await url.press('Tab');
+  expect(
+    await page.evaluate((id) =>
+      window.__canvasApp.getState().cards.find((item) => item.id === id).content.url,
+    cardId),
+  ).toBe('https://example.org/first');
+
+  await page.locator('[data-action="undo"]').click();
+  await expect(url).toHaveValue(originalUrl);
+
+  await url.fill('https://example.org/saved');
+  await url.press('Tab');
+  await page.locator('[data-action="save"]').click();
+  await page.reload();
+
+  await expect(
+    page.locator(`[data-card-id="${cardId}"] [data-field="url"]`),
+  ).toHaveValue('https://example.org/saved');
+});
+
 test('resizes a card', async ({ page }) => {
   await page.goto('/');
 

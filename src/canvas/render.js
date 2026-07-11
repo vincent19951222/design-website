@@ -130,7 +130,7 @@ export function renderShell(root) {
             <div class="minimap-viewport" data-minimap-viewport></div>
           </div>
         </div>
-        <p class="panel-hint"><kbd>Space</kbd> 拖动画布 · <kbd>⌘</kbd> 多选</p>
+        <p class="panel-hint">空白处拖动画布 · 滚轮缩放</p>
       </aside>
 
       <section class="canvas-viewport" data-testid="canvas-viewport" aria-label="无限画布">

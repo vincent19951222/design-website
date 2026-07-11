@@ -276,6 +276,37 @@ export function bindCardController(root, elements, api) {
     });
   });
 
+  elements.cardsLayer.addEventListener('change', (event) => {
+    const fieldElement = event.target.closest('input[data-field]');
+    const cardElement = fieldElement?.closest('[data-card-id]');
+    const field = fieldElement?.dataset.field;
+    const current = api
+      .getWorkspace()
+      .cards.find((card) => card.id === cardElement?.dataset.cardId);
+    if (!fieldElement || !field || !current || current.content?.[field] === fieldElement.value) {
+      return;
+    }
+
+    const after = {
+      ...current,
+      content: {
+        ...current.content,
+        [field]: fieldElement.value,
+      },
+    };
+    api.previewCard(after);
+    api.finishPreview(
+      {
+        entity: 'card',
+        id: after.id,
+        before: current,
+        beforePatch: { content: { [field]: current.content?.[field] } },
+        after,
+      },
+      { refreshLayers: false },
+    );
+  });
+
   elements.cardsLayer.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && editing?.element === event.target) {
       event.preventDefault();
