@@ -22,6 +22,10 @@ npm run build
 
 Visual regression covers the clean canvas at 1024x720, 1280x720, and 1440x900, plus the template picker at 1280x720.
 
+### Visual regression environment
+
+The approved pixel baselines use Playwright's bundled Chromium on Windows with the exact self-hosted Fontsource versions pinned in `package.json`. Linux and macOS font rasterization are not treated as pixel-identical; running visual regression on either platform requires explicitly generating, reviewing, and approving a platform-specific baseline.
+
 ## Architecture
 
 - `src/canvas/state.js` defines the version 1 workspace, normalization, and card collection updates.

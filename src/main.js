@@ -1,3 +1,8 @@
+import '@fontsource-variable/caveat';
+import '@fontsource-variable/fira-code';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '@fontsource-variable/noto-sans-sc';
 import './styles/canvas.css';
 import { createCanvasApp } from './canvas/app.js';
 
