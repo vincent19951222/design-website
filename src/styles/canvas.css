@@ -869,3 +869,36 @@ input:focus-visible {
   .minimap-block { display: none; }
   .panel-hint { margin-top: auto; }
 }
+
+@media (max-width: 1100px) {
+  .canvas-app {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .canvas-toolbar {
+    padding-inline: 10px;
+  }
+
+  .brand {
+    width: 175px;
+  }
+
+  .toolbar-button {
+    padding-inline: 8px;
+  }
+
+  .template-picker {
+    left: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
