@@ -483,3 +483,60 @@ test('keeps the newest image when image processing finishes out of order', async
   expect(result.domSource).toBe(result.dataUrl);
   expect(result.pixel[2]).toBeGreaterThan(result.pixel[0]);
 });
+
+test('finishes a slow image without replacing a card being edited', async ({ page }) => {
+  await page.addInitScript(() => {
+    const createBitmap = window.createImageBitmap.bind(window);
+    window.createImageBitmap = async (source, ...options) => {
+      const bitmap = await createBitmap(source, ...options);
+      if (source?.name === 'slow-edit.png') {
+        window.__slowEditImageStarted = true;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        window.__slowEditImageResolved = true;
+      }
+      return bitmap;
+    };
+  });
+  await page.goto('/');
+  const card = await createImageCard(page);
+
+  await card.locator('[data-image-zone]').evaluate(async (zone) => {
+    window.__editingImageCardNode = zone.closest('[data-card-id]');
+    const canvas = document.createElement('canvas');
+    canvas.width = 8;
+    canvas.height = 8;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#00aa66';
+    context.fillRect(0, 0, 8, 8);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    const file = new File([blob], 'slow-edit.png', { type: 'image/png' });
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    zone.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }),
+    );
+  });
+  await page.waitForFunction(() => window.__slowEditImageStarted === true);
+
+  const title = card.locator('[data-field="title"]');
+  await title.dblclick();
+  await title.fill('处理中编辑');
+  await page.waitForFunction(() => window.__slowEditImageResolved === true);
+  await expect(card.locator('[data-image-zone] img')).toBeVisible();
+
+  const result = await page.evaluate(() => {
+    const selectedId = window.__canvasApp.getSelection().id;
+    const currentNode = document.querySelector(`[data-card-id="${selectedId}"]`);
+    const current = window.__canvasApp
+      .getState()
+      .cards.find((item) => item.id === selectedId);
+    return {
+      stateTitle: current.content.title,
+      domTitle: currentNode.querySelector('[data-field="title"]').textContent,
+      nodePreserved: currentNode === window.__editingImageCardNode,
+    };
+  });
+  expect(result.stateTitle).toBe('处理中编辑');
+  expect(result.domTitle).toBe('处理中编辑');
+  expect(result.nodePreserved).toBe(true);
+});

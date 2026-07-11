@@ -230,6 +230,21 @@ export function bindCardController(root, elements, api) {
     api.setInteractionMode('idle');
   });
 
+  elements.cardsLayer.addEventListener('input', (event) => {
+    if (!editing || event.target !== editing.element) return;
+    const current = api
+      .getWorkspace()
+      .cards.find((card) => card.id === editing.cardId);
+    if (!current) return;
+    api.previewCard({
+      ...current,
+      content: {
+        ...current.content,
+        [editing.field]: event.target.textContent,
+      },
+    });
+  });
+
   elements.cardsLayer.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && editing?.element === event.target) {
       event.preventDefault();
@@ -313,22 +328,29 @@ export function bindCardController(root, elements, api) {
   });
 
   const applyImage = async (cardId, file) => {
+    const startingCard = api.getWorkspace().cards.find((item) => item.id === cardId);
+    if (!startingCard) return;
+    const previousImageDataUrl = startingCard.content?.imageDataUrl ?? '';
     const requestId = ++imageRequestSequence;
     latestImageRequests.set(cardId, requestId);
     try {
       const imageDataUrl = await compressImageFile(file);
       if (latestImageRequests.get(cardId) !== requestId) return;
       const workspace = api.getWorkspace();
-      const card = workspace.cards.find((item) => item.id === cardId);
-      if (!card) return;
+      const current = workspace.cards.find((item) => item.id === cardId);
+      if (!current) return;
       const after = {
-        ...card,
-        content: { ...card.content, imageDataUrl },
+        ...current,
+        content: { ...current.content, imageDataUrl },
       };
-      api.commitWorkspace(upsertCard(workspace, after), {
+      const before = {
+        ...current,
+        content: { ...current.content, imageDataUrl: previousImageDataUrl },
+      };
+      api.commitCardImage(after, {
         entity: 'card',
-        id: card.id,
-        before: card,
+        id: current.id,
+        before,
         after,
       });
     } catch (error) {

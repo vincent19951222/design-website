@@ -42,6 +42,14 @@ function safeImageSource(value) {
   return /^(data:image\/|https?:\/\/)/i.test(source) ? source : '';
 }
 
+function cardImageContent(card) {
+  const content = card.content ?? {};
+  const imageSource = safeImageSource(content.imageDataUrl);
+  return imageSource
+    ? `<img src="${escapeHtml(imageSource)}" alt="${escapeHtml(content.alt)}">`
+    : '<span class="image-placeholder"><b>＋</b> 放入一张图片</span>';
+}
+
 export function cardContent(card) {
   const content = card.content ?? {};
 
@@ -53,12 +61,8 @@ export function cardContent(card) {
         ${editable('p', 'author', content.author, 'card-author')}
       `;
     case 'image': {
-      const imageSource = safeImageSource(content.imageDataUrl);
-      const image = imageSource
-        ? `<img src="${escapeHtml(imageSource)}" alt="${escapeHtml(content.alt)}">`
-        : '<span class="image-placeholder"><b>＋</b> 放入一张图片</span>';
       return `
-        <div class="image-zone" data-image-zone>${image}</div>
+        <div class="image-zone" data-image-zone>${cardImageContent(card)}</div>
         ${editable('h3', 'title', content.title, 'card-title')}
       `;
     }
@@ -242,6 +246,13 @@ export function updateCardConnections(elements, workspace, cardId) {
     if (!path || !source || !target || source.hidden || target.hidden) continue;
     path.setAttribute('d', connectionPath(source, target));
   }
+}
+
+export function updateCardImage(elements, card) {
+  const imageZone = elements.cardsLayer.querySelector(
+    `[data-card-id="${CSS.escape(card.id)}"] [data-image-zone]`,
+  );
+  if (imageZone) imageZone.innerHTML = cardImageContent(card);
 }
 
 export function renderLayers(elements, workspace, selection) {

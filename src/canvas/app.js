@@ -7,6 +7,7 @@ import {
   renderShell,
   renderWorkspace,
   updateCardConnections,
+  updateCardImage,
 } from './render.js';
 import { createSeedWorkspace, normalizeWorkspace, upsertCard } from './state.js';
 import { bindViewportController } from './viewport-controller.js';
@@ -102,6 +103,12 @@ export function createCanvasApp(root) {
     finishPreview(command, { refreshLayers = true } = {}) {
       history.push(command);
       if (refreshLayers) renderLayers(elements, workspace, selection);
+      updateUndoButton();
+    },
+    commitCardImage(card, command) {
+      workspace = upsertCard(workspace, card);
+      history.push(command);
+      updateCardImage(elements, card);
       updateUndoButton();
     },
     commitWorkspace(next, command) {
