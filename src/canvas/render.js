@@ -29,7 +29,7 @@ function escapeHtml(value = '') {
 }
 
 function editable(tag, field, value, className = '') {
-  return `<${tag} class="${className}" contenteditable="true" data-field="${field}" spellcheck="false">${escapeHtml(value)}</${tag}>`;
+  return `<${tag} class="${className} editable" contenteditable="false" data-field="${field}" spellcheck="false">${escapeHtml(value)}</${tag}>`;
 }
 
 function isSelected(selection, type, id) {
@@ -94,6 +94,7 @@ export function cardContent(card) {
 export function renderShell(root) {
   root.innerHTML = `
     <main class="canvas-app">
+      <input type="file" accept="image/*" data-image-input hidden>
       <header class="canvas-toolbar">
         <a class="brand" href="#" aria-label="E Canvas Lab 首页">
           <span class="brand-mark">E</span>
@@ -186,6 +187,7 @@ export function renderShell(root) {
     templatePicker: app.querySelector('.template-picker'),
     zoomLabel: app.querySelector('[data-zoom-label]'),
     toast: app.querySelector('.canvas-toast'),
+    imageInput: app.querySelector('[data-image-input]'),
   };
 }
 
@@ -207,7 +209,7 @@ export function renderCards(elements, workspace, selection) {
             <button class="card-delete" type="button" data-card-action="delete" aria-label="删除 ${escapeHtml(card.layerName)}">×</button>
           </div>
           <div class="card-body">${cardContent(card)}</div>
-          <button class="resize-handle" type="button" data-card-action="resize" aria-label="调整卡片大小"></button>
+          <button class="resize-handle" type="button" data-card-action="resize" data-resize-handle aria-label="调整卡片大小"></button>
         </article>
       `;
     })

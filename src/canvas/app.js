@@ -93,6 +93,8 @@ export function createCanvasApp(root) {
       if (cardElement) {
         cardElement.style.left = `${card.x}px`;
         cardElement.style.top = `${card.y}px`;
+        cardElement.style.width = `${card.width}px`;
+        cardElement.style.height = `${card.height}px`;
         cardElement.style.zIndex = String(card.zIndex);
       }
       updateCardConnections(elements, workspace, card.id);

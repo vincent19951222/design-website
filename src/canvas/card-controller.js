@@ -1,9 +1,13 @@
 import { screenToWorld } from './geometry.js';
+import { compressImageFile } from './image-utils.js';
 import { nextZIndex, removeCard, upsertCard } from './state.js';
 import { createCardFromTemplate } from './templates.js';
 
 export function bindCardController(root, elements, api) {
   let drag = null;
+  let resize = null;
+  let editing = null;
+  let activeImageCardId = null;
   let templatePointer = null;
 
   elements.templatePicker.addEventListener('pointerdown', (event) => {
@@ -47,7 +51,31 @@ export function bindCardController(root, elements, api) {
   });
 
   elements.cardsLayer.addEventListener('pointerdown', (event) => {
-    if (drag) return;
+    const resizeHandle = event.target.closest(
+      '[data-resize-handle], [data-card-action="resize"]',
+    );
+    if (resizeHandle) {
+      event.stopPropagation();
+      if (drag || resize || event.button !== 0) return;
+      const cardElement = resizeHandle.closest('[data-card-id]');
+      const card = api
+        .getWorkspace()
+        .cards.find((item) => item.id === cardElement?.dataset.cardId);
+      if (!card) return;
+
+      const before = structuredClone(card);
+      api.setSelection({ type: 'card', id: card.id }, false);
+      resizeHandle.setPointerCapture(event.pointerId);
+      resize = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        before,
+      };
+      return;
+    }
+
+    if (drag || resize) return;
     if (api.getInteractionMode() === 'connecting') return;
     if (event.button !== 0) return;
     if (
@@ -79,6 +107,15 @@ export function bindCardController(root, elements, api) {
   });
 
   elements.cardsLayer.addEventListener('pointermove', (event) => {
+    if (resize && event.pointerId === resize.pointerId) {
+      const zoom = api.getWorkspace().viewport.zoom;
+      api.previewCard({
+        ...resize.before,
+        width: Math.max(180, resize.before.width + (event.clientX - resize.startX) / zoom),
+        height: Math.max(120, resize.before.height + (event.clientY - resize.startY) / zoom),
+      });
+      return;
+    }
     if (!drag || event.pointerId !== drag.pointerId) return;
 
     const zoom = api.getWorkspace().viewport.zoom;
@@ -106,12 +143,96 @@ export function bindCardController(root, elements, api) {
     });
   };
 
-  elements.cardsLayer.addEventListener('pointerup', finishDrag);
-  elements.cardsLayer.addEventListener('pointercancel', finishDrag);
-  elements.cardsLayer.addEventListener('lostpointercapture', finishDrag);
-  window.addEventListener('blur', finishDrag);
+  const finishResize = (event) => {
+    if (!resize) return;
+    if (Number.isFinite(event.pointerId) && event.pointerId !== resize.pointerId) return;
+
+    const finishedResize = resize;
+    resize = null;
+    const after = api
+      .getWorkspace()
+      .cards.find((card) => card.id === finishedResize.before.id);
+    api.finishPreview({
+      entity: 'card',
+      id: finishedResize.before.id,
+      before: finishedResize.before,
+      after,
+    });
+  };
+
+  for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    elements.cardsLayer.addEventListener(eventName, finishDrag);
+    elements.cardsLayer.addEventListener(eventName, finishResize);
+  }
+
+  elements.cardsLayer.addEventListener('dblclick', (event) => {
+    const fieldElement = event.target.closest('.editable');
+    if (!fieldElement || editing) return;
+    const cardElement = fieldElement.closest('[data-card-id]');
+    const card = api
+      .getWorkspace()
+      .cards.find((item) => item.id === cardElement?.dataset.cardId);
+    if (!card) return;
+
+    editing = {
+      cardId: card.id,
+      field: fieldElement.dataset.field,
+      before: structuredClone(card),
+      element: fieldElement,
+    };
+    api.setInteractionMode('editing-text');
+    fieldElement.contentEditable = 'true';
+    fieldElement.focus();
+  });
+
+  elements.cardsLayer.addEventListener('focusout', (event) => {
+    if (!editing || event.target !== editing.element) return;
+    const finishedEditing = editing;
+    editing = null;
+    event.target.contentEditable = 'false';
+    const current = api
+      .getWorkspace()
+      .cards.find((card) => card.id === finishedEditing.cardId);
+    if (current) {
+      const after = {
+        ...current,
+        content: {
+          ...current.content,
+          [finishedEditing.field]: event.target.textContent,
+        },
+      };
+      api.previewCard(after);
+      api.finishPreview({
+        entity: 'card',
+        id: after.id,
+        before: finishedEditing.before,
+        after,
+      });
+    }
+    api.setInteractionMode('idle');
+  });
+
+  elements.cardsLayer.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && editing?.element === event.target) {
+      event.preventDefault();
+      event.target.blur();
+    }
+  });
+
+  window.addEventListener('blur', (event) => {
+    finishDrag(event);
+    finishResize(event);
+    editing?.element.blur();
+  });
 
   elements.cardsLayer.addEventListener('click', (event) => {
+    const imageZone = event.target.closest('[data-image-zone]');
+    if (imageZone) {
+      activeImageCardId = imageZone.closest('[data-card-id]')?.dataset.cardId ?? null;
+      if (activeImageCardId) elements.imageInput.click();
+      return;
+    }
+
     const deleteButton = event.target.closest(
       '[data-delete-card], [data-card-action="delete"]',
     );
@@ -133,5 +254,90 @@ export function bindCardController(root, elements, api) {
       relatedConnectionsBefore,
     });
     api.setSelection(null);
+  });
+
+  elements.layerList.addEventListener('click', (event) => {
+    const actionElement = event.target.closest('[data-layer-action]');
+    const row = actionElement?.closest('[data-layer-id]');
+    if (!actionElement || !row) return;
+    const workspace = api.getWorkspace();
+    const card = workspace.cards.find((item) => item.id === row.dataset.layerId);
+    if (!card) return;
+
+    const action = actionElement.dataset.layerAction;
+    if (action === 'focus' || action === 'name') {
+      api.setSelection({ type: 'card', id: card.id });
+      return;
+    }
+    if (action === 'visibility') {
+      const after = { ...card, hidden: !card.hidden };
+      api.commitWorkspace(upsertCard(workspace, after), {
+        entity: 'card',
+        id: card.id,
+        before: card,
+        after,
+      });
+      return;
+    }
+    if (action === 'delete' && window.confirm('确定删除这张卡片吗？')) {
+      const relatedConnectionsBefore = workspace.connections.filter(
+        (connection) => connection.from === card.id || connection.to === card.id,
+      );
+      api.commitWorkspace(removeCard(workspace, card.id), {
+        entity: 'card',
+        id: card.id,
+        before: card,
+        after: null,
+        relatedConnectionsBefore,
+      });
+      api.setSelection(null);
+    }
+  });
+
+  const applyImage = async (cardId, file) => {
+    try {
+      const imageDataUrl = await compressImageFile(file);
+      const workspace = api.getWorkspace();
+      const card = workspace.cards.find((item) => item.id === cardId);
+      if (!card) return;
+      const after = {
+        ...card,
+        content: { ...card.content, imageDataUrl },
+      };
+      api.commitWorkspace(upsertCard(workspace, after), {
+        entity: 'card',
+        id: card.id,
+        before: card,
+        after,
+      });
+    } catch (error) {
+      api.showToast(error.message);
+    }
+  };
+
+  elements.imageInput.addEventListener('change', async () => {
+    const cardId = activeImageCardId;
+    const file = elements.imageInput.files?.[0];
+    try {
+      if (cardId && file) await applyImage(cardId, file);
+    } finally {
+      elements.imageInput.value = '';
+      activeImageCardId = null;
+    }
+  });
+
+  elements.cardsLayer.addEventListener('dragover', (event) => {
+    if (event.target.closest('[data-image-zone]')) event.preventDefault();
+  });
+
+  elements.cardsLayer.addEventListener('drop', async (event) => {
+    const imageZone = event.target.closest('[data-image-zone]');
+    if (!imageZone) return;
+    event.preventDefault();
+    const cardId = imageZone.closest('[data-card-id]')?.dataset.cardId;
+    const file = [...(event.dataTransfer?.files ?? [])].find((item) =>
+      item.type.startsWith('image/'),
+    );
+    if (cardId && file) await applyImage(cardId, file);
   });
 }

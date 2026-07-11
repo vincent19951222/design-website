@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+async function createImageCard(page) {
+  await page.locator('[data-action="add-card"]').click();
+  await page.locator('[data-template-type="image"]').click();
+  return page.locator('.canvas-card.is-selected');
+}
+
 test('creates a selected card at viewport center', async ({ page }) => {
   await page.goto('/');
 
@@ -222,4 +228,101 @@ test('deletes a card after confirmation', async ({ page }) => {
   expect(
     workspace.connections.some((connection) => connection.id === 'connection-welcome'),
   ).toBe(false);
+});
+
+test('edits card text without dragging', async ({ page }) => {
+  await page.goto('/');
+
+  const before = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  const title = page.locator('[data-card-id="card-welcome"] [data-field="title"]');
+  await title.dblclick();
+  await title.fill('修改后的标题');
+  await page.locator('[data-action="add-card"]').click();
+
+  const after = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  expect(after.content.title).toBe('修改后的标题');
+  expect(after.x).toBe(before.x);
+  expect(after.y).toBe(before.y);
+});
+
+test('resizes a card', async ({ page }) => {
+  await page.goto('/');
+
+  const before = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  const handle = page.locator('[data-card-id="card-welcome"] [data-resize-handle]');
+  const box = await handle.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2 + 50);
+  await page.mouse.up();
+
+  const after = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  expect(after.width).toBeGreaterThan(before.width);
+  expect(after.height).toBeGreaterThan(before.height);
+});
+
+test('hides and reveals a card from the layer panel', async ({ page }) => {
+  await page.goto('/');
+
+  const visibilityButton = () =>
+    page.locator(
+      '[data-layer-id="card-welcome"] [data-layer-action="visibility"]',
+    );
+  await visibilityButton().click();
+  await expect(page.locator('[data-card-id="card-welcome"]')).toBeHidden();
+  expect(
+    await page.evaluate(() =>
+      window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome').hidden,
+    ),
+  ).toBe(true);
+
+  await visibilityButton().click();
+  await expect(page.locator('[data-card-id="card-welcome"]')).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome').hidden,
+    ),
+  ).toBe(false);
+});
+
+test('uploads a local image', async ({ page }) => {
+  await page.goto('/');
+  const card = await createImageCard(page);
+
+  await card.locator('[data-image-zone]').click();
+  await page.locator('[data-image-input]').setInputFiles('tests/fixtures/sample-image.svg');
+
+  await expect(card.locator('[data-image-zone] img')).toBeVisible();
+  const imageDataUrl = await page.evaluate(() => {
+    const selectedId = window.__canvasApp.getSelection().id;
+    return window.__canvasApp
+      .getState()
+      .cards.find((card) => card.id === selectedId).content.imageDataUrl;
+  });
+  expect(imageDataUrl).toMatch(/^data:image\//);
+});
+
+test('accepts a dropped image', async ({ page }) => {
+  await page.goto('/');
+  const card = await createImageCard(page);
+
+  await card.locator('[data-image-zone]').evaluate((zone) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18"><rect width="32" height="18" fill="#1f4ed8"/></svg>';
+    const file = new File([svg], 'dropped.svg', { type: 'image/svg+xml' });
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    zone.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }),
+    );
+  });
+
+  await expect(card.locator('[data-image-zone] img')).toBeVisible();
 });
