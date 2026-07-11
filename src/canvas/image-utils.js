@@ -12,7 +12,7 @@ export async function compressImageFile(
   { maxEdge = 1600, quality = 0.82 } = {},
 ) {
   if (!file?.type?.startsWith('image/')) {
-    throw new Error('Please choose an image file.');
+    throw new Error('Unsupported image type');
   }
 
   let bitmap;

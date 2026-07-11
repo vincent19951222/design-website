@@ -326,3 +326,27 @@ test('accepts a dropped image', async ({ page }) => {
 
   await expect(card.locator('[data-image-zone] img')).toBeVisible();
 });
+
+test('reports an unsupported dropped file without changing image state', async ({ page }) => {
+  await page.goto('/');
+  const card = await createImageCard(page);
+
+  await card.locator('[data-image-zone]').evaluate((zone) => {
+    const file = new File(['not an image'], 'notes.txt', { type: 'text/plain' });
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    zone.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }),
+    );
+  });
+
+  await expect(page.locator('.canvas-toast')).toHaveText('Unsupported image type');
+  await expect(page.locator('.canvas-toast')).toBeVisible();
+  const imageDataUrl = await page.evaluate(() => {
+    const selectedId = window.__canvasApp.getSelection().id;
+    return window.__canvasApp
+      .getState()
+      .cards.find((card) => card.id === selectedId).content.imageDataUrl;
+  });
+  expect(imageDataUrl).toBe('');
+});

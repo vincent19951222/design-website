@@ -335,9 +335,7 @@ export function bindCardController(root, elements, api) {
     if (!imageZone) return;
     event.preventDefault();
     const cardId = imageZone.closest('[data-card-id]')?.dataset.cardId;
-    const file = [...(event.dataTransfer?.files ?? [])].find((item) =>
-      item.type.startsWith('image/'),
-    );
+    const file = event.dataTransfer?.files?.[0];
     if (cardId && file) await applyImage(cardId, file);
   });
 }
