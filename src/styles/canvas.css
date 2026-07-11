@@ -385,6 +385,14 @@ input:focus-visible {
   pointer-events: none;
 }
 
+.connection-hit {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.001);
+  stroke-width: 16;
+  pointer-events: stroke;
+  vector-effect: non-scaling-stroke;
+}
+
 .canvas-connection {
   fill: none;
   stroke: var(--blue);
@@ -392,7 +400,7 @@ input:focus-visible {
   stroke-linecap: round;
   stroke-dasharray: 8 6;
   filter: drop-shadow(1px 2px 0 rgba(25, 33, 55, 0.12));
-  pointer-events: stroke;
+  pointer-events: none;
   vector-effect: non-scaling-stroke;
 }
 

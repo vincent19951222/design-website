@@ -53,6 +53,7 @@ export function bindConnectionController(root, elements, api) {
 
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (gesture && event.pointerId !== gesture.pointerId) return;
       abortGesture();
 
       const path = documentRef.createElementNS(SVG_NAMESPACE, 'path');
@@ -60,6 +61,21 @@ export function bindConnectionController(root, elements, api) {
       path.setAttribute('d', temporaryPath(source, cardCenter(source)));
       elements.connectionsSvg.append(path);
       gesture = { pointerId: event.pointerId, sourceId: source.id, path };
+    },
+    { capture: true },
+  );
+
+  elements.cardsLayer.addEventListener(
+    'click',
+    (event) => {
+      if (
+        api.getInteractionMode() !== 'connecting' ||
+        !event.target.closest('.canvas-card')
+      ) {
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
     },
     { capture: true },
   );
@@ -122,13 +138,25 @@ export function bindConnectionController(root, elements, api) {
     api.setSelection({ type: 'connection', id: connection.id });
   });
 
-  windowRef.addEventListener('pointercancel', abortGesture);
+  windowRef.addEventListener('pointercancel', (event) => {
+    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    abortGesture();
+  });
   windowRef.addEventListener('blur', abortGesture);
 
+  elements.connectionsSvg.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('[data-connection-id], [data-connection-hit-id]')) {
+      event.stopPropagation();
+    }
+  });
+
   elements.connectionsSvg.addEventListener('click', (event) => {
-    const path = event.target.closest('[data-connection-id]');
+    const path = event.target.closest('[data-connection-id], [data-connection-hit-id]');
     if (!path) return;
-    api.setSelection({ type: 'connection', id: path.dataset.connectionId });
+    api.setSelection({
+      type: 'connection',
+      id: path.dataset.connectionId ?? path.dataset.connectionHitId,
+    });
   });
 
   documentRef.addEventListener('keydown', (event) => {

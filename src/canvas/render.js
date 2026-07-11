@@ -228,7 +228,8 @@ export function renderConnections(elements, workspace, selection) {
       const target = cards.get(connection.to);
       if (!source || !target || source.hidden || target.hidden) return '';
       const selected = isSelected(selection, 'connection', connection.id);
-      return `<path class="canvas-connection connection connection--${escapeHtml(connection.color)}${selected ? ' is-selected' : ''}" data-connection-id="${escapeHtml(connection.id)}" d="${connectionPath(source, target)}"></path>`;
+      const path = connectionPath(source, target);
+      return `<path class="connection-hit" data-connection-hit-id="${escapeHtml(connection.id)}" d="${path}"></path><path class="canvas-connection connection connection--${escapeHtml(connection.color)}${selected ? ' is-selected' : ''}" data-connection-id="${escapeHtml(connection.id)}" d="${path}"></path>`;
     })
     .join('');
 }
@@ -240,11 +241,13 @@ export function updateCardConnections(elements, workspace, cardId) {
 
     const source = cards.get(connection.from);
     const target = cards.get(connection.to);
-    const path = elements.connectionsSvg.querySelector(
-      `[data-connection-id="${CSS.escape(connection.id)}"]`,
-    );
-    if (!path || !source || !target || source.hidden || target.hidden) continue;
-    path.setAttribute('d', connectionPath(source, target));
+    if (!source || !target || source.hidden || target.hidden) continue;
+    const path = connectionPath(source, target);
+    for (const element of elements.connectionsSvg.querySelectorAll(
+      `[data-connection-id="${CSS.escape(connection.id)}"], [data-connection-hit-id="${CSS.escape(connection.id)}"]`,
+    )) {
+      element.setAttribute('d', path);
+    }
   }
 }
 
