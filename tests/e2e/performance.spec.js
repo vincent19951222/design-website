@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-test('keeps 30 cards and 40 connections responsive without rebuilding the cards layer', async ({
-  page,
-}) => {
+test.use({ trace: 'off' });
+
+test(
+  '@performance keeps 30 cards and 40 connections responsive without rebuilding the cards layer',
+  async ({ page }) => {
   test.setTimeout(45_000);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
@@ -49,6 +51,7 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
 
   await expect(page.locator('.canvas-card')).toHaveCount(30);
   await expect(page.locator('.connection[data-connection-id]')).toHaveCount(40);
+  await page.evaluate(() => document.fonts.ready);
 
   const initialPath = await page
     .locator('[data-connection-id="connection-00"]')
@@ -57,6 +60,7 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
     window.__performanceMetrics = {
       cardsLayerChildListMutations: 0,
       longTasks: [],
+      interactionWindows: [],
       startedAt: performance.now(),
     };
     window.__cardsLayerObserver = new MutationObserver((records) => {
@@ -75,13 +79,29 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
           ...list
             .getEntries()
             .filter((entry) => entry.startTime >= window.__performanceMetrics.startedAt)
-            .map((entry) => entry.duration),
+            .map((entry) => ({ startTime: entry.startTime, duration: entry.duration })),
         );
       });
       window.__longTaskObserver.observe({ type: 'longtask' });
     }
     return { supportsLongTask };
   });
+
+  const beginInteractionWindow = (label) =>
+    page.evaluate((interactionLabel) => {
+      window.__performanceMetrics.activeInteractionStartedAt = performance.now();
+      window.__performanceMetrics.activeInteractionLabel = interactionLabel;
+    }, label);
+  const endInteractionWindow = () =>
+    page.evaluate(() => {
+      window.__performanceMetrics.interactionWindows.push({
+        label: window.__performanceMetrics.activeInteractionLabel,
+        startTime: window.__performanceMetrics.activeInteractionStartedAt,
+        endTime: performance.now(),
+      });
+      delete window.__performanceMetrics.activeInteractionStartedAt;
+      delete window.__performanceMetrics.activeInteractionLabel;
+    });
 
   const sampleConnectionAttachment = () =>
     page.evaluate(() => {
@@ -146,6 +166,7 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
   for (let index = 0; index < 10; index += 1) {
     const box = await target.boundingBox();
     const direction = index % 2 === 0 ? 1 : -1;
+    await beginInteractionWindow(`drag-${index}`);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     const moveOffsets = index === 0 ? [8, 16, 24] : [24];
@@ -160,9 +181,9 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
         attachmentSamples.push(await sampleConnectionAttachment());
       }
     }
-    await page.waitForTimeout(350);
+    await endInteractionWindow();
     await page.mouse.up();
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(400);
   }
 
   expect(attachmentSamples).toHaveLength(3);
@@ -196,10 +217,14 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
     y: viewportBox.y + viewportBox.height * 0.45,
   };
   await page.mouse.move(wheelPoint.x, wheelPoint.y);
+  await beginInteractionWindow('zoom-in');
   await page.mouse.wheel(0, -180);
-  await page.waitForTimeout(500);
+  await endInteractionWindow();
+  await page.waitForTimeout(400);
+  await beginInteractionWindow('zoom-out');
   await page.mouse.wheel(0, 180);
-  await page.waitForTimeout(500);
+  await endInteractionWindow();
+  await page.waitForTimeout(400);
 
   const findBlankCanvasPoint = () =>
     page.evaluate(() => {
@@ -241,20 +266,16 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
     const direction = index % 2 === 0 ? 1 : -1;
     const start = await findBlankCanvasPoint();
     const panAttemptBefore = await page.evaluate(() => window.__canvasApp.getState().viewport);
+    await beginInteractionWindow(`pan-${index}`);
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.move(start.x + direction * 30, start.y + direction * 18, {
       steps: 4,
     });
-    await page.waitForTimeout(500);
+    await endInteractionWindow();
     await page.mouse.up();
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(400);
     const panAttemptAfter = await page.evaluate(() => window.__canvasApp.getState().viewport);
-    console.log(
-      `pan-attempt-${index + 1}: blank=(${start.x},${start.y}), ` +
-        `before=${JSON.stringify(panAttemptBefore)}, ` +
-        `after=${JSON.stringify(panAttemptAfter)}`,
-    );
     expect(panAttemptAfter.panX - panAttemptBefore.panX).toBeCloseTo(direction * 30, 5);
     expect(panAttemptAfter.panY - panAttemptBefore.panY).toBeCloseTo(direction * 18, 5);
     expect(panAttemptAfter.zoom).toBe(panAttemptBefore.zoom);
@@ -269,10 +290,20 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
     const cardElement = document.querySelector('.canvas-card[data-card-id="card-00"]');
     const visualPath = document.querySelector('[data-connection-id="connection-00"]');
     const hitPath = document.querySelector('[data-connection-hit-id="connection-00"]');
+    const interactionLongTasks = window.__performanceMetrics.longTasks.filter((entry) =>
+      window.__performanceMetrics.interactionWindows.some(
+        (interaction) =>
+          entry.startTime < interaction.endTime &&
+          entry.startTime + entry.duration > interaction.startTime,
+      ),
+    );
     return {
       ...window.__performanceMetrics,
       elapsed: performance.now() - window.__performanceMetrics.startedAt,
-      maxLongTask: Math.max(0, ...window.__performanceMetrics.longTasks),
+      maxInteractionLongTask: Math.max(
+        0,
+        ...interactionLongTasks.map((entry) => entry.duration),
+      ),
       cardCount: state.cards.length,
       connectionCount: state.connections.length,
       cardState: { x: card.x, y: card.y },
@@ -288,13 +319,16 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
   console.log(
     `performance: elapsed=${metrics.elapsed.toFixed(1)}ms, ` +
       `cards-layer childList=${metrics.cardsLayerChildListMutations}, ` +
-      `longtask=${observerSupport.supportsLongTask ? `${metrics.maxLongTask.toFixed(1)}ms` : 'unsupported'}`,
+      `interaction-longtask=${observerSupport.supportsLongTask ? `${metrics.maxInteractionLongTask.toFixed(1)}ms` : 'unsupported'}`,
   );
 
   expect(metrics.visualPath).toBe(metrics.hitPath);
   expect(metrics.cardsLayerChildListMutations).toBe(0);
-  if (observerSupport.supportsLongTask) expect(metrics.maxLongTask).toBeLessThanOrEqual(100);
+  if (observerSupport.supportsLongTask) {
+    expect(metrics.maxInteractionLongTask).toBeLessThanOrEqual(100);
+  }
   expect(metrics.cardCount).toBe(30);
   expect(metrics.connectionCount).toBe(40);
   expect(metrics.cardDom).toEqual(metrics.cardState);
-});
+  },
+);

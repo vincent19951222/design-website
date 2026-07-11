@@ -47,7 +47,7 @@ Run the focused automated scenario with:
 npx playwright test tests/e2e/performance.spec.js
 ```
 
-The test loads a real version 1 workspace containing exactly 30 cards and 40 unique undirected connections. It repeatedly drags a connected card, zooms with the wheel, and pans on blank canvas for roughly ten seconds. It verifies that the cards layer is not rebuilt, connected visual and hit paths remain synchronized, connection geometry changes during dragging, state and DOM geometry agree, and no observed browser long task exceeds 100ms. Browsers without `longtask` support report that metric as unsupported while still running the DOM and response checks.
+The test loads a real version 1 workspace containing exactly 30 cards and 40 unique undirected connections. It repeatedly drags a connected card, zooms with the wheel, and pans on blank canvas for roughly ten seconds. It verifies that the cards layer is not rebuilt, connected visual and hit paths remain synchronized, connection geometry changes during dragging, state and DOM geometry agree, and no browser long task overlapping a direct-manipulation window exceeds 100ms. The full E2E script runs this performance case separately with one worker so other browser tests cannot distort the timing gate. Browsers without `longtask` support report that metric as unsupported while still running the DOM and response checks.
 
 ## Learning Boundary
 

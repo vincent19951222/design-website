@@ -138,11 +138,15 @@ export function createCanvasApp(root) {
     },
     showToast,
     setSelection(next, rerender = true) {
-      selection = next === null ? null : structuredClone(next);
+      const nextSelection = next === null ? null : structuredClone(next);
+      const selectionChanged =
+        selection?.type !== nextSelection?.type || selection?.id !== nextSelection?.id;
+      selection = nextSelection;
       if (rerender) {
         render();
         return;
       }
+      if (!selectionChanged) return;
 
       for (const cardElement of elements.cardsLayer.querySelectorAll('[data-card-id]')) {
         cardElement.classList.toggle(
