@@ -2,7 +2,12 @@ import { bindCardController } from './card-controller.js';
 import { bindConnectionController } from './connection-controller.js';
 import { clampZoom } from './geometry.js';
 import { createHistory } from './history.js';
-import { bindMinimap, updateMinimap } from './minimap.js';
+import {
+  bindMinimap,
+  updateMinimap,
+  updateMinimapCard,
+  updateMinimapViewport,
+} from './minimap.js';
 import {
   applyViewport,
   renderLayers,
@@ -89,7 +94,7 @@ export function createCanvasApp(root) {
         },
       };
       applyViewport(elements, workspace.viewport);
-      updateMinimap(elements, workspace);
+      updateMinimapViewport(elements, workspace);
     },
     refreshMinimap() {
       updateMinimap(elements, workspace);
@@ -109,7 +114,7 @@ export function createCanvasApp(root) {
         cardElement.style.zIndex = String(card.zIndex);
       }
       updateCardConnections(elements, workspace, card.id);
-      updateMinimap(elements, workspace);
+      updateMinimapCard(elements, workspace, card.id);
     },
     finishPreview(command, { refreshLayers = true } = {}) {
       history.push(command);
