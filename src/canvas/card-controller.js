@@ -13,6 +13,21 @@ export function bindCardController(root, elements, api) {
   let templatePointer = null;
 
   const finishEditing = () => editing?.element.blur();
+  const deleteCard = (card) => {
+    if (!window.confirm('确定删除这张卡片吗？')) return;
+    const workspace = api.getWorkspace();
+    const relatedConnectionsBefore = workspace.connections.filter(
+      (connection) => connection.from === card.id || connection.to === card.id,
+    );
+    api.commitWorkspace(removeCard(workspace, card.id), {
+      entity: 'card',
+      id: card.id,
+      before: card,
+      after: null,
+      relatedConnectionsBefore,
+    });
+    api.setSelection(null);
+  };
 
   elements.templatePicker.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('[data-template-type]')) return;
@@ -290,19 +305,7 @@ export function bindCardController(root, elements, api) {
     const cardElement = deleteButton.closest('[data-card-id]');
     const workspace = api.getWorkspace();
     const card = workspace.cards.find((item) => item.id === cardElement?.dataset.cardId);
-    if (!card || !window.confirm('确定删除这张卡片吗？')) return;
-
-    const relatedConnectionsBefore = workspace.connections.filter(
-      (connection) => connection.from === card.id || connection.to === card.id,
-    );
-    api.commitWorkspace(removeCard(workspace, card.id), {
-      entity: 'card',
-      id: card.id,
-      before: card,
-      after: null,
-      relatedConnectionsBefore,
-    });
-    api.setSelection(null);
+    if (card) deleteCard(card);
   });
 
   elements.layerList.addEventListener('click', (event) => {
@@ -339,19 +342,26 @@ export function bindCardController(root, elements, api) {
       });
       return;
     }
-    if (action === 'delete' && window.confirm('确定删除这张卡片吗？')) {
-      const relatedConnectionsBefore = workspace.connections.filter(
-        (connection) => connection.from === card.id || connection.to === card.id,
-      );
-      api.commitWorkspace(removeCard(workspace, card.id), {
-        entity: 'card',
-        id: card.id,
-        before: card,
-        after: null,
-        relatedConnectionsBefore,
-      });
-      api.setSelection(null);
+    if (action === 'delete') deleteCard(card);
+  });
+
+  root.ownerDocument.addEventListener('keydown', (event) => {
+    if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+    const activeElement = root.ownerDocument.activeElement;
+    if (
+      activeElement?.isContentEditable ||
+      activeElement?.closest('input, textarea, select, [contenteditable="true"]')
+    ) {
+      return;
     }
+    const selection = api.getSelection();
+    if (selection?.type !== 'card') return;
+    const card = api
+      .getWorkspace()
+      .cards.find((item) => item.id === selection.id);
+    if (!card) return;
+    event.preventDefault();
+    deleteCard(card);
   });
 
   elements.layerList.addEventListener('dblclick', (event) => {

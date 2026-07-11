@@ -166,7 +166,7 @@ export function renderShell(root) {
           <button class="zoom-save" type="button" data-action="save" aria-label="保存">保存</button>
         </nav>
 
-        <div class="canvas-toast" role="status" aria-live="polite" hidden></div>
+        <div class="canvas-toast" data-toast role="status" aria-live="polite" hidden></div>
       </section>
     </main>
   `;

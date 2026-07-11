@@ -8,6 +8,7 @@ import {
   updateMinimapCard,
   updateMinimapViewport,
 } from './minimap.js';
+import { loadWorkspace, saveWorkspace } from './persistence.js';
 import {
   applyViewport,
   renderLayers,
@@ -21,9 +22,17 @@ import { bindViewportController } from './viewport-controller.js';
 
 export function createCanvasApp(root) {
   const elements = renderShell(root);
-  let workspace = createSeedWorkspace();
+  let loaded;
+  try {
+    loaded = loadWorkspace(window.localStorage);
+  } catch {
+    loaded = { workspace: createSeedWorkspace(), recovered: false, error: 'read' };
+  }
+  let workspace = loaded.workspace;
   let selection = null;
   let interactionMode = 'idle';
+  let saveTimer = null;
+  let toastTimer = null;
   const history = createHistory(50);
 
   const render = () => {
@@ -33,7 +42,58 @@ export function createCanvasApp(root) {
   const updateUndoButton = () => {
     elements.undoButton.disabled = history.size() === 0;
   };
+  const setSaveStatus = (message) => {
+    elements.saveStatus.innerHTML = `<span></span> ${message}`;
+  };
+  const showToast = (message) => {
+    elements.toast.textContent = message;
+    elements.toast.hidden = false;
+    if (toastTimer !== null) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      elements.toast.hidden = true;
+      toastTimer = null;
+    }, 2400);
+  };
+  const persistNow = () => {
+    if (saveTimer !== null) {
+      window.clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    const result = saveWorkspace(window.localStorage, workspace);
+    if (result.ok) {
+      workspace = result.workspace;
+      setSaveStatus('已保存');
+      return;
+    }
+    setSaveStatus('尚未保存');
+    showToast(
+      result.error === 'quota' ? '存储空间不足，无法保存' : '保存失败，请稍后重试',
+    );
+  };
+  const scheduleSave = () => {
+    setSaveStatus('保存中…');
+    if (saveTimer !== null) window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(persistNow, 300);
+  };
+  const undo = () => {
+    const next = history.undo(workspace);
+    if (next === workspace) return;
+    workspace = next;
+    selection = null;
+    renderWorkspace(elements, workspace, selection);
+    updateMinimap(elements, workspace);
+    updateUndoButton();
+    scheduleSave();
+  };
   render();
+
+  if (loaded.error === 'corrupt') {
+    showToast('存档损坏，已恢复默认内容');
+  } else if (loaded.error === 'unsupported') {
+    showToast('存档版本不受支持，已恢复默认内容');
+  } else if (loaded.error === 'read') {
+    showToast('存档读取失败，已恢复默认内容');
+  }
 
   elements.addCardButton.addEventListener('click', () => {
     elements.templatePicker.hidden = !elements.templatePicker.hidden;
@@ -49,6 +109,7 @@ export function createCanvasApp(root) {
       selection = null;
       updateUndoButton();
       render();
+      scheduleSave();
     },
   };
 
@@ -59,10 +120,7 @@ export function createCanvasApp(root) {
     setInteractionMode(mode) {
       interactionMode = mode;
     },
-    showToast(message) {
-      elements.toast.textContent = message;
-      elements.toast.hidden = false;
-    },
+    showToast,
     setSelection(next, rerender = true) {
       selection = next === null ? null : structuredClone(next);
       if (rerender) {
@@ -95,6 +153,7 @@ export function createCanvasApp(root) {
       };
       applyViewport(elements, workspace.viewport);
       updateMinimapViewport(elements, workspace);
+      scheduleSave();
     },
     refreshMinimap() {
       updateMinimap(elements, workspace);
@@ -121,18 +180,21 @@ export function createCanvasApp(root) {
       if (refreshLayers) renderLayers(elements, workspace, selection);
       updateMinimap(elements, workspace);
       updateUndoButton();
+      scheduleSave();
     },
     commitCardImage(card, command) {
       workspace = upsertCard(workspace, card);
       history.push(command);
       updateCardImage(elements, card);
       updateUndoButton();
+      scheduleSave();
     },
     commitWorkspace(next, command) {
       workspace = normalizeWorkspace(structuredClone(next));
       history.push(command);
       render();
       updateUndoButton();
+      scheduleSave();
     },
   };
 
@@ -140,6 +202,26 @@ export function createCanvasApp(root) {
   bindCardController(root, elements, controllerApi);
   bindConnectionController(root, elements, controllerApi);
   bindMinimap(elements, controllerApi);
+  elements.undoButton.addEventListener('click', undo);
+  elements.app.querySelector('[data-action="save"]').addEventListener('click', persistNow);
+  root.ownerDocument.addEventListener('keydown', (event) => {
+    if (
+      event.key.toLowerCase() !== 'z' ||
+      (!event.ctrlKey && !event.metaKey) ||
+      event.shiftKey
+    ) {
+      return;
+    }
+    const activeElement = root.ownerDocument.activeElement;
+    if (
+      activeElement?.isContentEditable ||
+      activeElement?.closest('input, textarea, select, [contenteditable="true"]')
+    ) {
+      return;
+    }
+    event.preventDefault();
+    undo();
+  });
   updateUndoButton();
   if (import.meta.env.DEV) window.__canvasApp = publicApi;
   return publicApi;
