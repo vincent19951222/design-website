@@ -228,7 +228,7 @@ export function renderConnections(elements, workspace, selection) {
       const target = cards.get(connection.to);
       if (!source || !target || source.hidden || target.hidden) return '';
       const selected = isSelected(selection, 'connection', connection.id);
-      return `<path class="canvas-connection connection--${escapeHtml(connection.color)}${selected ? ' is-selected' : ''}" data-connection-id="${escapeHtml(connection.id)}" d="${connectionPath(source, target)}"></path>`;
+      return `<path class="canvas-connection connection connection--${escapeHtml(connection.color)}${selected ? ' is-selected' : ''}" data-connection-id="${escapeHtml(connection.id)}" d="${connectionPath(source, target)}"></path>`;
     })
     .join('');
 }

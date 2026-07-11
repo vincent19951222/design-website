@@ -1,4 +1,5 @@
 import { bindCardController } from './card-controller.js';
+import { bindConnectionController } from './connection-controller.js';
 import { clampZoom } from './geometry.js';
 import { createHistory } from './history.js';
 import {
@@ -44,6 +45,7 @@ export function createCanvasApp(root) {
 
   const controllerApi = {
     getWorkspace: () => workspace,
+    getSelection: () => selection,
     getInteractionMode: () => interactionMode,
     setInteractionMode(mode) {
       interactionMode = mode;
@@ -121,6 +123,7 @@ export function createCanvasApp(root) {
 
   bindViewportController(elements, controllerApi);
   bindCardController(root, elements, controllerApi);
+  bindConnectionController(root, elements, controllerApi);
   updateUndoButton();
   if (import.meta.env.DEV) window.__canvasApp = publicApi;
   return publicApi;
