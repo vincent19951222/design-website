@@ -68,7 +68,9 @@ test('normalizes replacement geometry before rendering card styles', async ({ pa
     const replacement = window.__canvasApp.getState();
     replacement.cards[0].x = '0px" data-injected="yes';
     window.__canvasApp.replaceState(replacement);
-    return document.querySelector('[data-card-id="card-welcome"]').hasAttribute('data-injected');
+    return document
+      .querySelector('.canvas-card[data-card-id="card-welcome"]')
+      .hasAttribute('data-injected');
   });
 
   expect(hasInjectedAttribute).toBe(false);

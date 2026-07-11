@@ -6,8 +6,8 @@ test('connects two cards and updates the path when a card moves', async ({ page 
   await page.locator('[data-template-type="basic"]').click();
 
   const newCardId = await page.evaluate(() => window.__canvasApp.getSelection().id);
-  const newCard = page.locator(`[data-card-id="${newCardId}"]`);
-  const source = page.locator('[data-card-id="card-quote"]');
+  const newCard = page.locator(`.canvas-card[data-card-id="${newCardId}"]`);
+  const source = page.locator('.canvas-card[data-card-id="card-quote"]');
   const sourceBox = await source.boundingBox();
   const targetBox = await newCard.boundingBox();
 
@@ -100,7 +100,7 @@ test('consumes card clicks while connecting', async ({ page }) => {
     .click();
 
   expect(dialogs).toEqual([]);
-  await expect(page.locator('[data-card-id="card-welcome"]')).toHaveCount(1);
+  await expect(page.locator('.canvas-card[data-card-id="card-welcome"]')).toHaveCount(1);
   await expect(page.locator('[data-connection-id="connection-welcome"]')).toHaveCount(1);
   expect(
     await page.evaluate(() => ({
@@ -119,9 +119,15 @@ test('keeps the active connection gesture isolated to its pointer', async ({ pag
   await page.locator('[data-action="add-card"]').click();
   await page.locator('[data-template-type="basic"]').click();
   const newCardId = await page.evaluate(() => window.__canvasApp.getSelection().id);
-  const sourceBox = await page.locator('[data-card-id="card-quote"]').boundingBox();
-  const targetBox = await page.locator(`[data-card-id="${newCardId}"]`).boundingBox();
-  const otherBox = await page.locator('[data-card-id="card-welcome"]').boundingBox();
+  const sourceBox = await page
+    .locator('.canvas-card[data-card-id="card-quote"]')
+    .boundingBox();
+  const targetBox = await page
+    .locator(`.canvas-card[data-card-id="${newCardId}"]`)
+    .boundingBox();
+  const otherBox = await page
+    .locator('.canvas-card[data-card-id="card-welcome"]')
+    .boundingBox();
 
   await page.locator('[data-action="connect"]').click();
   await page.mouse.move(

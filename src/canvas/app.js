@@ -2,6 +2,7 @@ import { bindCardController } from './card-controller.js';
 import { bindConnectionController } from './connection-controller.js';
 import { clampZoom } from './geometry.js';
 import { createHistory } from './history.js';
+import { bindMinimap, updateMinimap } from './minimap.js';
 import {
   applyViewport,
   renderLayers,
@@ -20,7 +21,10 @@ export function createCanvasApp(root) {
   let interactionMode = 'idle';
   const history = createHistory(50);
 
-  const render = () => renderWorkspace(elements, workspace, selection);
+  const render = () => {
+    renderWorkspace(elements, workspace, selection);
+    updateMinimap(elements, workspace);
+  };
   const updateUndoButton = () => {
     elements.undoButton.disabled = history.size() === 0;
   };
@@ -85,6 +89,10 @@ export function createCanvasApp(root) {
         },
       };
       applyViewport(elements, workspace.viewport);
+      updateMinimap(elements, workspace);
+    },
+    refreshMinimap() {
+      updateMinimap(elements, workspace);
     },
     // Viewport movement is intentionally excluded from Ctrl+Z history.
     commitViewport() {},
@@ -101,10 +109,12 @@ export function createCanvasApp(root) {
         cardElement.style.zIndex = String(card.zIndex);
       }
       updateCardConnections(elements, workspace, card.id);
+      updateMinimap(elements, workspace);
     },
     finishPreview(command, { refreshLayers = true } = {}) {
       history.push(command);
       if (refreshLayers) renderLayers(elements, workspace, selection);
+      updateMinimap(elements, workspace);
       updateUndoButton();
     },
     commitCardImage(card, command) {
@@ -124,6 +134,7 @@ export function createCanvasApp(root) {
   bindViewportController(elements, controllerApi);
   bindCardController(root, elements, controllerApi);
   bindConnectionController(root, elements, controllerApi);
+  bindMinimap(elements, controllerApi);
   updateUndoButton();
   if (import.meta.env.DEV) window.__canvasApp = publicApi;
   return publicApi;

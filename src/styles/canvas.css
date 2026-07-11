@@ -297,17 +297,14 @@ input:focus-visible {
   inset: 0;
 }
 
-.minimap-card {
+.minimap-dot {
   position: absolute;
-  min-width: 8px;
-  min-height: 6px;
-  border: 1px solid rgba(25, 33, 55, 0.55);
+  min-width: 2px;
+  min-height: 2px;
   background: var(--yellow);
+  border: 1px solid rgba(25, 33, 55, 0.55);
+  pointer-events: none;
 }
-
-.minimap-card--quote { background: var(--blue); }
-.minimap-card--dark { background: var(--dark); }
-.minimap-card--image { background: var(--red); }
 
 .minimap-viewport {
   inset: auto;

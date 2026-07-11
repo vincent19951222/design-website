@@ -266,20 +266,13 @@ export function renderLayers(elements, workspace, selection) {
       const selected = isSelected(selection, 'card', card.id);
       return `
         <div class="layer-row${selected ? ' is-selected' : ''}${card.hidden ? ' is-hidden' : ''}" data-layer-id="${escapeHtml(card.id)}">
-          <button class="layer-focus layer-swatch--${escapeHtml(card.type)}" type="button" data-layer-action="focus" aria-label="聚焦 ${escapeHtml(card.layerName)}">${String(index + 1).padStart(2, '0')}</button>
-          <button class="layer-name" type="button" data-layer-action="name">${escapeHtml(card.layerName)}</button>
+          <button class="layer-focus layer-swatch--${escapeHtml(card.type)}" type="button" data-layer-action="focus" data-layer-focus aria-label="聚焦 ${escapeHtml(card.layerName)}">${String(index + 1).padStart(2, '0')}</button>
+          <button class="layer-name" type="button" data-layer-action="name" data-layer-name>${escapeHtml(card.layerName)}</button>
           <button class="layer-icon" type="button" data-layer-action="visibility" aria-label="${card.hidden ? '显示' : '隐藏'} ${escapeHtml(card.layerName)}">${card.hidden ? '○' : '◉'}</button>
           <button class="layer-icon layer-remove" type="button" data-layer-action="delete" aria-label="删除 ${escapeHtml(card.layerName)}">×</button>
         </div>
       `;
     })
-    .join('');
-
-  elements.minimapCards.innerHTML = workspace.cards
-    .filter((card) => !card.hidden)
-    .map(
-      (card) => `<span class="minimap-card minimap-card--${escapeHtml(card.type)}" style="left:${card.x / 12}px;top:${card.y / 12}px;width:${Math.max(10, card.width / 12)}px;height:${Math.max(7, card.height / 12)}px"></span>`,
-    )
     .join('');
 }
 
@@ -289,7 +282,6 @@ export function applyViewport(elements, viewport) {
   elements.grid.style.backgroundPosition = `${panX}px ${panY}px`;
   elements.grid.style.backgroundSize = `${24 * zoom}px ${24 * zoom}px`;
   elements.zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
-  elements.minimapViewport.style.transform = `translate(${Math.max(4, 18 - panX / 40)}px, ${Math.max(4, 13 - panY / 40)}px)`;
 }
 
 export function renderWorkspace(elements, workspace, selection) {

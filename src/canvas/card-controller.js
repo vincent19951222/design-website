@@ -1,4 +1,4 @@
-import { screenToWorld } from './geometry.js';
+import { cardCenter, screenToWorld } from './geometry.js';
 import { compressImageFile } from './image-utils.js';
 import { nextZIndex, removeCard, upsertCard } from './state.js';
 import { createCardFromTemplate } from './templates.js';
@@ -314,10 +314,20 @@ export function bindCardController(root, elements, api) {
     if (!card) return;
 
     const action = actionElement.dataset.layerAction;
-    if (action === 'focus' || action === 'name') {
+    if (action === 'focus') {
+      const rect = elements.viewport.getBoundingClientRect();
+      const center = cardCenter(card);
+      const zoom = workspace.viewport.zoom;
+      api.updateViewport({
+        panX: rect.width / 2 - center.x * zoom,
+        panY: rect.height / 2 - center.y * zoom,
+        zoom,
+      });
       api.setSelection({ type: 'card', id: card.id });
+      api.refreshMinimap();
       return;
     }
+    if (action === 'name') return;
     if (action === 'visibility') {
       const after = { ...card, hidden: !card.hidden };
       api.commitWorkspace(upsertCard(workspace, after), {
@@ -342,6 +352,52 @@ export function bindCardController(root, elements, api) {
       });
       api.setSelection(null);
     }
+  });
+
+  elements.layerList.addEventListener('dblclick', (event) => {
+    const name = event.target.closest('[data-layer-action="name"]');
+    const row = name?.closest('[data-layer-id]');
+    if (!name || !row) return;
+    const cardId = row.dataset.layerId;
+    const card = api.getWorkspace().cards.find((item) => item.id === cardId);
+    if (!card) return;
+
+    const original = card.layerName;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      name.removeEventListener('keydown', onKeydown);
+      name.contentEditable = 'false';
+      const layerName = name.textContent.trim() || original;
+      name.textContent = layerName;
+      const workspace = api.getWorkspace();
+      const current = workspace.cards.find((item) => item.id === cardId);
+      if (!current || layerName === original) return;
+      const after = { ...current, layerName };
+      api.commitWorkspace(upsertCard(workspace, after), {
+        entity: 'card',
+        id: cardId,
+        before: { ...current, layerName: original },
+        beforePatch: { layerName: original },
+        after,
+      });
+    };
+    const onKeydown = (keyEvent) => {
+      if (keyEvent.key === 'Enter') {
+        keyEvent.preventDefault();
+        name.blur();
+      } else if (keyEvent.key === 'Escape') {
+        keyEvent.preventDefault();
+        name.textContent = original;
+        name.blur();
+      }
+    };
+
+    name.contentEditable = 'true';
+    name.addEventListener('keydown', onKeydown);
+    name.addEventListener('blur', finish, { once: true });
+    name.focus();
   });
 
   const applyImage = async (cardId, file) => {

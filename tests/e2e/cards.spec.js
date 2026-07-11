@@ -105,7 +105,7 @@ test('finishes a drag once on lost capture or blur and allows the next drag', as
         return;
       }
       document
-        .querySelector('[data-card-id="card-welcome"]')
+        .querySelector('.canvas-card[data-card-id="card-welcome"]')
         .dispatchEvent(
           new PointerEvent('lostpointercapture', {
             bubbles: true,
@@ -285,7 +285,7 @@ test('hides and reveals a card from the layer panel', async ({ page }) => {
   ).toBe(true);
 
   await visibilityButton().click();
-  await expect(page.locator('[data-card-id="card-welcome"]')).toBeVisible();
+  await expect(page.locator('.canvas-card[data-card-id="card-welcome"]')).toBeVisible();
   expect(
     await page.evaluate(() =>
       window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome').hidden,
@@ -526,7 +526,9 @@ test('finishes a slow image without replacing a card being edited', async ({ pag
 
   const result = await page.evaluate(() => {
     const selectedId = window.__canvasApp.getSelection().id;
-    const currentNode = document.querySelector(`[data-card-id="${selectedId}"]`);
+    const currentNode = document.querySelector(
+      `.canvas-card[data-card-id="${selectedId}"]`,
+    );
     const current = window.__canvasApp
       .getState()
       .cards.find((item) => item.id === selectedId);
