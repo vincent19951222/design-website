@@ -151,6 +151,11 @@ export function bindCardController(root, elements, api) {
       entity: 'card',
       id: finishedDrag.before.id,
       before: finishedDrag.before,
+      beforePatch: {
+        x: finishedDrag.before.x,
+        y: finishedDrag.before.y,
+        zIndex: finishedDrag.before.zIndex,
+      },
       after,
     });
   };
@@ -169,6 +174,10 @@ export function bindCardController(root, elements, api) {
         entity: 'card',
         id: finishedResize.before.id,
         before: finishedResize.before,
+        beforePatch: {
+          width: finishedResize.before.width,
+          height: finishedResize.before.height,
+        },
         after,
       },
       { refreshLayers: false },
@@ -222,6 +231,13 @@ export function bindCardController(root, elements, api) {
           entity: 'card',
           id: after.id,
           before: finishedEditing.before,
+          beforePatch: {
+            content: {
+              [finishedEditing.field]: finishedEditing.before.content?.[
+                finishedEditing.field
+              ],
+            },
+          },
           after,
         },
         { refreshLayers: false },
@@ -308,6 +324,7 @@ export function bindCardController(root, elements, api) {
         entity: 'card',
         id: card.id,
         before: card,
+        beforePatch: { hidden: card.hidden },
         after,
       });
       return;
@@ -351,6 +368,7 @@ export function bindCardController(root, elements, api) {
         entity: 'card',
         id: current.id,
         before,
+        beforePatch: { content: { imageDataUrl: previousImageDataUrl } },
         after,
       });
     } catch (error) {

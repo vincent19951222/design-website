@@ -18,6 +18,24 @@ function removeConnection(workspace, connectionId) {
 
 export function applyUndoCommand(workspace, command) {
   if (command.entity === 'card') {
+    if (command.beforePatch && typeof command.beforePatch === 'object') {
+      const current = workspace.cards.find((card) => card.id === command.id);
+      if (!current) return workspace;
+      const patch = command.beforePatch;
+      const restored = {
+        ...current,
+        ...patch,
+        content:
+          patch.content && typeof patch.content === 'object'
+            ? { ...current.content, ...patch.content }
+            : current.content,
+        appearance:
+          patch.appearance && typeof patch.appearance === 'object'
+            ? { ...current.appearance, ...patch.appearance }
+            : current.appearance,
+      };
+      return upsertCard(workspace, restored);
+    }
     if (command.before === null) return removeCard(workspace, command.id);
     let next = upsertCard(workspace, command.before);
     const relatedIds = new Set(

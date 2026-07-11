@@ -540,3 +540,59 @@ test('finishes a slow image without replacing a card being edited', async ({ pag
   expect(result.domTitle).toBe('处理中编辑');
   expect(result.nodePreserved).toBe(true);
 });
+
+test('records field-scoped patches for edit image and drag commands', async ({ page }) => {
+  await page.addInitScript(() => {
+    const clone = window.structuredClone.bind(window);
+    window.__cardCommandPatches = [];
+    window.structuredClone = (value, options) => {
+      if (value?.entity === 'card' && value.beforePatch) {
+        window.__cardCommandPatches.push({
+          id: value.id,
+          patch: clone(value.beforePatch),
+        });
+      }
+      return clone(value, options);
+    };
+  });
+  await page.goto('/');
+  const card = await createImageCard(page);
+  const cardId = await page.evaluate(() => window.__canvasApp.getSelection().id);
+
+  const title = card.locator('[data-field="title"]');
+  await title.dblclick();
+  await title.fill('正交命令');
+  await title.press('Escape');
+
+  await card.locator('[data-image-zone]').evaluate((zone) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#2255ff"/></svg>';
+    const file = new File([svg], 'patch-image.svg', { type: 'image/svg+xml' });
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    zone.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }),
+    );
+  });
+  await expect(card.locator('[data-image-zone] img')).toBeVisible();
+
+  const toolbar = card.locator('.card-toolbar');
+  const box = await toolbar.boundingBox();
+  await page.mouse.move(box.x + 40, box.y + 15);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 90, box.y + 45);
+  await page.mouse.up();
+
+  const patches = await page.evaluate((id) =>
+    window.__cardCommandPatches
+      .filter((command) => command.id === id)
+      .map((command) => command.patch),
+    cardId,
+  );
+  expect(patches).toEqual(
+    expect.arrayContaining([
+      { content: { title: '图片记录' } },
+      { content: { imageDataUrl: '' } },
+      { x: expect.any(Number), y: expect.any(Number), zIndex: expect.any(Number) },
+    ]),
+  );
+});
