@@ -26,12 +26,20 @@ export function createCanvasApp(root) {
   try {
     loaded = loadWorkspace(window.localStorage);
   } catch {
-    loaded = { workspace: createSeedWorkspace(), recovered: false, error: 'read' };
+    loaded = {
+      workspace: createSeedWorkspace(),
+      recovered: false,
+      error: 'read',
+      backupSucceeded: false,
+    };
   }
   let workspace = loaded.workspace;
   let selection = null;
   let interactionMode = 'idle';
-  let dirty = loaded.error !== null;
+  let dirty = false;
+  let recoveryNeedsPersist =
+    (loaded.error === 'corrupt' || loaded.error === 'unsupported') &&
+    loaded.backupSucceeded === true;
   let saveTimer = null;
   let toastTimer = null;
   const history = createHistory(50);
@@ -55,7 +63,7 @@ export function createCanvasApp(root) {
       toastTimer = null;
     }, 2400);
   };
-  const persistNow = () => {
+  const persistNow = ({ explicit = false } = {}) => {
     if (saveTimer !== null) {
       window.clearTimeout(saveTimer);
       saveTimer = null;
@@ -64,10 +72,11 @@ export function createCanvasApp(root) {
     if (result.ok) {
       workspace = result.workspace;
       dirty = false;
+      recoveryNeedsPersist = false;
       setSaveStatus('已保存');
       return;
     }
-    dirty = true;
+    if (explicit) dirty = true;
     setSaveStatus('尚未保存');
     showToast(
       result.error === 'quota' ? '存储空间不足，无法保存' : '保存失败，请稍后重试',
@@ -210,9 +219,11 @@ export function createCanvasApp(root) {
   bindConnectionController(root, elements, controllerApi);
   bindMinimap(elements, controllerApi);
   elements.undoButton.addEventListener('click', undo);
-  elements.app.querySelector('[data-action="save"]').addEventListener('click', persistNow);
+  elements.app.querySelector('[data-action="save"]').addEventListener('click', () => {
+    persistNow({ explicit: true });
+  });
   window.addEventListener('pagehide', () => {
-    if (dirty) persistNow();
+    if (dirty || recoveryNeedsPersist) persistNow();
   });
   root.ownerDocument.addEventListener('keydown', (event) => {
     if (

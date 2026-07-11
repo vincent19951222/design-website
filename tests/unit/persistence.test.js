@@ -34,6 +34,7 @@ describe('workspace persistence', () => {
     storage.setItem(STORAGE_KEY, '{broken');
     const loaded = loadWorkspace(storage, () => createSeedWorkspace(), () => 1234);
     expect(loaded.error).toBe('corrupt');
+    expect(loaded.backupSucceeded).toBe(true);
     expect(loaded.workspace.schemaVersion).toBe(1);
     expect(storage.getItem(`${STORAGE_KEY}-corrupt-1234`)).toBe('{broken');
   });
@@ -64,6 +65,7 @@ describe('workspace persistence', () => {
     storage.setItem(STORAGE_KEY, raw);
     const loaded = loadWorkspace(storage, () => createSeedWorkspace(), () => 5678);
     expect(loaded.error).toBe('unsupported');
+    expect(loaded.backupSucceeded).toBe(true);
     expect(loaded.workspace.schemaVersion).toBe(1);
     expect(storage.getItem(`${STORAGE_KEY}-unsupported-5678`)).toBe(raw);
   });
@@ -76,7 +78,30 @@ describe('workspace persistence', () => {
     };
     const loaded = loadWorkspace(storage);
     expect(loaded.error).toBe('read');
+    expect(loaded.backupSucceeded).toBe(false);
     expect(loaded.recovered).toBe(false);
     expect(loaded.workspace.schemaVersion).toBe(1);
+  });
+
+  it('preserves unsupported primary data when its backup cannot be written', () => {
+    const storage = new MemoryStorage();
+    const raw = JSON.stringify({ schemaVersion: 99, cards: ['future-data'] });
+    storage.setItem(STORAGE_KEY, raw);
+    const originalSetItem = storage.setItem.bind(storage);
+    storage.setItem = (key, value) => {
+      if (key.startsWith(`${STORAGE_KEY}-unsupported-`)) {
+        const error = new Error('full');
+        error.name = 'QuotaExceededError';
+        throw error;
+      }
+      originalSetItem(key, value);
+    };
+
+    const loaded = loadWorkspace(storage, () => createSeedWorkspace(), () => 9012);
+
+    expect(loaded.error).toBe('unsupported');
+    expect(loaded.backupSucceeded).toBe(false);
+    expect(loaded.workspace.schemaVersion).toBe(1);
+    expect(storage.getItem(STORAGE_KEY)).toBe(raw);
   });
 });

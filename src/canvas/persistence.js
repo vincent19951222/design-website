@@ -5,8 +5,9 @@ export const STORAGE_KEY = 'infinite-canvas-workspace-v1';
 function backupWorkspace(storage, reason, raw, timestamp) {
   try {
     storage.setItem(`${STORAGE_KEY}-${reason}-${timestamp()}`, raw);
+    return true;
   } catch {
-    // The recovery workspace remains usable even when the backup cannot be written.
+    return false;
   }
 }
 
@@ -33,19 +34,34 @@ export function loadWorkspace(
   try {
     raw = storage.getItem(STORAGE_KEY);
   } catch {
-    return { workspace: fallback(), recovered: false, error: 'read' };
+    return {
+      workspace: fallback(),
+      recovered: false,
+      error: 'read',
+      backupSucceeded: false,
+    };
   }
   if (raw === null) return { workspace: fallback(), recovered: false, error: null };
 
   try {
     const parsed = JSON.parse(raw);
     if (parsed.schemaVersion !== 1) {
-      backupWorkspace(storage, 'unsupported', raw, timestamp);
-      return { workspace: fallback(), recovered: false, error: 'unsupported' };
+      const backupSucceeded = backupWorkspace(storage, 'unsupported', raw, timestamp);
+      return {
+        workspace: fallback(),
+        recovered: false,
+        error: 'unsupported',
+        backupSucceeded,
+      };
     }
     return { workspace: normalizeWorkspace(parsed), recovered: true, error: null };
   } catch {
-    backupWorkspace(storage, 'corrupt', raw, timestamp);
-    return { workspace: fallback(), recovered: false, error: 'corrupt' };
+    const backupSucceeded = backupWorkspace(storage, 'corrupt', raw, timestamp);
+    return {
+      workspace: fallback(),
+      recovered: false,
+      error: 'corrupt',
+      backupSucceeded,
+    };
   }
 }

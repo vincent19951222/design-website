@@ -115,6 +115,16 @@ test('undo removes a replacement image and restores a deleted connection', async
 });
 
 test('manual save persists viewport cards and connections across reload', async ({ page }) => {
+  const path = page.locator('[data-connection-id="connection-welcome"]');
+  const point = await path.evaluate((element) => {
+    const local = element.getPointAtLength(element.getTotalLength() / 2);
+    const screen = new DOMPoint(local.x, local.y).matrixTransform(element.getScreenCTM());
+    return { x: screen.x, y: screen.y };
+  });
+  await page.mouse.click(point.x, point.y);
+  await page.keyboard.press('Delete');
+  await expect(path).toHaveCount(0);
+
   await page
     .locator('[data-layer-id="card-quote"] [data-layer-action="visibility"]')
     .click();
@@ -136,6 +146,7 @@ test('manual save persists viewport cards and connections across reload', async 
     return workspace;
   });
   expect(after).toEqual(before);
+  expect(after.connections).toEqual([]);
   await expect(page.locator('.canvas-card[data-card-id="card-quote"]')).toBeHidden();
 });
 
@@ -194,6 +205,38 @@ test('flushes a pending change when the page reloads before the debounce', async
   );
   expect(hidden).toBe(true);
   await expect(page.locator('.canvas-card[data-card-id="card-welcome"]')).toBeHidden();
+});
+
+test('does not overwrite an unsupported archive when its backup fails', async ({ page }) => {
+  await page.addInitScript(() => {
+    const nativeGetItem = Storage.prototype.getItem;
+    const nativeSetItem = Storage.prototype.setItem;
+    window.__nativeStorageGetItem = (key) => nativeGetItem.call(localStorage, key);
+    Storage.prototype.setItem = function setItem(key, value) {
+      if (String(key).startsWith('infinite-canvas-workspace-v1-unsupported-')) {
+        throw new DOMException('full', 'QuotaExceededError');
+      }
+      return nativeSetItem.call(this, key, value);
+    };
+  });
+  const raw = JSON.stringify({ schemaVersion: 99, future: 'preserve-me' });
+  await page.evaluate(
+    ({ key, value }) => window.localStorage.setItem(key, value),
+    { key: 'infinite-canvas-workspace-v1', value: raw },
+  );
+  await page.reload();
+
+  await expect(page.locator('[data-toast]')).toContainText('存档版本不受支持');
+  await expect(page.locator('.save-status')).toContainText('尚未保存');
+  await expect(page.locator('.canvas-card[data-card-id]')).toHaveCount(2);
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
+
+  expect(
+    await page.evaluate(
+      (key) => window.__nativeStorageGetItem(key),
+      'infinite-canvas-workspace-v1',
+    ),
+  ).toBe(raw);
 });
 
 test('automatically saves a card change after the debounce', async ({ page }) => {
