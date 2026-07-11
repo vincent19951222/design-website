@@ -72,34 +72,121 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
     if (supportsLongTask) {
       window.__longTaskObserver = new PerformanceObserver((list) => {
         window.__performanceMetrics.longTasks.push(
-          ...list.getEntries().map((entry) => entry.duration),
+          ...list
+            .getEntries()
+            .filter((entry) => entry.startTime >= window.__performanceMetrics.startedAt)
+            .map((entry) => entry.duration),
         );
       });
-      window.__longTaskObserver.observe({ type: 'longtask', buffered: true });
+      window.__longTaskObserver.observe({ type: 'longtask' });
     }
     return { supportsLongTask };
   });
 
-  let changedPath;
+  const sampleConnectionAttachment = () =>
+    page.evaluate(() => {
+      const cardCenter = (card) => ({
+        x: card.x + card.width / 2,
+        y: card.y + card.height / 2,
+      });
+      const cardEdgePoint = (card, targetPoint) => {
+        const center = cardCenter(card);
+        const dx = targetPoint.x - center.x;
+        const dy = targetPoint.y - center.y;
+        const halfWidth = card.width / 2;
+        const halfHeight = card.height / 2;
+
+        if (dx === 0 && dy === 0) return center;
+        if (Math.abs(dx) * halfHeight > Math.abs(dy) * halfWidth) {
+          return {
+            x: center.x + Math.sign(dx) * halfWidth,
+            y: center.y + (dy * halfWidth) / Math.abs(dx),
+          };
+        }
+        return {
+          x: center.x + (dx * halfHeight) / Math.abs(dy),
+          y: center.y + Math.sign(dy) * halfHeight,
+        };
+      };
+
+      const state = window.__canvasApp.getState();
+      const connection = state.connections.find((item) => item.id === 'connection-00');
+      const source = state.cards.find((card) => card.id === connection.from);
+      const targetCard = state.cards.find((card) => card.id === connection.to);
+      const draggedCard = state.cards.find((card) => card.id === 'card-00');
+      const draggedElement = document.querySelector(
+        '.canvas-card[data-card-id="card-00"]',
+      );
+      const visualPath = document.querySelector(
+        '[data-connection-id="connection-00"]',
+      );
+      const hitPath = document.querySelector(
+        '[data-connection-hit-id="connection-00"]',
+      );
+      const totalLength = visualPath.getTotalLength();
+      const actualStart = visualPath.getPointAtLength(0);
+      const actualEnd = visualPath.getPointAtLength(totalLength);
+
+      return {
+        visualD: visualPath.getAttribute('d'),
+        hitD: hitPath.getAttribute('d'),
+        expectedStart: cardEdgePoint(source, cardCenter(targetCard)),
+        expectedEnd: cardEdgePoint(targetCard, cardCenter(source)),
+        actualStart: { x: actualStart.x, y: actualStart.y },
+        actualEnd: { x: actualEnd.x, y: actualEnd.y },
+        cardState: { x: draggedCard.x, y: draggedCard.y },
+        cardDom: {
+          x: Number.parseFloat(draggedElement.style.left),
+          y: Number.parseFloat(draggedElement.style.top),
+        },
+      };
+    });
+  const attachmentSamples = [];
   const target = page.locator('.canvas-card[data-card-id="card-00"]');
   for (let index = 0; index < 10; index += 1) {
     const box = await target.boundingBox();
     const direction = index % 2 === 0 ? 1 : -1;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
-    await page.mouse.move(
-      box.x + box.width / 2 + direction * 24,
-      box.y + box.height / 2 + direction * 12,
-      { steps: 4 },
-    );
+    const moveOffsets = index === 0 ? [8, 16, 24] : [24];
+    for (const offset of moveOffsets) {
+      await page.mouse.move(
+        box.x + box.width / 2 + direction * offset,
+        box.y + box.height / 2 + direction * (offset / 2),
+        { steps: 2 },
+      );
+      if (index === 0) {
+        // A single state/DOM/SVG read keeps sampling below long-task scale.
+        attachmentSamples.push(await sampleConnectionAttachment());
+      }
+    }
     await page.waitForTimeout(350);
     await page.mouse.up();
     await page.waitForTimeout(150);
-    if (index === 0) {
-      changedPath = await page
-        .locator('[data-connection-id="connection-00"]')
-        .getAttribute('d');
-    }
+  }
+
+  expect(attachmentSamples).toHaveLength(3);
+  for (const sample of attachmentSamples) {
+    expect(sample.visualD).not.toBe(initialPath);
+    expect(sample.visualD).toBe(sample.hitD);
+    expect(
+      Math.hypot(
+        sample.cardDom.x - sample.cardState.x,
+        sample.cardDom.y - sample.cardState.y,
+      ),
+    ).toBeLessThanOrEqual(0.001);
+    expect(
+      Math.hypot(
+        sample.actualStart.x - sample.expectedStart.x,
+        sample.actualStart.y - sample.expectedStart.y,
+      ),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.hypot(
+        sample.actualEnd.x - sample.expectedEnd.x,
+        sample.actualEnd.y - sample.expectedEnd.y,
+      ),
+    ).toBeLessThanOrEqual(1);
   }
 
   const viewport = page.getByTestId('canvas-viewport');
@@ -161,7 +248,6 @@ test('keeps 30 cards and 40 connections responsive without rebuilding the cards 
       `longtask=${observerSupport.supportsLongTask ? `${metrics.maxLongTask.toFixed(1)}ms` : 'unsupported'}`,
   );
 
-  expect(changedPath).not.toBe(initialPath);
   expect(metrics.visualPath).toBe(metrics.hitPath);
   expect(metrics.cardsLayerChildListMutations).toBe(0);
   expect(metrics.elapsed).toBeLessThan(20_000);
