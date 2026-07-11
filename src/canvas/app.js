@@ -31,6 +31,7 @@ export function createCanvasApp(root) {
   let workspace = loaded.workspace;
   let selection = null;
   let interactionMode = 'idle';
+  let dirty = loaded.error !== null;
   let saveTimer = null;
   let toastTimer = null;
   const history = createHistory(50);
@@ -62,15 +63,18 @@ export function createCanvasApp(root) {
     const result = saveWorkspace(window.localStorage, workspace);
     if (result.ok) {
       workspace = result.workspace;
+      dirty = false;
       setSaveStatus('已保存');
       return;
     }
+    dirty = true;
     setSaveStatus('尚未保存');
     showToast(
       result.error === 'quota' ? '存储空间不足，无法保存' : '保存失败，请稍后重试',
     );
   };
   const scheduleSave = () => {
+    dirty = true;
     setSaveStatus('保存中…');
     if (saveTimer !== null) window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(persistNow, 300);
@@ -88,10 +92,13 @@ export function createCanvasApp(root) {
   render();
 
   if (loaded.error === 'corrupt') {
+    setSaveStatus('尚未保存');
     showToast('存档损坏，已恢复默认内容');
   } else if (loaded.error === 'unsupported') {
+    setSaveStatus('尚未保存');
     showToast('存档版本不受支持，已恢复默认内容');
   } else if (loaded.error === 'read') {
+    setSaveStatus('尚未保存');
     showToast('存档读取失败，已恢复默认内容');
   }
 
@@ -204,6 +211,9 @@ export function createCanvasApp(root) {
   bindMinimap(elements, controllerApi);
   elements.undoButton.addEventListener('click', undo);
   elements.app.querySelector('[data-action="save"]').addEventListener('click', persistNow);
+  window.addEventListener('pagehide', () => {
+    if (dirty) persistNow();
+  });
   root.ownerDocument.addEventListener('keydown', (event) => {
     if (
       event.key.toLowerCase() !== 'z' ||

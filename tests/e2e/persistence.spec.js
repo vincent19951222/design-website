@@ -90,7 +90,8 @@ test('undo removes a replacement image and restores a deleted connection', async
 
   await page.locator('[data-action="add-card"]').click();
   await page.locator('[data-template-type="image"]').click();
-  const card = page.locator('.canvas-card.is-selected');
+  const cardId = await page.evaluate(() => window.__canvasApp.getSelection().id);
+  const card = page.locator(`.canvas-card[data-card-id="${cardId}"]`);
 
   await card.locator('[data-image-zone]').evaluate((zone) => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#2255ff"/></svg>';
@@ -104,7 +105,13 @@ test('undo removes a replacement image and restores a deleted connection', async
   await expect(card.locator('[data-image-zone] img')).toBeVisible();
 
   await page.keyboard.press('Control+z');
+  await expect(card).toHaveCount(1);
   await expect(card.locator('[data-image-zone] img')).toHaveCount(0);
+  expect(
+    await page.evaluate((id) =>
+      window.__canvasApp.getState().cards.find((item) => item.id === id).content.imageDataUrl,
+    cardId),
+  ).toBe('');
 });
 
 test('manual save persists viewport cards and connections across reload', async ({ page }) => {
@@ -139,10 +146,54 @@ test('recovers seed cards and reports a corrupt archive', async ({ page }) => {
   await page.reload();
 
   await expect(page.locator('[data-toast]')).toContainText('存档损坏');
+  await expect(page.locator('.save-status')).toContainText('尚未保存');
   await expect(page.locator('.canvas-card[data-card-id]')).toHaveCount(2);
   expect(
     await page.evaluate(() => window.__canvasApp.getState().cards.map((card) => card.id)),
   ).toEqual(['card-welcome', 'card-quote']);
+  expect(
+    await page.evaluate(() =>
+      Object.keys(window.localStorage).filter((key) =>
+        key.startsWith('infinite-canvas-workspace-v1-corrupt-'),
+      ).length,
+    ),
+  ).toBe(1);
+
+  await page.reload();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        try {
+          return JSON.parse(
+            window.localStorage.getItem('infinite-canvas-workspace-v1'),
+          ).schemaVersion;
+        } catch {
+          return null;
+        }
+      }),
+    )
+    .toBe(1);
+  expect(
+    await page.evaluate(() =>
+      Object.keys(window.localStorage).filter((key) =>
+        key.startsWith('infinite-canvas-workspace-v1-corrupt-'),
+      ).length,
+    ),
+  ).toBe(1);
+});
+
+test('flushes a pending change when the page reloads before the debounce', async ({ page }) => {
+  await page
+    .locator('[data-layer-id="card-welcome"] [data-layer-action="visibility"]')
+    .click();
+  await expect(page.locator('.save-status')).toContainText('保存中');
+  await page.reload();
+
+  const hidden = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome').hidden,
+  );
+  expect(hidden).toBe(true);
+  await expect(page.locator('.canvas-card[data-card-id="card-welcome"]')).toBeHidden();
 });
 
 test('automatically saves a card change after the debounce', async ({ page }) => {
@@ -150,7 +201,16 @@ test('automatically saves a card change after the debounce', async ({ page }) =>
     .locator('[data-layer-id="card-welcome"] [data-layer-action="visibility"]')
     .click();
   await expect(page.locator('.save-status')).toContainText('保存中');
-  await page.waitForTimeout(450);
+  await expect(page.locator('.save-status')).toContainText('已保存');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        JSON.parse(
+          window.localStorage.getItem('infinite-canvas-workspace-v1'),
+        ).cards.find((card) => card.id === 'card-welcome').hidden,
+      ),
+    )
+    .toBe(true);
   await page.reload();
 
   const hidden = await page.evaluate(() =>

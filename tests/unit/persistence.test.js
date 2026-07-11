@@ -57,4 +57,26 @@ describe('workspace persistence', () => {
     expect(loaded.error).toBe('unsupported');
     expect(loaded.workspace.schemaVersion).toBe(1);
   });
+
+  it('backs up unsupported data before returning the seed workspace', () => {
+    const storage = new MemoryStorage();
+    const raw = JSON.stringify({ schemaVersion: 99, cards: ['future-data'] });
+    storage.setItem(STORAGE_KEY, raw);
+    const loaded = loadWorkspace(storage, () => createSeedWorkspace(), () => 5678);
+    expect(loaded.error).toBe('unsupported');
+    expect(loaded.workspace.schemaVersion).toBe(1);
+    expect(storage.getItem(`${STORAGE_KEY}-unsupported-5678`)).toBe(raw);
+  });
+
+  it('returns a readable fallback when storage access fails', () => {
+    const storage = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    const loaded = loadWorkspace(storage);
+    expect(loaded.error).toBe('read');
+    expect(loaded.recovered).toBe(false);
+    expect(loaded.workspace.schemaVersion).toBe(1);
+  });
 });
