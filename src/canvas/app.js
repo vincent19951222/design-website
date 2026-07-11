@@ -99,9 +99,9 @@ export function createCanvasApp(root) {
       }
       updateCardConnections(elements, workspace, card.id);
     },
-    finishPreview(command) {
+    finishPreview(command, { refreshLayers = true } = {}) {
       history.push(command);
-      renderLayers(elements, workspace, selection);
+      if (refreshLayers) renderLayers(elements, workspace, selection);
       updateUndoButton();
     },
     commitWorkspace(next, command) {

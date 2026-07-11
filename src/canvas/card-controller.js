@@ -8,7 +8,11 @@ export function bindCardController(root, elements, api) {
   let resize = null;
   let editing = null;
   let activeImageCardId = null;
+  let imageRequestSequence = 0;
+  const latestImageRequests = new Map();
   let templatePointer = null;
+
+  const finishEditing = () => editing?.element.blur();
 
   elements.templatePicker.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('[data-template-type]')) return;
@@ -57,6 +61,7 @@ export function bindCardController(root, elements, api) {
     if (resizeHandle) {
       event.stopPropagation();
       if (drag || resize || event.button !== 0) return;
+      finishEditing();
       const cardElement = resizeHandle.closest('[data-card-id]');
       const card = api
         .getWorkspace()
@@ -88,6 +93,7 @@ export function bindCardController(root, elements, api) {
 
     const cardElement = event.target.closest('[data-card-id]');
     if (!cardElement) return;
+    finishEditing();
     const workspace = api.getWorkspace();
     const card = workspace.cards.find((item) => item.id === cardElement.dataset.cardId);
     if (!card) return;
@@ -108,9 +114,12 @@ export function bindCardController(root, elements, api) {
 
   elements.cardsLayer.addEventListener('pointermove', (event) => {
     if (resize && event.pointerId === resize.pointerId) {
-      const zoom = api.getWorkspace().viewport.zoom;
+      const workspace = api.getWorkspace();
+      const current = workspace.cards.find((card) => card.id === resize.before.id);
+      if (!current) return;
+      const zoom = workspace.viewport.zoom;
       api.previewCard({
-        ...resize.before,
+        ...current,
         width: Math.max(180, resize.before.width + (event.clientX - resize.startX) / zoom),
         height: Math.max(120, resize.before.height + (event.clientY - resize.startY) / zoom),
       });
@@ -118,9 +127,12 @@ export function bindCardController(root, elements, api) {
     }
     if (!drag || event.pointerId !== drag.pointerId) return;
 
-    const zoom = api.getWorkspace().viewport.zoom;
+    const workspace = api.getWorkspace();
+    const current = workspace.cards.find((card) => card.id === drag.before.id);
+    if (!current) return;
+    const zoom = workspace.viewport.zoom;
     api.previewCard({
-      ...drag.raised,
+      ...current,
       x: drag.raised.x + (event.clientX - drag.startX) / zoom,
       y: drag.raised.y + (event.clientY - drag.startY) / zoom,
     });
@@ -152,12 +164,15 @@ export function bindCardController(root, elements, api) {
     const after = api
       .getWorkspace()
       .cards.find((card) => card.id === finishedResize.before.id);
-    api.finishPreview({
-      entity: 'card',
-      id: finishedResize.before.id,
-      before: finishedResize.before,
-      after,
-    });
+    api.finishPreview(
+      {
+        entity: 'card',
+        id: finishedResize.before.id,
+        before: finishedResize.before,
+        after,
+      },
+      { refreshLayers: false },
+    );
   };
 
   for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
@@ -167,7 +182,7 @@ export function bindCardController(root, elements, api) {
 
   elements.cardsLayer.addEventListener('dblclick', (event) => {
     const fieldElement = event.target.closest('.editable');
-    if (!fieldElement || editing) return;
+    if (!fieldElement || editing || drag || resize) return;
     const cardElement = fieldElement.closest('[data-card-id]');
     const card = api
       .getWorkspace()
@@ -202,12 +217,15 @@ export function bindCardController(root, elements, api) {
         },
       };
       api.previewCard(after);
-      api.finishPreview({
-        entity: 'card',
-        id: after.id,
-        before: finishedEditing.before,
-        after,
-      });
+      api.finishPreview(
+        {
+          entity: 'card',
+          id: after.id,
+          before: finishedEditing.before,
+          after,
+        },
+        { refreshLayers: false },
+      );
     }
     api.setInteractionMode('idle');
   });
@@ -222,7 +240,7 @@ export function bindCardController(root, elements, api) {
   window.addEventListener('blur', (event) => {
     finishDrag(event);
     finishResize(event);
-    editing?.element.blur();
+    finishEditing();
   });
 
   elements.cardsLayer.addEventListener('click', (event) => {
@@ -295,8 +313,11 @@ export function bindCardController(root, elements, api) {
   });
 
   const applyImage = async (cardId, file) => {
+    const requestId = ++imageRequestSequence;
+    latestImageRequests.set(cardId, requestId);
     try {
       const imageDataUrl = await compressImageFile(file);
+      if (latestImageRequests.get(cardId) !== requestId) return;
       const workspace = api.getWorkspace();
       const card = workspace.cards.find((item) => item.id === cardId);
       if (!card) return;
@@ -311,19 +332,22 @@ export function bindCardController(root, elements, api) {
         after,
       });
     } catch (error) {
-      api.showToast(error.message);
+      if (latestImageRequests.get(cardId) === requestId) {
+        api.showToast(error.message);
+      }
+    } finally {
+      if (latestImageRequests.get(cardId) === requestId) {
+        latestImageRequests.delete(cardId);
+      }
     }
   };
 
   elements.imageInput.addEventListener('change', async () => {
     const cardId = activeImageCardId;
     const file = elements.imageInput.files?.[0];
-    try {
-      if (cardId && file) await applyImage(cardId, file);
-    } finally {
-      elements.imageInput.value = '';
-      activeImageCardId = null;
-    }
+    activeImageCardId = null;
+    elements.imageInput.value = '';
+    if (cardId && file) await applyImage(cardId, file);
   });
 
   elements.cardsLayer.addEventListener('dragover', (event) => {

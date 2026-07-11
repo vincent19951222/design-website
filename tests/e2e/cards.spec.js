@@ -350,3 +350,136 @@ test('reports an unsupported dropped file without changing image state', async (
   });
   expect(imageDataUrl).toBe('');
 });
+
+test('preserves edited text when dragging immediately after editing', async ({ page }) => {
+  await page.goto('/');
+  const title = page.locator('[data-card-id="card-welcome"] [data-field="title"]');
+  await title.dblclick();
+  await title.fill('拖动后保留的标题');
+
+  const before = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  const toolbar = page.locator('[data-card-id="card-welcome"] .card-toolbar');
+  const box = await toolbar.boundingBox();
+  await page.mouse.move(box.x + 40, box.y + 15);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 100, box.y + 45);
+  await page.mouse.up();
+
+  const after = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  expect(after.content.title).toBe('拖动后保留的标题');
+  expect(after.x).toBeGreaterThan(before.x);
+});
+
+test('preserves edited text when resizing immediately after editing', async ({ page }) => {
+  await page.goto('/');
+  const title = page.locator('[data-card-id="card-welcome"] [data-field="title"]');
+  await title.dblclick();
+  await title.fill('缩放后保留的标题');
+
+  const before = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  const handle = page.locator('[data-card-id="card-welcome"] [data-resize-handle]');
+  const box = await handle.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 70, box.y + box.height / 2 + 40);
+  await page.mouse.up();
+
+  const after = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
+  );
+  expect(after.content.title).toBe('缩放后保留的标题');
+  expect(after.width).toBeGreaterThan(before.width);
+  expect(after.height).toBeGreaterThan(before.height);
+});
+
+test('applies the first layer action after editing', async ({ page }) => {
+  await page.goto('/');
+  const title = page.locator('[data-card-id="card-welcome"] [data-field="title"]');
+  await title.dblclick();
+  await title.fill('隐藏后保留的标题');
+
+  await page
+    .locator('[data-layer-id="card-welcome"] [data-layer-action="visibility"]')
+    .click();
+
+  const card = await page.evaluate(() =>
+    window.__canvasApp.getState().cards.find((item) => item.id === 'card-welcome'),
+  );
+  expect(card.hidden).toBe(true);
+  expect(card.content.title).toBe('隐藏后保留的标题');
+  await expect(page.locator('[data-card-id="card-welcome"]')).toBeHidden();
+});
+
+test('keeps the newest image when image processing finishes out of order', async ({ page }) => {
+  await page.addInitScript(() => {
+    const createBitmap = window.createImageBitmap.bind(window);
+    window.createImageBitmap = async (source, ...options) => {
+      const bitmap = await createBitmap(source, ...options);
+      if (source?.name === 'slow-red.png') {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        window.__slowImageResolved = true;
+      }
+      return bitmap;
+    };
+  });
+  await page.goto('/');
+  const card = await createImageCard(page);
+
+  await card.locator('[data-image-zone]').evaluate(async (zone) => {
+    const makeFile = (name, color) =>
+      new Promise((resolve) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 8;
+        canvas.height = 8;
+        const context = canvas.getContext('2d');
+        context.fillStyle = color;
+        context.fillRect(0, 0, 8, 8);
+        canvas.toBlob(
+          (blob) => resolve(new File([blob], name, { type: 'image/png' })),
+          'image/png',
+        );
+      });
+    const drop = (file) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      zone.dispatchEvent(
+        new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }),
+      );
+    };
+
+    const slowRed = await makeFile('slow-red.png', '#ff0000');
+    const fastBlue = await makeFile('fast-blue.png', '#0000ff');
+    drop(slowRed);
+    drop(fastBlue);
+  });
+
+  await page.waitForFunction(() => window.__slowImageResolved === true);
+  await page.waitForTimeout(100);
+  const result = await page.evaluate(async () => {
+    const selectedId = window.__canvasApp.getSelection().id;
+    const dataUrl = window.__canvasApp
+      .getState()
+      .cards.find((item) => item.id === selectedId).content.imageDataUrl;
+    const image = new Image();
+    image.src = dataUrl;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0, 1, 1);
+    return {
+      dataUrl,
+      domSource: document.querySelector('.canvas-card.is-selected [data-image-zone] img')?.src,
+      pixel: [...context.getImageData(0, 0, 1, 1).data],
+    };
+  });
+  expect(result.domSource).toBe(result.dataUrl);
+  expect(result.pixel[2]).toBeGreaterThan(result.pixel[0]);
+});
