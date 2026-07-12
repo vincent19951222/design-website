@@ -5,12 +5,16 @@ export const HOME_STATES = Object.freeze({
   INTRO_TYPING: 'introTyping',
   INTRO_READY: 'introReady',
   LAUNCHING: 'launching',
+  ZOOMING_IN: 'zoomingIn',
+  DESKTOP: 'desktop',
 });
 
 export const HOME_EVENTS = Object.freeze({
   SKIP_INTRO: 'SKIP_INTRO',
   INTRO_COMPLETE: 'INTRO_COMPLETE',
   LAUNCH: 'LAUNCH',
+  LAUNCH_COMPLETE: 'LAUNCH_COMPLETE',
+  ZOOM_COMPLETE: 'ZOOM_COMPLETE',
 });
 
 export const VISITED_KEY = 'learning-rebuild.home.visited.v1';
@@ -24,6 +28,12 @@ export function transitionHomeState(state, event) {
   }
   if (state === HOME_STATES.INTRO_READY && event === HOME_EVENTS.LAUNCH) {
     return HOME_STATES.LAUNCHING;
+  }
+  if (state === HOME_STATES.LAUNCHING && event === HOME_EVENTS.LAUNCH_COMPLETE) {
+    return HOME_STATES.ZOOMING_IN;
+  }
+  if (state === HOME_STATES.ZOOMING_IN && event === HOME_EVENTS.ZOOM_COMPLETE) {
+    return HOME_STATES.DESKTOP;
   }
   return state;
 }

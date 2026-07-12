@@ -35,6 +35,30 @@ describe('home state', () => {
       HOME_STATES.INTRO_READY,
     );
   });
+
+  it('allows launch completion and zoom completion only in order', () => {
+    expect(transitionHomeState(HOME_STATES.LAUNCHING, HOME_EVENTS.LAUNCH_COMPLETE)).toBe(
+      HOME_STATES.ZOOMING_IN,
+    );
+    expect(transitionHomeState(HOME_STATES.ZOOMING_IN, HOME_EVENTS.ZOOM_COMPLETE)).toBe(
+      HOME_STATES.DESKTOP,
+    );
+    expect(transitionHomeState(HOME_STATES.INTRO_READY, HOME_EVENTS.LAUNCH_COMPLETE)).toBe(
+      HOME_STATES.INTRO_READY,
+    );
+    expect(transitionHomeState(HOME_STATES.LAUNCHING, HOME_EVENTS.ZOOM_COMPLETE)).toBe(
+      HOME_STATES.LAUNCHING,
+    );
+  });
+
+  it('ignores repeated completion events', () => {
+    expect(transitionHomeState(HOME_STATES.ZOOMING_IN, HOME_EVENTS.LAUNCH_COMPLETE)).toBe(
+      HOME_STATES.ZOOMING_IN,
+    );
+    expect(transitionHomeState(HOME_STATES.DESKTOP, HOME_EVENTS.ZOOM_COMPLETE)).toBe(
+      HOME_STATES.DESKTOP,
+    );
+  });
 });
 
 describe('home visit persistence', () => {
