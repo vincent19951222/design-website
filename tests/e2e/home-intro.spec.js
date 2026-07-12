@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+const VISITED_KEY = 'learning-rebuild.home.visited.v1';
+
 export async function openFreshHome(page) {
   await page.goto('/');
   await page.evaluate(() => window.localStorage.clear());
@@ -62,4 +64,46 @@ test('skips the intro from a non-Enter key but not Enter', async ({ page }) => {
     'data-home-state',
     'introReady',
   );
+});
+
+test('shows returning visitors the ready terminal and auto-launches after 700ms', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.addInitScript((key) => window.localStorage.setItem(key, '1'), VISITED_KEY);
+  await page.goto('/');
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'introReady',
+  );
+  await expect(page.locator('.terminal-line')).toHaveCount(6);
+  await page.clock.runFor(700);
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'launching',
+  );
+});
+
+test('falls back to a usable first visit when localStorage throws', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Storage.prototype, 'getItem', {
+      configurable: true,
+      value() {
+        throw new Error('blocked');
+      },
+    });
+    Object.defineProperty(Storage.prototype, 'setItem', {
+      configurable: true,
+      value() {
+        throw new Error('blocked');
+      },
+    });
+  });
+  await page.goto('/');
+  await page.getByTestId('macbook').click();
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'introReady',
+  );
+  await expect(page.getByRole('button', { name: /launch/i })).toBeVisible();
 });

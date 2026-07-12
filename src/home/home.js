@@ -86,9 +86,17 @@ export function renderHomeShell(root) {
 
 export function createHomeApp(root, options = {}) {
   const elements = renderHomeShell(root);
-  const storage = options.storage ?? window.localStorage;
+  let storage = options.storage;
+  if (storage === undefined) {
+    try {
+      storage = window.localStorage;
+    } catch {
+      storage = null;
+    }
+  }
   let state = HOME_STATES.INTRO_TYPING;
   let destroyed = false;
+  let autoLaunchTimer = null;
 
   const setState = (next) => {
     state = next;
@@ -116,6 +124,21 @@ export function createHomeApp(root, options = {}) {
     return true;
   };
 
+  const clearAutoLaunch = () => {
+    if (autoLaunchTimer === null) return;
+    window.clearTimeout(autoLaunchTimer);
+    autoLaunchTimer = null;
+  };
+
+  const requestLaunch = () => {
+    clearAutoLaunch();
+    const next = transitionHomeState(state, HOME_EVENTS.LAUNCH);
+    if (next === state) return false;
+    setState(next);
+    elements.launchButton.hidden = true;
+    return true;
+  };
+
   const onMacBookClick = () => finishIntro();
   const onKeyDown = (event) => {
     if (state !== HOME_STATES.INTRO_TYPING || event.key === 'Enter') return;
@@ -124,7 +147,12 @@ export function createHomeApp(root, options = {}) {
 
   elements.macbook.addEventListener('click', onMacBookClick);
   root.ownerDocument.addEventListener('keydown', onKeyDown);
-  terminalSequence.start();
+  if (readVisited(storage)) {
+    terminalSequence.finish();
+    autoLaunchTimer = window.setTimeout(requestLaunch, 700);
+  } else {
+    terminalSequence.start();
+  }
 
   return {
     getState: () => state,
@@ -132,6 +160,7 @@ export function createHomeApp(root, options = {}) {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      clearAutoLaunch();
       terminalSequence.cancel();
       elements.macbook.removeEventListener('click', onMacBookClick);
       root.ownerDocument.removeEventListener('keydown', onKeyDown);
