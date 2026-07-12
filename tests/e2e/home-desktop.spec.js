@@ -57,3 +57,15 @@ test('reaches desktop after the Zoom completes', async ({ page }) => {
   await expect(page.locator('[data-home-hero]')).toBeHidden();
   await expect(page.locator('[data-desktop-host]')).toBeVisible();
 });
+
+test('renders the complete static desktop shell', async ({ page }) => {
+  await launchHome(page);
+  await page.clock.runFor(2760);
+  await expect(page.getByRole('banner', { name: 'Learning OS menu bar' })).toBeVisible();
+  await expect(page.getByTestId('desktop-surface')).toBeVisible();
+  await expect(page.getByTestId('desktop-clock')).not.toHaveText('');
+  await expect(page.locator('[data-desktop-icon]')).toHaveCount(4);
+  await expect(page.locator('[data-desktop-star]')).toHaveCount(18);
+  await expect(page.locator('[data-desktop-sticker]')).toHaveCount(2);
+  await expect(page.locator('[data-window-layer]')).toBeEmpty();
+});

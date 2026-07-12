@@ -54,6 +54,7 @@ export function createZoomTransition({
   let completed = false;
   let geometry = null;
   let inspectionProgress = null;
+  let startFrame = null;
   let resizeFrame = null;
   const timers = new Set();
   const coverMs = reducedMotion ? 60 : 1500;
@@ -115,6 +116,8 @@ export function createZoomTransition({
   const cleanup = () => {
     clearTimers();
     viewport.removeEventListener('resize', onResize);
+    if (startFrame !== null) viewport.cancelAnimationFrame(startFrame);
+    startFrame = null;
     if (resizeFrame !== null) viewport.cancelAnimationFrame(resizeFrame);
     resizeFrame = null;
     wrapper.style.transform = '';
@@ -140,7 +143,10 @@ export function createZoomTransition({
       applyTarget();
       root.classList.add('is-zooming');
       viewport.addEventListener('resize', onResize);
-      viewport.requestAnimationFrame(() => root.classList.add('is-zoom-running'));
+      startFrame = viewport.requestAnimationFrame(() => {
+        startFrame = null;
+        root.classList.add('is-zoom-running');
+      });
       schedule(cover, coverMs);
       schedule(complete, completeMs);
       return true;

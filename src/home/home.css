@@ -87,6 +87,219 @@ select {
   z-index: 10;
   inset: 0;
   background: #1768e5;
+  overflow: hidden;
+}
+
+.desktop-shell {
+  --desktop-ink: #0a2b68;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  color: #f8fbff;
+  background: #1768e5;
+}
+
+.desktop-menubar {
+  position: relative;
+  z-index: 50;
+  height: 32px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding-inline: 14px;
+  border-bottom: 1px solid rgb(8 47 117 / 24%);
+  color: var(--desktop-ink);
+  background: rgb(244 249 255 / 88%);
+  box-shadow: 0 1px 12px rgb(4 40 105 / 18%);
+  backdrop-filter: blur(14px) saturate(1.15);
+  font: 650 0.68rem/1 'Fira Code Variable', monospace;
+  letter-spacing: 0.015em;
+}
+
+.desktop-menubar__product span {
+  color: #ffcf43;
+  text-shadow: 0 0 0 1px #0a2b68;
+}
+
+.desktop-menubar__workspace {
+  justify-self: center;
+  color: rgb(10 43 104 / 62%);
+  font-weight: 520;
+}
+
+.desktop-menubar__clock {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.desktop-surface {
+  position: relative;
+  height: calc(100svh - 32px);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px),
+    linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px),
+    radial-gradient(circle at 24% 20%, rgb(100 205 255 / 32%), transparent 24rem),
+    radial-gradient(circle at 72% 76%, rgb(13 45 150 / 30%), transparent 32rem),
+    linear-gradient(145deg, #1682f3 0%, #1768e5 48%, #1855cf 100%);
+  background-size: 42px 42px, 42px 42px, auto, auto, auto;
+}
+
+.desktop-surface::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0.3;
+  background-image: repeating-linear-gradient(
+    112deg,
+    transparent 0 14px,
+    rgb(255 255 255 / 5%) 15px,
+    transparent 16px 31px
+  );
+  mix-blend-mode: soft-light;
+}
+
+.desktop-stars,
+.desktop-icons,
+.desktop-window-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.desktop-stars {
+  pointer-events: none;
+}
+
+.desktop-stars i {
+  position: absolute;
+  left: var(--star-x);
+  top: var(--star-y);
+  width: var(--star-size);
+  height: var(--star-size);
+  opacity: var(--star-opacity);
+  border-radius: 50%;
+  background: #fff9d9;
+  box-shadow: 0 0 10px rgb(255 244 170 / 70%);
+}
+
+.desktop-stars i:nth-child(3n) {
+  rotate: 45deg;
+  border-radius: 0;
+}
+
+.desktop-sticker {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  color: #102653;
+  box-shadow: 0 18px 34px rgb(7 42 115 / 22%);
+}
+
+.desktop-sticker--note {
+  left: clamp(26px, 6vw, 88px);
+  top: clamp(70px, 12vh, 118px);
+  width: 176px;
+  min-height: 134px;
+  display: grid;
+  align-content: center;
+  gap: 0.1rem;
+  padding: 20px 24px;
+  rotate: -6deg;
+  border: 1px solid rgb(89 67 5 / 14%);
+  background: #f8d95b;
+  font: 760 1.08rem/1.1 'Fraunces Variable', serif;
+  letter-spacing: 0.12em;
+}
+
+.desktop-sticker--note::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 48px;
+  width: 76px;
+  height: 18px;
+  rotate: 3deg;
+  background: rgb(244 239 215 / 74%);
+}
+
+.desktop-sticker--grid {
+  left: clamp(230px, 29vw, 430px);
+  bottom: clamp(42px, 9vh, 88px);
+  width: 118px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: end start;
+  padding: 12px;
+  rotate: 8deg;
+  border: 6px solid #f4f0e5;
+  background:
+    linear-gradient(90deg, #f4f0e5 1px, transparent 1px),
+    linear-gradient(#f4f0e5 1px, transparent 1px),
+    #ff6b62;
+  background-size: 18px 18px;
+  font: 750 1.45rem/1 'Fira Code Variable', monospace;
+}
+
+.desktop-icon {
+  position: absolute;
+  z-index: 10;
+  right: var(--icon-right);
+  top: var(--icon-top);
+  width: 88px;
+  min-height: 92px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  padding: 7px 5px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: transparent;
+  text-shadow: 0 1px 3px rgb(4 30 92 / 70%);
+  font: 560 0.7rem/1.25 'Noto Sans SC Variable', sans-serif;
+}
+
+.desktop-icon__tile {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 46%);
+  border-radius: 14px;
+  color: #12326f;
+  background: linear-gradient(145deg, #fffdf3, #d9ecff 70%, #a9d3ff);
+  box-shadow:
+    0 10px 18px rgb(6 42 113 / 25%),
+    0 1px 0 rgb(255 255 255 / 88%) inset;
+  text-shadow: none;
+  font: 760 0.86rem/1 'Fira Code Variable', monospace;
+}
+
+.desktop-icon--folder .desktop-icon__tile {
+  border-radius: 8px 12px 12px 12px;
+  background: linear-gradient(150deg, #ffe97c, #ffc83e 70%, #e69a16);
+}
+
+.desktop-icon--app .desktop-icon__tile {
+  color: #fff;
+  background: linear-gradient(145deg, #0b2e79, #34a4ff);
+  font-size: 1.8rem;
+}
+
+.desktop-icon__label {
+  max-width: 82px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.desktop-window-layer {
+  z-index: 20;
+  pointer-events: none;
 }
 
 .home-experience.is-zooming .macbook {
@@ -418,6 +631,50 @@ select {
 
   .macbook__base {
     height: 10px;
+  }
+
+  .desktop-menubar {
+    height: 44px;
+    grid-template-columns: 1fr auto;
+    padding-inline: 10px;
+    font-size: 0.62rem;
+  }
+
+  .desktop-menubar__workspace {
+    display: none;
+  }
+
+  .desktop-surface {
+    height: calc(100svh - 44px);
+    background-size: 32px 32px, 32px 32px, auto, auto, auto;
+  }
+
+  .desktop-icon {
+    right: var(--icon-mobile-right);
+    top: var(--icon-mobile-top);
+    width: 78px;
+    min-height: 84px;
+    gap: 5px;
+    padding: 6px 3px;
+    font-size: 0.64rem;
+  }
+
+  .desktop-icon__tile {
+    width: 52px;
+    height: 52px;
+  }
+
+  .desktop-sticker--note {
+    left: 22px;
+    top: 254px;
+    width: 142px;
+    min-height: 112px;
+    padding: 17px 20px;
+    font-size: 0.86rem;
+  }
+
+  .desktop-sticker--grid {
+    display: none;
   }
 }
 

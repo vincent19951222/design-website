@@ -1,4 +1,5 @@
 import { createLaunchProgress } from './launch-transition.js';
+import { createDesktop } from './desktop.js';
 import { appendTerminalLine, createTerminalSequence, TERMINAL_LINES } from './terminal.js';
 import { createZoomTransition } from './zoom-transition.js';
 
@@ -145,6 +146,7 @@ export function createHomeApp(root, options = {}) {
   let autoLaunchTimer = null;
   let launchProgress = null;
   let zoomTransition = null;
+  let desktop = null;
 
   const setState = (next) => {
     state = next;
@@ -235,6 +237,7 @@ export function createHomeApp(root, options = {}) {
     const next = transitionHomeState(state, HOME_EVENTS.LAUNCH_COMPLETE);
     if (next === state) return false;
     setState(next);
+    desktop = createDesktop(elements.desktopHost, options.desktopOptions);
     zoomTransition = createZoomTransition({
       root: elements.app,
       wrapper: elements.macbook,
@@ -287,6 +290,7 @@ export function createHomeApp(root, options = {}) {
       clearAutoLaunch();
       launchProgress?.cancel();
       zoomTransition?.destroy();
+      desktop?.destroy();
       terminalSequence.cancel();
       elements.macbook.removeEventListener('click', onMacBookClick);
       elements.launchButton.removeEventListener('click', onLaunchClick);
