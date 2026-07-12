@@ -119,6 +119,8 @@ export function createHomeApp(root, options = {}) {
       storage = null;
     }
   }
+  const reducedMotion =
+    options.reducedMotion ?? window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   let state = HOME_STATES.INTRO_TYPING;
   let destroyed = false;
   let autoLaunchTimer = null;
@@ -186,6 +188,7 @@ export function createHomeApp(root, options = {}) {
           new CustomEvent('home:launch-complete', { bubbles: true }),
         );
       },
+      intervalMs: reducedMotion ? 10 : 80,
     });
     launchProgress.start();
     return true;
@@ -213,6 +216,8 @@ export function createHomeApp(root, options = {}) {
   if (readVisited(storage)) {
     terminalSequence.finish();
     autoLaunchTimer = window.setTimeout(requestLaunch, 700);
+  } else if (reducedMotion) {
+    terminalSequence.finish();
   } else {
     terminalSequence.start();
   }

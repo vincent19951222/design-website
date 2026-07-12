@@ -163,3 +163,22 @@ test('manual launch cancels the returning visitor timer', async ({ page }) => {
   ).toHaveCount(1);
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '12');
 });
+
+test('keeps the full flow reachable with reduced motion', async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => window.localStorage.clear());
+  await page.goto('/');
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'introReady',
+  );
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(120);
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '12');
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-launch-complete',
+    'true',
+  );
+});
