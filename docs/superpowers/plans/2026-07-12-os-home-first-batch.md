@@ -1,6 +1,6 @@
 # OS Home First Batch Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Build the first testable OS home slice: separate site entries, a guarded intro state machine, a responsive CSS MacBook, line-by-line terminal reveal, returning-visitor behavior, and a single-shot Enter/CTA launch progress bar.
 
@@ -60,7 +60,7 @@
 - Modify: `tests/e2e/viewport.spec.js`
 - Modify: `tests/visual/canvas.visual.spec.js`
 
-- [ ] **Step 1: Write the failing entry smoke tests**
+- [x] **Step 1: Write the failing entry smoke tests**
 
 Create `tests/e2e/entries.spec.js`:
 
@@ -80,7 +80,7 @@ test('keeps the infinite canvas available at its standalone entry', async ({ pag
 });
 ```
 
-- [ ] **Step 2: Run the entry test and verify the root assertion fails**
+- [x] **Step 2: Run the entry test and verify the root assertion fails**
 
 Run:
 
@@ -90,7 +90,7 @@ npx playwright test tests/e2e/entries.spec.js --workers=1
 
 Expected: FAIL because `/` still serves the canvas and `infinite-canvas.html` does not exist.
 
-- [ ] **Step 3: Update the authoritative project rules and regenerate the mirror**
+- [x] **Step 3: Update the authoritative project rules and regenerate the mirror**
 
 Replace the `Project Scope` section in `CLAUDE.md` with:
 
@@ -112,7 +112,7 @@ Regenerate and verify the mirror:
 
 Expected: `AGENTS.md synchronized from CLAUDE.md` and matching SHA-256 hashes.
 
-- [ ] **Step 4: Create the two HTML entries**
+- [x] **Step 4: Create the two HTML entries**
 
 Replace `index.html` with:
 
@@ -181,7 +181,7 @@ const root = document.querySelector('#app');
 root.innerHTML = '<main data-testid="home-experience"></main>';
 ```
 
-- [ ] **Step 5: Point all existing Canvas browser tests at the standalone entry**
+- [x] **Step 5: Point all existing Canvas browser tests at the standalone entry**
 
 In every Canvas E2E and visual spec listed above, replace:
 
@@ -197,7 +197,7 @@ await page.goto('/infinite-canvas.html');
 
 Do not change any Canvas assertion, timing, snapshot name, or implementation module.
 
-- [ ] **Step 6: Run entry and Canvas shell tests**
+- [x] **Step 6: Run entry and Canvas shell tests**
 
 Run:
 
@@ -207,7 +207,7 @@ npx playwright test tests/e2e/entries.spec.js tests/e2e/canvas-shell.spec.js --w
 
 Expected: both entry tests and all Canvas shell tests PASS.
 
-- [ ] **Step 7: Verify the rules mirror and review the diff**
+- [x] **Step 7: Verify the rules mirror and review the diff**
 
 Run:
 
@@ -219,7 +219,7 @@ git diff --stat
 
 Expected: hashes match, `git diff --check` is clean, and Canvas implementation files are untouched.
 
-- [ ] **Step 8: Commit the entry isolation**
+- [x] **Step 8: Commit the entry isolation**
 
 ```powershell
 git add CLAUDE.md AGENTS.md index.html infinite-canvas.html vite.config.js src/home/main.js tests/e2e tests/visual/canvas.visual.spec.js
@@ -235,7 +235,7 @@ git commit -m "feat: add standalone home and canvas entries"
 - Create: `tests/unit/home-state.test.js`
 - Create: `src/home/home.js`
 
-- [ ] **Step 1: Write failing state and persistence tests**
+- [x] **Step 1: Write failing state and persistence tests**
 
 Create `tests/unit/home-state.test.js`:
 
@@ -306,7 +306,7 @@ describe('home visit persistence', () => {
 });
 ```
 
-- [ ] **Step 2: Run the unit test and verify the missing module failure**
+- [x] **Step 2: Run the unit test and verify the missing module failure**
 
 Run:
 
@@ -316,7 +316,7 @@ npx vitest run tests/unit/home-state.test.js
 
 Expected: FAIL because `src/home/home.js` does not exist.
 
-- [ ] **Step 3: Implement the minimal state and persistence module**
+- [x] **Step 3: Implement the minimal state and persistence module**
 
 Create `src/home/home.js`:
 
@@ -366,7 +366,7 @@ export function writeVisited(storage) {
 }
 ```
 
-- [ ] **Step 4: Run the focused and full unit suites**
+- [x] **Step 4: Run the focused and full unit suites**
 
 Run:
 
@@ -377,7 +377,7 @@ npm test
 
 Expected: focused tests PASS and all existing unit tests PASS.
 
-- [ ] **Step 5: Commit the state machine**
+- [x] **Step 5: Commit the state machine**
 
 ```powershell
 git add src/home/home.js tests/unit/home-state.test.js
@@ -395,7 +395,7 @@ git commit -m "feat: add home intro state machine"
 - Create: `src/home/home.css`
 - Create: `tests/e2e/home-intro.spec.js`
 
-- [ ] **Step 1: Write the failing shell and mobile overflow tests**
+- [x] **Step 1: Write the failing shell and mobile overflow tests**
 
 Create `tests/e2e/home-intro.spec.js` with the initial tests:
 
@@ -431,7 +431,7 @@ test('keeps the home operable without horizontal overflow at 390x844', async ({ 
 });
 ```
 
-- [ ] **Step 2: Run the shell tests and verify they fail**
+- [x] **Step 2: Run the shell tests and verify they fail**
 
 Run:
 
@@ -441,7 +441,7 @@ npx playwright test tests/e2e/home-intro.spec.js --workers=1
 
 Expected: FAIL because the temporary home entry has no state attribute, MacBook, or terminal.
 
-- [ ] **Step 3: Add the shell renderer**
+- [x] **Step 3: Add the shell renderer**
 
 Append to `src/home/home.js`:
 
@@ -480,7 +480,7 @@ export function renderHomeShell(root) {
 }
 ```
 
-- [ ] **Step 4: Mount the shell with the approved fonts**
+- [x] **Step 4: Mount the shell with the approved fonts**
 
 Replace `src/home/main.js` with:
 
@@ -495,7 +495,7 @@ const root = document.querySelector('#app');
 renderHomeShell(root);
 ```
 
-- [ ] **Step 5: Add the complete first-pass shell CSS**
+- [x] **Step 5: Add the complete first-pass shell CSS**
 
 Create `src/home/home.css` with these required sections and values:
 
@@ -680,7 +680,7 @@ button, input, textarea, select { font: inherit; }
 }
 ```
 
-- [ ] **Step 6: Run the shell tests and build**
+- [x] **Step 6: Run the shell tests and build**
 
 Run:
 
@@ -691,7 +691,7 @@ npm run build
 
 Expected: shell and mobile overflow tests PASS; Vite builds both HTML entries.
 
-- [ ] **Step 7: Commit the static shell**
+- [x] **Step 7: Commit the static shell**
 
 ```powershell
 git add src/home/main.js src/home/home.js src/home/home.css tests/e2e/home-intro.spec.js
@@ -711,7 +711,7 @@ git commit -m "feat: add static macbook home shell"
 - Modify: `src/home/home.css`
 - Modify: `tests/e2e/home-intro.spec.js`
 
-- [ ] **Step 1: Write failing terminal timer tests**
+- [x] **Step 1: Write failing terminal timer tests**
 
 Create `tests/unit/terminal.test.js`:
 
@@ -759,7 +759,7 @@ describe('terminal sequence', () => {
 });
 ```
 
-- [ ] **Step 2: Run the terminal test and verify the missing module failure**
+- [x] **Step 2: Run the terminal test and verify the missing module failure**
 
 Run:
 
@@ -769,7 +769,7 @@ npx vitest run tests/unit/terminal.test.js
 
 Expected: FAIL because `src/home/terminal.js` does not exist.
 
-- [ ] **Step 3: Implement terminal data, safe DOM rendering, and scheduling**
+- [x] **Step 3: Implement terminal data, safe DOM rendering, and scheduling**
 
 Create `src/home/terminal.js` with:
 
@@ -864,7 +864,7 @@ export function createTerminalSequence({ lines, onReveal, onComplete, completion
 }
 ```
 
-- [ ] **Step 4: Integrate terminal completion and skip events in `createHomeApp`**
+- [x] **Step 4: Integrate terminal completion and skip events in `createHomeApp`**
 
 In `renderHomeShell`, replace the empty terminal-body element with:
 
@@ -953,7 +953,7 @@ const app = createHomeApp(root);
 if (import.meta.env.DEV) window.__homeApp = app;
 ```
 
-- [ ] **Step 5: Add terminal row and CTA CSS**
+- [x] **Step 5: Add terminal row and CTA CSS**
 
 Append to `src/home/home.css`:
 
@@ -1009,7 +1009,7 @@ Append to `src/home/home.css`:
 }
 ```
 
-- [ ] **Step 6: Add first-visit and skip E2E tests**
+- [x] **Step 6: Add first-visit and skip E2E tests**
 
 Append tests that:
 
@@ -1031,7 +1031,7 @@ test('skips the intro once from click or a non-Enter key', async ({ page }) => {
 });
 ```
 
-- [ ] **Step 7: Run terminal unit and E2E tests**
+- [x] **Step 7: Run terminal unit and E2E tests**
 
 Run:
 
@@ -1042,7 +1042,7 @@ npx playwright test tests/e2e/home-intro.spec.js --workers=1
 
 Expected: all focused tests PASS.
 
-- [ ] **Step 8: Commit the terminal sequence**
+- [x] **Step 8: Commit the terminal sequence**
 
 ```powershell
 git add src/home tests/unit/terminal.test.js tests/e2e/home-intro.spec.js
@@ -1059,7 +1059,7 @@ git commit -m "feat: add terminal intro sequence"
 - Modify: `tests/e2e/home-intro.spec.js`
 - Modify: `tests/unit/home-state.test.js`
 
-- [ ] **Step 1: Add failing return-visit and storage-failure E2E tests**
+- [x] **Step 1: Add failing return-visit and storage-failure E2E tests**
 
 Append to `tests/e2e/home-intro.spec.js`:
 
@@ -1096,7 +1096,7 @@ test('falls back to a usable first visit when localStorage throws', async ({ pag
 });
 ```
 
-- [ ] **Step 2: Run the focused E2E tests and verify return auto-launch fails**
+- [x] **Step 2: Run the focused E2E tests and verify return auto-launch fails**
 
 Run:
 
@@ -1106,7 +1106,7 @@ npx playwright test tests/e2e/home-intro.spec.js --workers=1
 
 Expected: first-visit tests PASS; return-visit auto-launch test FAILS.
 
-- [ ] **Step 3: Implement return-visit scheduling in `createHomeApp`**
+- [x] **Step 3: Implement return-visit scheduling in `createHomeApp`**
 
 Add `returning`, `autoLaunchTimer`, `clearAutoLaunch`, and the first minimal `requestLaunch` implementation inside `createHomeApp`:
 
@@ -1139,7 +1139,7 @@ if (returning) {
 
 Replace the unconditional `terminalSequence.start()` from Task 4 with the conditional block above. Add `clearAutoLaunch()` to `destroy()`. Do not bind manual launch yet; Task 6 binds Enter and CTA to this same function.
 
-- [ ] **Step 4: Run return-visit tests three times**
+- [x] **Step 4: Run return-visit tests three times**
 
 Run:
 
@@ -1149,7 +1149,7 @@ Run:
 
 Expected: all three runs PASS with no duplicate response.
 
-- [ ] **Step 5: Commit return-visit behavior**
+- [x] **Step 5: Commit return-visit behavior**
 
 ```powershell
 git add src/home/home.js tests/e2e/home-intro.spec.js tests/unit/home-state.test.js
@@ -1168,7 +1168,7 @@ git commit -m "feat: add returning visitor launch behavior"
 - Modify: `src/home/home.css`
 - Modify: `tests/e2e/home-intro.spec.js`
 
-- [ ] **Step 1: Write failing progress scheduler tests**
+- [x] **Step 1: Write failing progress scheduler tests**
 
 Create `tests/unit/launch-transition.test.js`:
 
@@ -1202,7 +1202,7 @@ describe('launch progress', () => {
 });
 ```
 
-- [ ] **Step 2: Run the unit test and verify the missing module failure**
+- [x] **Step 2: Run the unit test and verify the missing module failure**
 
 Run:
 
@@ -1212,7 +1212,7 @@ npx vitest run tests/unit/launch-transition.test.js
 
 Expected: FAIL because `src/home/launch-transition.js` does not exist.
 
-- [ ] **Step 3: Implement the progress scheduler**
+- [x] **Step 3: Implement the progress scheduler**
 
 Create `src/home/launch-transition.js`:
 
@@ -1254,7 +1254,7 @@ export function createLaunchProgress({ onStep, onComplete, intervalMs = 80 }) {
 }
 ```
 
-- [ ] **Step 4: Render and coordinate the launch progress**
+- [x] **Step 4: Render and coordinate the launch progress**
 
 In `renderHomeShell`, include this hidden progress region after the CTA:
 
@@ -1375,7 +1375,7 @@ Append the progress styling:
 }
 ```
 
-- [ ] **Step 5: Add progress, duplicate-input, and accessibility E2E tests**
+- [x] **Step 5: Add progress, duplicate-input, and accessibility E2E tests**
 
 Append to `tests/e2e/home-intro.spec.js`:
 
@@ -1425,7 +1425,7 @@ test('manual launch cancels the returning visitor timer', async ({ page }) => {
 });
 ```
 
-- [ ] **Step 6: Run focused tests and repeat the launch E2E three times**
+- [x] **Step 6: Run focused tests and repeat the launch E2E three times**
 
 Run:
 
@@ -1436,7 +1436,7 @@ npx vitest run tests/unit/launch-transition.test.js tests/unit/home-state.test.j
 
 Expected: all tests PASS on every run.
 
-- [ ] **Step 7: Commit the launch sequence**
+- [x] **Step 7: Commit the launch sequence**
 
 ```powershell
 git add src/home tests/unit/launch-transition.test.js tests/e2e/home-intro.spec.js
@@ -1456,7 +1456,7 @@ git commit -m "feat: add enter launch progress sequence"
 - Create: `tests/visual/home.visual.spec.js-snapshots/home-terminal-ready-1440x900-chromium-win32.png`
 - Create: `tests/visual/home.visual.spec.js-snapshots/home-progress-midpoint-1440x900-chromium-win32.png`
 
-- [ ] **Step 1: Write the visual scenarios before creating baselines**
+- [x] **Step 1: Write the visual scenarios before creating baselines**
 
 Create `tests/visual/home.visual.spec.js`:
 
@@ -1531,7 +1531,7 @@ test('home progress midpoint at 1440x900', async ({ page }) => {
 
 The clock remains installed and paused during each screenshot, so the midpoint cannot advance between its assertion and capture.
 
-- [ ] **Step 2: Run the visual suite and verify missing snapshots**
+- [x] **Step 2: Run the visual suite and verify missing snapshots**
 
 Run:
 
@@ -1541,7 +1541,7 @@ npx playwright test tests/visual/home.visual.spec.js --workers=1
 
 Expected: FAIL with missing baseline snapshots.
 
-- [ ] **Step 3: Inspect all five rendered states before approving baselines**
+- [x] **Step 3: Inspect all five rendered states before approving baselines**
 
 Open the Playwright actual images and verify:
 
@@ -1553,7 +1553,7 @@ Open the Playwright actual images and verify:
 
 Fix CSS or behavior issues before snapshot approval.
 
-- [ ] **Step 4: Create the approved Windows Chromium baselines**
+- [x] **Step 4: Create the approved Windows Chromium baselines**
 
 Run:
 
@@ -1563,7 +1563,7 @@ npx playwright test tests/visual/home.visual.spec.js --update-snapshots --worker
 
 Expected: five snapshot files are created and the visual suite PASSes.
 
-- [ ] **Step 5: Run the full verification ladder**
+- [x] **Step 5: Run the full verification ladder**
 
 Run in this order:
 
@@ -1585,7 +1585,7 @@ Expected:
 - Vite build PASSes and emits both `index.html` and `infinite-canvas.html`;
 - `git diff --check` reports no errors.
 
-- [ ] **Step 6: Review scope and behavior before the final test commit**
+- [x] **Step 6: Review scope and behavior before the final test commit**
 
 Run:
 
@@ -1603,7 +1603,7 @@ Confirm:
 - no Esther personal or brand assets appear in the diff;
 - commits remain task-scoped.
 
-- [ ] **Step 7: Commit the visual and final regression coverage**
+- [x] **Step 7: Commit the visual and final regression coverage**
 
 ```powershell
 git add tests/visual/home.visual.spec.js tests/visual/home.visual.spec.js-snapshots
