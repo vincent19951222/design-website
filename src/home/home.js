@@ -41,3 +41,37 @@ export function writeVisited(storage) {
     return false;
   }
 }
+
+export function renderHomeShell(root) {
+  root.innerHTML = `
+    <main class="home-experience" data-testid="home-experience" data-home-state="introTyping">
+      <p class="home-eyebrow">LOCAL LEARNING ENVIRONMENT / 03</p>
+      <section class="macbook-stage" aria-label="Learning OS startup">
+        <div class="macbook" data-testid="macbook">
+          <div class="macbook__lid">
+            <div class="macbook__screen">
+              <span class="macbook__notch" aria-hidden="true"></span>
+              <section class="terminal" data-testid="terminal" aria-label="Startup terminal">
+                <div class="terminal__chrome" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                  <strong>learning-os — zsh</strong>
+                </div>
+                <div class="terminal__body" data-terminal-lines role="log" aria-live="polite"></div>
+              </section>
+            </div>
+          </div>
+          <div class="macbook__hinge" aria-hidden="true"></div>
+          <div class="macbook__base" aria-hidden="true"></div>
+          <div class="macbook__shadow" aria-hidden="true"></div>
+        </div>
+      </section>
+    </main>
+  `;
+
+  return {
+    app: root.querySelector('[data-testid="home-experience"]'),
+    macbook: root.querySelector('[data-testid="macbook"]'),
+    terminal: root.querySelector('[data-testid="terminal"]'),
+    terminalLines: root.querySelector('[data-terminal-lines]'),
+  };
+}

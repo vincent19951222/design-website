@@ -1,2 +1,8 @@
+import '@fontsource-variable/fira-code';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/noto-sans-sc';
+import './home.css';
+import { renderHomeShell } from './home.js';
+
 const root = document.querySelector('#app');
-root.innerHTML = '<main data-testid="home-experience">Learning OS</main>';
+renderHomeShell(root);

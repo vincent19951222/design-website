@@ -1,0 +1,251 @@
+:root {
+  color: #f6f1e8;
+  background: #0d1d39;
+  font-family: 'Noto Sans SC Variable', system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, rgb(40 83 145 / 42%), transparent 34rem),
+    linear-gradient(150deg, #071126 0%, #112a50 58%, #09162b 100%);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.home-experience {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  overflow: hidden;
+}
+
+.home-eyebrow {
+  margin: 0;
+  color: rgb(229 236 250 / 66%);
+  font: 600 0.72rem/1.2 'Fira Code Variable', monospace;
+  letter-spacing: 0.14em;
+}
+
+.macbook-stage {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: clamp(1rem, 4vh, 3rem);
+}
+
+.macbook {
+  --machine-width: min(760px, calc(100vw - 48px));
+  position: relative;
+  width: var(--machine-width);
+  aspect-ratio: 760 / 520;
+}
+
+.macbook__lid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 93.16%;
+  height: 90.8%;
+  padding: 1.84%;
+  transform: translateX(-50%);
+  border: 1px solid rgb(255 255 255 / 42%);
+  border-radius: 22px 22px 9px 9px;
+  background: linear-gradient(145deg, #c7cbd0, #7f858c 42%, #dce0e3 76%, #8d9399);
+  box-shadow:
+    0 2px 0 rgb(255 255 255 / 45%) inset,
+    0 20px 44px rgb(0 0 0 / 30%);
+}
+
+.macbook__screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px 12px 5px 5px;
+  background: #070b13;
+  box-shadow:
+    0 0 0 1px #05070b,
+    0 0 28px rgb(2 8 19 / 75%) inset;
+}
+
+.macbook__notch {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  width: 19.12%;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 0 0 9px 9px;
+  background: #030508;
+}
+
+.macbook__hinge {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 8.6%;
+  width: 94.74%;
+  height: 3px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    #4e5358,
+    #dce0e3 18%,
+    #767c82 50%,
+    #dce0e3 82%,
+    #4e5358
+  );
+}
+
+.macbook__base {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 6.1%;
+  width: 100%;
+  height: 14px;
+  transform: translateX(-50%);
+  clip-path: polygon(1% 0, 99% 0, 96% 100%, 4% 100%);
+  border-radius: 2px 2px 12px 12px;
+  background: linear-gradient(#dfe2e5 0%, #91979d 52%, #555b61 100%);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 60%) inset;
+}
+
+.macbook__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 92%;
+  height: 7.7%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 45%);
+  filter: blur(18px);
+}
+
+.terminal {
+  height: 100%;
+  display: grid;
+  grid-template-rows: 34px 1fr;
+  color: #f3f7ff;
+  background:
+    linear-gradient(rgb(7 11 20 / 82%), rgb(7 11 20 / 94%)),
+    radial-gradient(circle at 70% 20%, #17335d, transparent 54%);
+  font-family: 'Fira Code Variable', monospace;
+}
+
+.terminal__chrome {
+  display: grid;
+  grid-template-columns: repeat(3, 10px) 1fr;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  background: rgb(255 255 255 / 4%);
+}
+
+.terminal__chrome span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.terminal__chrome span:nth-child(1) {
+  background: #ff6b62;
+}
+
+.terminal__chrome span:nth-child(2) {
+  background: #f4bf4f;
+}
+
+.terminal__chrome span:nth-child(3) {
+  background: #61c454;
+}
+
+.terminal__chrome strong {
+  justify-self: center;
+  color: rgb(255 255 255 / 46%);
+  font-size: 0.66rem;
+  font-weight: 500;
+}
+
+.terminal__body {
+  min-height: 0;
+  overflow: hidden;
+  padding: clamp(1rem, 3vw, 1.65rem);
+  font-size: clamp(0.72rem, 1.15vw, 0.88rem);
+  line-height: 1.72;
+}
+
+@media (max-width: 600px) {
+  .home-experience {
+    padding: 1rem 8px;
+  }
+
+  .home-eyebrow {
+    padding-inline: 8px;
+    font-size: 0.62rem;
+  }
+
+  .macbook {
+    --machine-width: calc(100vw - 16px);
+    aspect-ratio: 400 / 310;
+  }
+
+  .macbook__lid {
+    width: 92%;
+    height: 90%;
+    border-radius: 15px 15px 7px 7px;
+  }
+
+  .macbook__notch {
+    width: 22%;
+    height: 10px;
+  }
+
+  .terminal {
+    grid-template-rows: 30px 1fr;
+  }
+
+  .terminal__body {
+    padding: 0.85rem;
+    font-size: clamp(0.61rem, 2.7vw, 0.72rem);
+    line-height: 1.58;
+  }
+
+  .macbook__base {
+    height: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
