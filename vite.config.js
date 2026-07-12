@@ -1,6 +1,15 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      input: {
+        home: fileURLToPath(new URL('./index.html', import.meta.url)),
+        infiniteCanvas: fileURLToPath(new URL('./infinite-canvas.html', import.meta.url)),
+      },
+    },
+  },
   test: {
     include: ['tests/unit/**/*.test.js'],
     environment: 'node',

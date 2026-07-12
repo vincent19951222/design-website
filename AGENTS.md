@@ -17,7 +17,8 @@
 
 ## Project Scope
 
-- The first implementation covers only the infinite canvas.
-- Use Vanilla JavaScript, DOM cards, CSS transforms, and SVG connections.
+- The completed Infinite Canvas remains available as an independent entry.
+- The active implementation scope is the approved first batch of the OS home experience.
+- Use Vanilla JavaScript, Vite, DOM rendering, CSS transforms, Vitest, and Playwright.
 - Keep generic learning content; do not copy Esther's personal text or images.
-- Desktop widths of 1024px and above are the first acceptance target.
+- Prioritize 1440×900 and 1280×720, with an operable path at 390×844.

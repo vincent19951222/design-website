@@ -7,7 +7,7 @@ test(
   async ({ page }) => {
   test.setTimeout(45_000);
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   await page.evaluate(() => {
     const cards = Array.from({ length: 30 }, (_, index) => ({

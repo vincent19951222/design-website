@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('pans the canvas by the pointer drag distance', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const before = await page.evaluate(() => window.__canvasApp.getState().viewport);
   await page.mouse.move(900, 600);
@@ -15,7 +15,7 @@ test('pans the canvas by the pointer drag distance', async ({ page }) => {
 });
 
 test('zooms toward the pointer with the mouse wheel', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const before = await page.evaluate(() => window.__canvasApp.getState().viewport);
   await page.mouse.move(800, 420);
@@ -28,7 +28,7 @@ test('zooms toward the pointer with the mouse wheel', async ({ page }) => {
 });
 
 test('supports zoom in and fit viewport controls', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   await page.locator('[data-action="zoom-in"][aria-label]').click();
   const zoomed = await page.evaluate(() => window.__canvasApp.getState().viewport.zoom);
@@ -41,7 +41,7 @@ test('supports zoom in and fit viewport controls', async ({ page }) => {
 });
 
 test('keeps controller state methods out of the public API', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const publicMethods = await page.evaluate(() => Object.keys(window.__canvasApp).sort());
 
@@ -49,7 +49,7 @@ test('keeps controller state methods out of the public API', async ({ page }) =>
 });
 
 test('does not pan while dragging template picker controls', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   await page.locator('[data-action="add-card"]').click();
 
   const before = await page.evaluate(() => window.__canvasApp.getState().viewport);

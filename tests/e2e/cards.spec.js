@@ -7,7 +7,7 @@ async function createImageCard(page) {
 }
 
 test('creates a selected card at viewport center', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const expectedCenter = await page.evaluate(() => {
     const viewport = window.__canvasApp.getState().viewport;
@@ -37,7 +37,7 @@ test('creates a selected card at viewport center', async ({ page }) => {
 });
 
 test('drags a card in world coordinates and raises z-index', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const before = await page.evaluate(() =>
     window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
@@ -81,7 +81,7 @@ test('finishes a drag once on lost capture or blur and allows the next drag', as
       return clone(value, options);
     };
   });
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const dragCard = async (dx, dy, finish) => {
     const box = await page
@@ -141,7 +141,7 @@ test('finishes a drag once on lost capture or blur and allows the next drag', as
 });
 
 test('updates only connections related to the dragged card', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   await page.evaluate(() => {
     const workspace = window.__canvasApp.getState();
     const third = structuredClone(workspace.cards[0]);
@@ -189,7 +189,7 @@ test('updates only connections related to the dragged card', async ({ page }) =>
 });
 
 test('replaceState clears selection and history', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   await page.locator('[data-action="add-card"]').click();
   await page.locator('[data-template-type="basic"]').click();
   await expect(page.locator('[data-action="undo"]')).toBeEnabled();
@@ -213,7 +213,7 @@ test('replaceState clears selection and history', async ({ page }) => {
 });
 
 test('deletes a card after confirmation', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   page.on('dialog', (dialog) => dialog.accept());
 
   await page
@@ -231,7 +231,7 @@ test('deletes a card after confirmation', async ({ page }) => {
 });
 
 test('edits card text without dragging', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const before = await page.evaluate(() =>
     window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
@@ -250,7 +250,7 @@ test('edits card text without dragging', async ({ page }) => {
 });
 
 test('persists and undoes link URL edits', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   await page.locator('[data-action="add-card"]').click();
   await page.locator('[data-template-type="link"]').click();
 
@@ -282,7 +282,7 @@ test('persists and undoes link URL edits', async ({ page }) => {
 });
 
 test('resizes a card', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const before = await page.evaluate(() =>
     window.__canvasApp.getState().cards.find((card) => card.id === 'card-welcome'),
@@ -302,7 +302,7 @@ test('resizes a card', async ({ page }) => {
 });
 
 test('hides and reveals a card from the layer panel', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const visibilityButton = () =>
     page.locator(
@@ -326,7 +326,7 @@ test('hides and reveals a card from the layer panel', async ({ page }) => {
 });
 
 test('uploads a local image', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   const card = await createImageCard(page);
 
   await card.locator('[data-image-zone]').click();
@@ -343,7 +343,7 @@ test('uploads a local image', async ({ page }) => {
 });
 
 test('accepts a dropped image', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   const card = await createImageCard(page);
 
   await card.locator('[data-image-zone]').evaluate((zone) => {
@@ -360,7 +360,7 @@ test('accepts a dropped image', async ({ page }) => {
 });
 
 test('reports an unsupported dropped file without changing image state', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   const card = await createImageCard(page);
 
   await card.locator('[data-image-zone]').evaluate((zone) => {
@@ -384,7 +384,7 @@ test('reports an unsupported dropped file without changing image state', async (
 });
 
 test('preserves edited text when dragging immediately after editing', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   const title = page.locator('[data-card-id="card-welcome"] [data-field="title"]');
   await title.dblclick();
   await title.fill('拖动后保留的标题');
@@ -407,7 +407,7 @@ test('preserves edited text when dragging immediately after editing', async ({ p
 });
 
 test('preserves edited text when resizing immediately after editing', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   const title = page.locator('[data-card-id="card-welcome"] [data-field="title"]');
   await title.dblclick();
   await title.fill('缩放后保留的标题');
@@ -431,7 +431,7 @@ test('preserves edited text when resizing immediately after editing', async ({ p
 });
 
 test('applies the first layer action after editing', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   const title = page.locator('[data-card-id="card-welcome"] [data-field="title"]');
   await title.dblclick();
   await title.fill('隐藏后保留的标题');
@@ -460,7 +460,7 @@ test('keeps the newest image when image processing finishes out of order', async
       return bitmap;
     };
   });
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   const card = await createImageCard(page);
 
   await card.locator('[data-image-zone]').evaluate(async (zone) => {
@@ -529,7 +529,7 @@ test('finishes a slow image without replacing a card being edited', async ({ pag
       return bitmap;
     };
   });
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   const card = await createImageCard(page);
 
   await card.locator('[data-image-zone]').evaluate(async (zone) => {
@@ -589,7 +589,7 @@ test('records field-scoped patches for edit image and drag commands', async ({ p
       return clone(value, options);
     };
   });
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   const card = await createImageCard(page);
   const cardId = await page.evaluate(() => window.__canvasApp.getSelection().id);
 

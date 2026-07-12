@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('connects two cards and updates the path when a card moves', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   await page.locator('[data-action="add-card"]').click();
   await page.locator('[data-template-type="basic"]').click();
 
@@ -58,7 +58,7 @@ test('connects two cards and updates the path when a card moves', async ({ page 
 });
 
 test('selects and deletes a connection', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const path = page.locator('[data-connection-id="connection-welcome"]');
   const point = await path.evaluate((element) => {
@@ -92,7 +92,7 @@ test('consumes card clicks while connecting', async ({ page }) => {
     dialogs.push(dialog.message());
     await dialog.dismiss();
   });
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   await page.locator('[data-action="connect"]').click();
 
   await page
@@ -115,7 +115,7 @@ test('consumes card clicks while connecting', async ({ page }) => {
 });
 
 test('keeps the active connection gesture isolated to its pointer', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   await page.locator('[data-action="add-card"]').click();
   await page.locator('[data-template-type="basic"]').click();
   const newCardId = await page.evaluate(() => window.__canvasApp.getSelection().id);
@@ -178,7 +178,7 @@ test('keeps the active connection gesture isolated to its pointer', async ({ pag
 });
 
 test('selects a connection through its wide hit target', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const clickPoint = await page
     .locator('[data-connection-id="connection-welcome"]')

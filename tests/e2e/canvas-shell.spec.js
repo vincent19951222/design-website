@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('renders the seeded infinite canvas shell', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   await expect(page.getByRole('button', { name: '新建卡片' })).toBeVisible();
   await expect(page.getByRole('button', { name: '连线模式' })).toBeVisible();
@@ -16,7 +16,7 @@ test('renders the seeded infinite canvas shell', async ({ page }) => {
 });
 
 test('opens all six card templates from the add card button', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const templates = page.locator('[data-template-type]');
   await expect(templates).toHaveCount(6);
@@ -30,7 +30,7 @@ test('opens all six card templates from the add card button', async ({ page }) =
 });
 
 test('keeps render element names stable and isolates app state', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const result = await page.evaluate(async () => {
     const { renderShell } = await import('/src/canvas/render.js');
@@ -62,7 +62,7 @@ test('keeps render element names stable and isolates app state', async ({ page }
 });
 
 test('normalizes replacement geometry before rendering card styles', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const hasInjectedAttribute = await page.evaluate(() => {
     const replacement = window.__canvasApp.getState();
@@ -77,7 +77,7 @@ test('normalizes replacement geometry before rendering card styles', async ({ pa
 });
 
 test('rejects replacement workspaces with an unsupported schema', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const errorMessage = await page.evaluate(() => {
     const replacement = window.__canvasApp.getState();
@@ -94,7 +94,7 @@ test('rejects replacement workspaces with an unsupported schema', async ({ page 
 });
 
 test('renders images only from safe sources', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const result = await page.evaluate(() => {
     const replacement = window.__canvasApp.getState();

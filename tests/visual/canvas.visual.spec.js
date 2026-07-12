@@ -12,7 +12,7 @@ const viewports = [
 ];
 
 async function openCleanCanvas(page) {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   await page.evaluate(() => window.localStorage.clear());
   await page.reload();
   const fontStatus = await page.evaluate(async () => {

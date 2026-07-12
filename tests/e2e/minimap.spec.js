@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('focuses a layer by centering its card and selecting it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const expected = await page.evaluate(() => {
     const workspace = window.__canvasApp.getState();
@@ -27,7 +27,7 @@ test('focuses a layer by centering its card and selecting it', async ({ page }) 
 });
 
 test('renames a layer by editing its name', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const name = page.locator(
     '[data-layer-id="card-welcome"] [data-layer-name]',
@@ -43,7 +43,7 @@ test('renames a layer by editing its name', async ({ page }) => {
 });
 
 test('navigates by clicking the minimap', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const minimap = page.getByTestId('minimap');
   const box = await minimap.boundingBox();
@@ -72,7 +72,7 @@ test('navigates by clicking the minimap', async ({ page }) => {
 
 test('updates the minimap viewport when the canvas resizes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
 
   const measure = () =>
     page.evaluate(() => {
@@ -105,7 +105,7 @@ test('updates the minimap viewport when the canvas resizes', async ({ page }) =>
 });
 
 test('does not traverse minimap cards during high-frequency panning', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/infinite-canvas.html');
   await page.evaluate(() => {
     const cards = document.querySelector('[data-minimap-cards]');
     const querySelectorAll = cards.querySelectorAll.bind(cards);
