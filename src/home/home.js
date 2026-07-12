@@ -1,5 +1,6 @@
 import { createLaunchProgress } from './launch-transition.js';
 import { appendTerminalLine, createTerminalSequence, TERMINAL_LINES } from './terminal.js';
+import { createZoomTransition } from './zoom-transition.js';
 
 export const HOME_STATES = Object.freeze({
   INTRO_TYPING: 'introTyping',
@@ -58,58 +59,66 @@ export function writeVisited(storage) {
 export function renderHomeShell(root) {
   root.innerHTML = `
     <main class="home-experience" data-testid="home-experience" data-home-state="introTyping">
-      <p class="home-eyebrow">LOCAL LEARNING ENVIRONMENT / 03</p>
-      <section class="macbook-stage" aria-label="Learning OS startup">
-        <div class="macbook" data-testid="macbook">
-          <div class="macbook__lid">
-            <div class="macbook__screen">
-              <span class="macbook__notch" aria-hidden="true"></span>
-              <section class="terminal" data-testid="terminal" aria-label="Startup terminal">
-                <div class="terminal__chrome" aria-hidden="true">
-                  <span></span><span></span><span></span>
-                  <strong>learning-os — zsh</strong>
-                </div>
-                <div class="terminal__body">
-                  <div data-terminal-lines role="log" aria-live="polite"></div>
-                  <button class="launch-cta" type="button" data-action="launch" hidden>
-                    Press Enter to launch
-                  </button>
-                  <div class="launch-progress" data-launch-progress hidden>
-                    <div class="launch-progress__label">
-                      <span>launching learning-os</span>
-                      <output data-progress-output>0 / 12</output>
-                    </div>
-                    <div
-                      class="launch-progress__track"
-                      role="progressbar"
-                      aria-label="Launching learning OS"
-                      aria-valuemin="0"
-                      aria-valuemax="12"
-                      aria-valuenow="0"
-                      data-progress-track
-                    >
-                      ${Array.from(
-                        { length: 12 },
-                        (_, index) => `<span data-progress-step="${index + 1}"></span>`,
-                      ).join('')}
+      <section class="home-hero" data-home-hero>
+        <p class="home-eyebrow">LOCAL LEARNING ENVIRONMENT / 03</p>
+        <section class="macbook-stage" aria-label="Learning OS startup">
+          <div class="macbook" data-testid="macbook">
+            <div class="macbook__lid">
+              <div class="macbook__screen" data-macbook-screen>
+                <span class="macbook__notch" aria-hidden="true"></span>
+                <section class="terminal" data-testid="terminal" aria-label="Startup terminal">
+                  <div class="terminal__chrome" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                    <strong>learning-os — zsh</strong>
+                  </div>
+                  <div class="terminal__body">
+                    <div data-terminal-lines role="log" aria-live="polite"></div>
+                    <button class="launch-cta" type="button" data-action="launch" hidden>
+                      Press Enter to launch
+                    </button>
+                    <div class="launch-progress" data-launch-progress hidden>
+                      <div class="launch-progress__label">
+                        <span>launching learning-os</span>
+                        <output data-progress-output>0 / 12</output>
+                      </div>
+                      <div
+                        class="launch-progress__track"
+                        role="progressbar"
+                        aria-label="Launching learning OS"
+                        aria-valuemin="0"
+                        aria-valuemax="12"
+                        aria-valuenow="0"
+                        data-progress-track
+                      >
+                        ${Array.from(
+                          { length: 12 },
+                          (_, index) => `<span data-progress-step="${index + 1}"></span>`,
+                        ).join('')}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </section>
+                </section>
+              </div>
             </div>
+            <div class="macbook__hinge" aria-hidden="true"></div>
+            <div class="macbook__base" aria-hidden="true"></div>
+            <div class="macbook__shadow" aria-hidden="true"></div>
           </div>
-          <div class="macbook__hinge" aria-hidden="true"></div>
-          <div class="macbook__base" aria-hidden="true"></div>
-          <div class="macbook__shadow" aria-hidden="true"></div>
-        </div>
+        </section>
       </section>
+      <div class="zoom-overlay" data-zoom-overlay aria-hidden="true"></div>
+      <div class="desktop-host" data-desktop-host hidden></div>
     </main>
   `;
 
   return {
     app: root.querySelector('[data-testid="home-experience"]'),
+    hero: root.querySelector('[data-home-hero]'),
     macbook: root.querySelector('[data-testid="macbook"]'),
+    screen: root.querySelector('[data-macbook-screen]'),
     terminal: root.querySelector('[data-testid="terminal"]'),
+    overlay: root.querySelector('[data-zoom-overlay]'),
+    desktopHost: root.querySelector('[data-desktop-host]'),
     terminalLines: root.querySelector('[data-terminal-lines]'),
     launchButton: root.querySelector('[data-action="launch"]'),
     progress: root.querySelector('[data-launch-progress]'),
@@ -135,6 +144,7 @@ export function createHomeApp(root, options = {}) {
   let destroyed = false;
   let autoLaunchTimer = null;
   let launchProgress = null;
+  let zoomTransition = null;
 
   const setState = (next) => {
     state = next;
@@ -220,8 +230,41 @@ export function createHomeApp(root, options = {}) {
     }
   };
 
+  const onLaunchComplete = () => {
+    if (elements.app.dataset.launchComplete !== 'true') return false;
+    const next = transitionHomeState(state, HOME_EVENTS.LAUNCH_COMPLETE);
+    if (next === state) return false;
+    setState(next);
+    zoomTransition = createZoomTransition({
+      root: elements.app,
+      wrapper: elements.macbook,
+      screen: elements.screen,
+      reducedMotion,
+      onCovered() {
+        elements.hero.hidden = true;
+        elements.desktopHost.hidden = false;
+      },
+      onComplete() {
+        elements.app.dispatchEvent(
+          new CustomEvent('home:zoom-complete', { bubbles: true }),
+        );
+      },
+    });
+    return zoomTransition.start();
+  };
+
+  const onZoomComplete = () => {
+    const next = transitionHomeState(state, HOME_EVENTS.ZOOM_COMPLETE);
+    if (next === state) return false;
+    setState(next);
+    zoomTransition?.destroy();
+    return true;
+  };
+
   elements.macbook.addEventListener('click', onMacBookClick);
   elements.launchButton.addEventListener('click', onLaunchClick);
+  elements.app.addEventListener('home:launch-complete', onLaunchComplete);
+  elements.app.addEventListener('home:zoom-complete', onZoomComplete);
   root.ownerDocument.addEventListener('keydown', onKeyDown);
   if (readVisited(storage)) {
     terminalSequence.finish();
@@ -236,14 +279,19 @@ export function createHomeApp(root, options = {}) {
     getState: () => state,
     finishIntro,
     startLaunch: requestLaunch,
+    seekZoom: (progress) => zoomTransition?.seek(progress) ?? false,
+    finishZoom: () => zoomTransition?.finish() ?? false,
     destroy() {
       if (destroyed) return;
       destroyed = true;
       clearAutoLaunch();
       launchProgress?.cancel();
+      zoomTransition?.destroy();
       terminalSequence.cancel();
       elements.macbook.removeEventListener('click', onMacBookClick);
       elements.launchButton.removeEventListener('click', onLaunchClick);
+      elements.app.removeEventListener('home:launch-complete', onLaunchComplete);
+      elements.app.removeEventListener('home:zoom-complete', onZoomComplete);
       root.ownerDocument.removeEventListener('keydown', onKeyDown);
     },
   };
