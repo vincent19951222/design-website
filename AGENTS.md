@@ -18,7 +18,8 @@
 ## Project Scope
 
 - The completed Infinite Canvas remains available as an independent entry.
-- The active implementation scope is the approved first batch of the OS home experience.
+- The active planning scope is the OS home second batch: the MacBook zoom transition, the static desktop shell, and basic desktop icon interaction.
+- Do not implement windows, advanced star interaction, sticker dragging, exit scrolling, Goodbye, looping, Works, routing, or phase-five integration in this batch.
 - Use Vanilla JavaScript, Vite, DOM rendering, CSS transforms, Vitest, and Playwright.
-- Keep generic learning content; do not copy Esther's personal text or images.
+- Keep generic learning content; do not copy Esther's personal text, images, or brand assets.
 - Prioritize 1440×900 and 1280×720, with an operable path at 390×844.
