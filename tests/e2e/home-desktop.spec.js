@@ -9,7 +9,7 @@ async function openFreshHome(page) {
 async function launchHome(page) {
   await page.clock.install();
   await openFreshHome(page);
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 60000);
   await page.evaluate(() => window.__homeApp.finishIntro());
   await page.keyboard.press('Enter');
 }
