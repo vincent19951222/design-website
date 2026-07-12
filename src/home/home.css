@@ -191,11 +191,84 @@ select {
 }
 
 .terminal__body {
+  position: relative;
   min-height: 0;
   overflow: hidden;
   padding: clamp(1rem, 3vw, 1.65rem);
   font-size: clamp(0.72rem, 1.15vw, 0.88rem);
   line-height: 1.72;
+}
+
+.terminal-line {
+  min-height: 1.72em;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  color: rgb(238 244 255 / 68%);
+  white-space: pre-wrap;
+}
+
+.terminal-line--blank {
+  min-height: 1em;
+}
+
+.terminal-line--cmd .terminal-line__text {
+  color: #f7f9ff;
+}
+
+.terminal-line--gold {
+  color: #f4cf67;
+  font-weight: 650;
+}
+
+.terminal-line__prompt {
+  color: #f6cb5f;
+}
+
+.terminal-line__prefix {
+  color: #87e0a2;
+}
+
+.terminal-cursor {
+  width: 0.58em;
+  height: 1.05em;
+  display: inline-block;
+  translate: 0 0.18em;
+  background: #f4cf67;
+  animation: terminal-cursor 0.9s step-end infinite;
+}
+
+.launch-cta {
+  margin-top: 1rem;
+  min-height: 44px;
+  padding: 0.68rem 1rem;
+  border: 1px solid rgb(244 207 103 / 56%);
+  border-radius: 999px;
+  color: #10182a;
+  background: #f4cf67;
+  font: 650 0.72rem/1 'Fira Code Variable', monospace;
+  letter-spacing: 0.035em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgb(244 207 103 / 16%);
+}
+
+.launch-cta:hover {
+  background: #ffe18d;
+}
+
+.launch-cta:active {
+  transform: translateY(1px);
+}
+
+.launch-cta:focus-visible {
+  outline: 3px solid #8bc8ff;
+  outline-offset: 3px;
+}
+
+@keyframes terminal-cursor {
+  50% {
+    opacity: 0;
+  }
 }
 
 @media (max-width: 600px) {
@@ -247,5 +320,9 @@ select {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .terminal-cursor {
+    animation: none;
   }
 }

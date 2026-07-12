@@ -1,3 +1,5 @@
+import { appendTerminalLine, createTerminalSequence, TERMINAL_LINES } from './terminal.js';
+
 export const HOME_STATES = Object.freeze({
   INTRO_TYPING: 'introTyping',
   INTRO_READY: 'introReady',
@@ -56,7 +58,12 @@ export function renderHomeShell(root) {
                   <span></span><span></span><span></span>
                   <strong>learning-os — zsh</strong>
                 </div>
-                <div class="terminal__body" data-terminal-lines role="log" aria-live="polite"></div>
+                <div class="terminal__body">
+                  <div data-terminal-lines role="log" aria-live="polite"></div>
+                  <button class="launch-cta" type="button" data-action="launch" hidden>
+                    Press Enter to launch
+                  </button>
+                </div>
               </section>
             </div>
           </div>
@@ -73,5 +80,61 @@ export function renderHomeShell(root) {
     macbook: root.querySelector('[data-testid="macbook"]'),
     terminal: root.querySelector('[data-testid="terminal"]'),
     terminalLines: root.querySelector('[data-terminal-lines]'),
+    launchButton: root.querySelector('[data-action="launch"]'),
+  };
+}
+
+export function createHomeApp(root, options = {}) {
+  const elements = renderHomeShell(root);
+  const storage = options.storage ?? window.localStorage;
+  let state = HOME_STATES.INTRO_TYPING;
+  let destroyed = false;
+
+  const setState = (next) => {
+    state = next;
+    elements.app.dataset.homeState = state;
+  };
+
+  const enterReady = (event) => {
+    const next = transitionHomeState(state, event);
+    if (next === state) return false;
+    setState(next);
+    elements.launchButton.hidden = false;
+    writeVisited(storage);
+    return true;
+  };
+
+  const terminalSequence = createTerminalSequence({
+    lines: TERMINAL_LINES,
+    onReveal: (line) => appendTerminalLine(elements.terminalLines, line),
+    onComplete: () => enterReady(HOME_EVENTS.INTRO_COMPLETE),
+  });
+
+  const finishIntro = () => {
+    if (state !== HOME_STATES.INTRO_TYPING) return false;
+    terminalSequence.finish();
+    return true;
+  };
+
+  const onMacBookClick = () => finishIntro();
+  const onKeyDown = (event) => {
+    if (state !== HOME_STATES.INTRO_TYPING || event.key === 'Enter') return;
+    finishIntro();
+  };
+
+  elements.macbook.addEventListener('click', onMacBookClick);
+  root.ownerDocument.addEventListener('keydown', onKeyDown);
+  terminalSequence.start();
+
+  return {
+    getState: () => state,
+    finishIntro,
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      terminalSequence.cancel();
+      elements.macbook.removeEventListener('click', onMacBookClick);
+      root.ownerDocument.removeEventListener('keydown', onKeyDown);
+    },
   };
 }
