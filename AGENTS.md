@@ -19,8 +19,8 @@
 
 - The completed Infinite Canvas remains available as an independent entry.
 - The OS home second batch is complete: the MacBook zoom transition, the static desktop shell, and basic desktop icon interaction.
-- The next unimplemented OS home scope is the separately approved third batch; do not begin it without a new specification and plan.
-- Do not implement windows, advanced star interaction, sticker dragging, exit scrolling, Goodbye, looping, Works, routing, or phase-five integration in this batch.
+- The active planning scope is the OS home third batch: normal windows, iframe windows, folder windows, and the shared window manager.
+- Do not implement advanced star interaction, sticker dragging, exit scrolling, Goodbye, looping, Works pages, routing, or phase-five integration in this batch.
 - Use Vanilla JavaScript, Vite, DOM rendering, CSS transforms, Vitest, and Playwright.
 - Keep generic learning content; do not copy Esther's personal text, images, or brand assets.
 - Prioritize 1440×900 and 1280×720, with an operable path at 390×844.
