@@ -1,3 +1,5 @@
+import { createDesktopIconController } from './desktop-icons.js';
+
 export const DESKTOP_ICONS = Object.freeze([
   {
     id: 'learning-notes',
@@ -125,11 +127,20 @@ export function createDesktop(root, options = {}) {
   };
   updateClock();
 
+  const surface = root.querySelector('[data-testid="desktop-surface"]');
+  const icons = [...root.querySelectorAll('[data-desktop-icon]')];
+  const iconController = createDesktopIconController({
+    surface,
+    icons,
+    items: DESKTOP_ICONS,
+  });
+
   return {
-    surface: root.querySelector('[data-testid="desktop-surface"]'),
-    icons: [...root.querySelectorAll('[data-desktop-icon]')],
+    surface,
+    icons,
     destroy() {
       if (clockTimer !== null) clearTimer(clockTimer);
+      iconController.destroy();
     },
   };
 }
