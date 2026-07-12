@@ -107,3 +107,59 @@ test('falls back to a usable first visit when localStorage throws', async ({ pag
   );
   await expect(page.getByRole('button', { name: /launch/i })).toBeVisible();
 });
+
+test('starts once from Enter and completes all twelve progress steps', async ({ page }) => {
+  await page.clock.install();
+  await openFreshHome(page);
+  await page.getByTestId('macbook').click();
+  await page.evaluate(() => {
+    window.__launchCompleteCount = 0;
+    document.addEventListener('home:launch-complete', () => {
+      window.__launchCompleteCount += 1;
+    });
+  });
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'launching',
+  );
+  await page.clock.runFor(960);
+  await expect(page.getByRole('progressbar', { name: 'Launching learning OS' })).toHaveAttribute(
+    'aria-valuenow',
+    '12',
+  );
+  await expect(
+    page.locator('.terminal-line', { hasText: 'launching secure session' }),
+  ).toHaveCount(1);
+  await expect(page.locator('[data-launch-progress]')).toHaveCount(1);
+  expect(await page.evaluate(() => window.__launchCompleteCount)).toBe(1);
+});
+
+test('starts from the CTA on the mobile path', async ({ page }) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openFreshHome(page);
+  await page.getByTestId('macbook').click();
+  const launch = page.getByRole('button', { name: /launch/i });
+  await expect(launch).toBeVisible();
+  await launch.click();
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'launching',
+  );
+  await page.clock.runFor(960);
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '12');
+});
+
+test('manual launch cancels the returning visitor timer', async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript((key) => window.localStorage.setItem(key, '1'), VISITED_KEY);
+  await page.goto('/');
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(1660);
+  await expect(
+    page.locator('.terminal-line', { hasText: 'launching secure session' }),
+  ).toHaveCount(1);
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '12');
+});

@@ -1,3 +1,4 @@
+import { createLaunchProgress } from './launch-transition.js';
 import { appendTerminalLine, createTerminalSequence, TERMINAL_LINES } from './terminal.js';
 
 export const HOME_STATES = Object.freeze({
@@ -63,6 +64,26 @@ export function renderHomeShell(root) {
                   <button class="launch-cta" type="button" data-action="launch" hidden>
                     Press Enter to launch
                   </button>
+                  <div class="launch-progress" data-launch-progress hidden>
+                    <div class="launch-progress__label">
+                      <span>launching learning-os</span>
+                      <output data-progress-output>0 / 12</output>
+                    </div>
+                    <div
+                      class="launch-progress__track"
+                      role="progressbar"
+                      aria-label="Launching learning OS"
+                      aria-valuemin="0"
+                      aria-valuemax="12"
+                      aria-valuenow="0"
+                      data-progress-track
+                    >
+                      ${Array.from(
+                        { length: 12 },
+                        (_, index) => `<span data-progress-step="${index + 1}"></span>`,
+                      ).join('')}
+                    </div>
+                  </div>
                 </div>
               </section>
             </div>
@@ -81,6 +102,10 @@ export function renderHomeShell(root) {
     terminal: root.querySelector('[data-testid="terminal"]'),
     terminalLines: root.querySelector('[data-terminal-lines]'),
     launchButton: root.querySelector('[data-action="launch"]'),
+    progress: root.querySelector('[data-launch-progress]'),
+    progressTrack: root.querySelector('[data-progress-track]'),
+    progressOutput: root.querySelector('[data-progress-output]'),
+    progressSteps: [...root.querySelectorAll('[data-progress-step]')],
   };
 }
 
@@ -97,6 +122,7 @@ export function createHomeApp(root, options = {}) {
   let state = HOME_STATES.INTRO_TYPING;
   let destroyed = false;
   let autoLaunchTimer = null;
+  let launchProgress = null;
 
   const setState = (next) => {
     state = next;
@@ -135,17 +161,54 @@ export function createHomeApp(root, options = {}) {
     const next = transitionHomeState(state, HOME_EVENTS.LAUNCH);
     if (next === state) return false;
     setState(next);
+    elements.launchButton.disabled = true;
     elements.launchButton.hidden = true;
+    elements.terminalLines.querySelector('.terminal-cursor')?.remove();
+    appendTerminalLine(elements.terminalLines, {
+      type: 'output',
+      prompt: '',
+      prefix: '→',
+      text: 'launching secure session...',
+      showCursor: false,
+    });
+    elements.progress.hidden = false;
+    launchProgress = createLaunchProgress({
+      onStep(step) {
+        elements.progressTrack.setAttribute('aria-valuenow', String(step));
+        elements.progressOutput.value = `${step} / 12`;
+        elements.progressSteps.forEach((cell, index) => {
+          cell.classList.toggle('is-filled', index < step);
+        });
+      },
+      onComplete() {
+        elements.app.dataset.launchComplete = 'true';
+        elements.app.dispatchEvent(
+          new CustomEvent('home:launch-complete', { bubbles: true }),
+        );
+      },
+    });
+    launchProgress.start();
     return true;
   };
 
   const onMacBookClick = () => finishIntro();
+  const onLaunchClick = (event) => {
+    event.stopPropagation();
+    requestLaunch();
+  };
   const onKeyDown = (event) => {
-    if (state !== HOME_STATES.INTRO_TYPING || event.key === 'Enter') return;
-    finishIntro();
+    if (state === HOME_STATES.INTRO_TYPING) {
+      if (event.key !== 'Enter') finishIntro();
+      return;
+    }
+    if (state === HOME_STATES.INTRO_READY && event.key === 'Enter') {
+      event.preventDefault();
+      requestLaunch();
+    }
   };
 
   elements.macbook.addEventListener('click', onMacBookClick);
+  elements.launchButton.addEventListener('click', onLaunchClick);
   root.ownerDocument.addEventListener('keydown', onKeyDown);
   if (readVisited(storage)) {
     terminalSequence.finish();
@@ -157,12 +220,15 @@ export function createHomeApp(root, options = {}) {
   return {
     getState: () => state,
     finishIntro,
+    startLaunch: requestLaunch,
     destroy() {
       if (destroyed) return;
       destroyed = true;
       clearAutoLaunch();
+      launchProgress?.cancel();
       terminalSequence.cancel();
       elements.macbook.removeEventListener('click', onMacBookClick);
+      elements.launchButton.removeEventListener('click', onLaunchClick);
       root.ownerDocument.removeEventListener('keydown', onKeyDown);
     },
   };

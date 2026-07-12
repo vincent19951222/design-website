@@ -265,6 +265,38 @@ select {
   outline-offset: 3px;
 }
 
+.launch-progress {
+  margin-top: 1rem;
+}
+
+.launch-progress__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.55rem;
+  color: rgb(238 244 255 / 72%);
+  font-size: 0.68rem;
+}
+
+.launch-progress__track {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.launch-progress__track span {
+  height: 10px;
+  border: 1px solid rgb(244 207 103 / 34%);
+  border-radius: 2px;
+  background: rgb(255 255 255 / 5%);
+}
+
+.launch-progress__track span.is-filled {
+  border-color: #f4cf67;
+  background: #f4cf67;
+  box-shadow: 0 0 10px rgb(244 207 103 / 28%);
+}
+
 @keyframes terminal-cursor {
   50% {
     opacity: 0;
