@@ -140,6 +140,84 @@ test('emits one mouse open intent from a desktop double click', async ({ page })
   await expect(page.locator('[data-window-layer]')).toBeEmpty();
 });
 
+test('keeps the inspected Zoom midpoint stable after Resize', async ({ page }) => {
+  await launchHome(page);
+  await page.clock.runFor(960);
+  await page.evaluate(() => window.__homeApp.seekZoom(0.5));
+  const before = await page.locator('[data-testid="macbook"]').evaluate((element) => ({
+    transform: element.style.transform,
+    progress: getComputedStyle(document.querySelector('[data-testid="home-experience"]'))
+      .getPropertyValue('--zoom-inspection-progress')
+      .trim(),
+  }));
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.clock.runFor(20);
+  const after = await page.locator('[data-testid="macbook"]').evaluate((element) => ({
+    transform: element.style.transform,
+    progress: getComputedStyle(document.querySelector('[data-testid="home-experience"]'))
+      .getPropertyValue('--zoom-inspection-progress')
+      .trim(),
+  }));
+  expect(before.progress).toBe('0.5');
+  expect(after.progress).toBe('0.5');
+  expect(after.transform).not.toBe(before.transform);
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'zoomingIn',
+  );
+});
+
+test('keeps the full state flow with reduced motion', async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openFreshHome(page);
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'introReady',
+  );
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(120);
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'zoomingIn',
+  );
+  await page.clock.runFor(120);
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'desktop',
+  );
+});
+
+for (const viewport of [
+  { name: '1440x900', width: 1440, height: 900 },
+  { name: '1280x720', width: 1280, height: 720 },
+  { name: '390x844', width: 390, height: 844 },
+]) {
+  test(`has no horizontal overflow on the desktop at ${viewport.name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await openDesktop(page);
+    const overflow = await page.evaluate(() => ({
+      document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      body: document.body.scrollWidth - document.body.clientWidth,
+    }));
+    expect(overflow.document).toBeLessThanOrEqual(0);
+    expect(overflow.body).toBeLessThanOrEqual(0);
+  });
+}
+
+test('enters the desktop without page or console errors', async ({ page }) => {
+  const pageErrors = [];
+  const consoleErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  await openDesktop(page);
+  expect(pageErrors).toEqual([]);
+  expect(consoleErrors).toEqual([]);
+});
+
 test.describe('touch icon strategy', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
@@ -155,5 +233,29 @@ test.describe('touch icon strategy', () => {
     const intents = await page.evaluate(() => window.__desktopOpenIntents);
     expect(intents).toHaveLength(1);
     expect(intents[0]).toMatchObject({ id: 'learning-notes', inputType: 'touch' });
+  });
+
+  test('keeps selection, dragging, opening, and overflow operable at 390x844', async ({ page }) => {
+    await openDesktop(page);
+    await captureOpenIntents(page);
+    const surface = page.getByTestId('desktop-surface');
+    const notes = page.locator('[data-desktop-icon="learning-notes"]');
+    const start = await notes.boundingBox();
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(48, 520, { steps: 8 });
+    await page.mouse.up();
+    await expect(notes).toHaveAttribute('data-position-mode', 'left');
+    await page.clock.runFor(351);
+    await surface.click({ position: { x: 280, y: 650 } });
+    await expect(notes).not.toHaveClass(/is-selected/);
+    const moved = await notes.boundingBox();
+    await page.touchscreen.tap(moved.x + moved.width / 2, moved.y + moved.height / 2);
+    await page.touchscreen.tap(moved.x + moved.width / 2, moved.y + moved.height / 2);
+    expect(await page.evaluate(() => window.__desktopOpenIntents)).toHaveLength(1);
+    const overflow = await page.evaluate(() =>
+      document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });
