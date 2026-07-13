@@ -88,6 +88,18 @@ test('renders the complete static desktop shell', async ({ page }) => {
   await expect(page.locator('[data-window-layer]')).toBeEmpty();
 });
 
+test('renders two operable named stickers', async ({ page }) => {
+  await openDesktop(page);
+  const note = page.getByRole('img', { name: 'Build, test, learn sticker' });
+  const grid = page.getByRole('img', { name: 'Practice number 03 sticker' });
+  await expect(note).toHaveCount(1);
+  await expect(grid).toHaveCount(1);
+  await expect(note).toHaveAttribute('data-desktop-sticker', 'note');
+  await expect(grid).toHaveAttribute('data-desktop-sticker', 'grid');
+  await expect(note).toHaveAttribute('tabindex', '0');
+  await expect(grid).toHaveAttribute('tabindex', '0');
+});
+
 test('selects one icon and clears selection from the desktop surface', async ({ page }) => {
   await openDesktop(page);
   const notes = page.locator('[data-desktop-icon="learning-notes"]');

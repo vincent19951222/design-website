@@ -93,10 +93,22 @@ export function createDesktop(root, options = {}) {
             `,
           ).join('')}
         </div>
-        <div class="desktop-sticker desktop-sticker--note" data-desktop-sticker aria-hidden="true">
+        <div
+          class="desktop-sticker desktop-sticker--note"
+          data-desktop-sticker="note"
+          role="img"
+          aria-label="Build, test, learn sticker"
+          tabindex="0"
+        >
           <span>BUILD</span><span>TEST</span><span>LEARN</span>
         </div>
-        <div class="desktop-sticker desktop-sticker--grid" data-desktop-sticker aria-hidden="true">
+        <div
+          class="desktop-sticker desktop-sticker--grid"
+          data-desktop-sticker="grid"
+          role="img"
+          aria-label="Practice number 03 sticker"
+          tabindex="0"
+        >
           <span>03</span>
         </div>
         <div class="desktop-icons" aria-label="Desktop items">
