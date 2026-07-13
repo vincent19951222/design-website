@@ -233,3 +233,58 @@
     transition: opacity 120ms linear;
   }
 }
+
+.exit-sticky.is-loop-requested .goodbye-content,
+.exit-sticky.is-loop-requested .exit-actions {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.loop-terminal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 34px 1fr;
+  color: #dbeafe;
+  background: #071126;
+  font: 500 clamp(0.58rem, 1.3vw, 0.76rem)/1.55 'Fira Code Variable', monospace;
+}
+
+.loop-terminal__chrome {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  background: #101f38;
+}
+
+.loop-terminal__chrome span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f8d95b;
+}
+
+.loop-terminal__chrome strong {
+  margin-left: 4px;
+  color: rgb(219 234 254 / 64%);
+  font-weight: 500;
+}
+
+.loop-terminal__body {
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  padding: clamp(14px, 3vw, 28px);
+  overflow: hidden;
+}
+
+[data-loop-terminal-lines] {
+  display: grid;
+  gap: 5px;
+}
+
+[data-loop-return] {
+  justify-self: start;
+}

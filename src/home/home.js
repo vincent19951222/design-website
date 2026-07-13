@@ -1,6 +1,7 @@
 import { createLaunchProgress } from './launch-transition.js';
 import { createDesktop } from './desktop.js';
 import { createExitTransition } from './exit-transition.js';
+import { createHomeLoop } from './home-loop.js';
 import { appendTerminalLine, createTerminalSequence, TERMINAL_LINES } from './terminal.js';
 import { createZoomTransition } from './zoom-transition.js';
 
@@ -248,6 +249,7 @@ export function createHomeApp(root, options = {}) {
   let launchProgress = null;
   let zoomTransition = null;
   let exitTransition = null;
+  let homeLoop = null;
   let desktop = null;
 
   const setState = (next) => {
@@ -262,6 +264,15 @@ export function createHomeApp(root, options = {}) {
     return true;
   };
 
+  const mountDesktop = () => {
+    elements.desktopHost.replaceChildren();
+    desktop = createDesktop(elements.desktopHost, {
+      ...options.desktopOptions,
+      reducedMotion: options.desktopOptions?.reducedMotion ?? reducedMotion,
+    });
+    return desktop;
+  };
+
   const onExitStart = () => {
     if (!applyHomeEvent(HOME_EVENTS.EXIT_START)) return false;
     elements.exitCue.hidden = true;
@@ -271,6 +282,7 @@ export function createHomeApp(root, options = {}) {
 
   const onExitRewind = (phase) => {
     elements.goodbyeContent.setAttribute('aria-hidden', 'true');
+    homeLoop?.setGoodbyeActive(false);
     if (phase === 'exiting') {
       return applyHomeEvent(HOME_EVENTS.EXIT_REWIND);
     }
@@ -285,6 +297,7 @@ export function createHomeApp(root, options = {}) {
     elements.goodbyeContent.setAttribute('aria-hidden', 'false');
     elements.liveRegion.textContent =
       'Session complete. You can begin another learning loop.';
+    homeLoop?.setGoodbyeActive(true);
     return true;
   };
 
@@ -374,6 +387,10 @@ export function createHomeApp(root, options = {}) {
       event.preventDefault();
       requestLaunch();
     }
+    if (state === HOME_STATES.LOOP_READY && event.key === 'Enter') {
+      event.preventDefault();
+      homeLoop.confirm();
+    }
   };
 
   const onLaunchComplete = () => {
@@ -381,10 +398,7 @@ export function createHomeApp(root, options = {}) {
     const next = transitionHomeState(state, HOME_EVENTS.LAUNCH_COMPLETE);
     if (next === state) return false;
     setState(next);
-    desktop = createDesktop(elements.desktopHost, {
-      ...options.desktopOptions,
-      reducedMotion: options.desktopOptions?.reducedMotion ?? reducedMotion,
-    });
+    mountDesktop();
     zoomTransition = createZoomTransition({
       root: elements.app,
       wrapper: elements.macbook,
@@ -424,6 +438,46 @@ export function createHomeApp(root, options = {}) {
     return true;
   };
 
+  homeLoop = createHomeLoop({
+    sticky: elements.exitSticky,
+    goodbyeContent: elements.goodbyeContent,
+    terminal: elements.loopTerminal,
+    terminalLines: elements.loopTerminalLines,
+    backButton: elements.backButton,
+    returnButton: elements.loopReturn,
+    overlay: elements.loopOverlay,
+    liveRegion: elements.liveRegion,
+    reducedMotion,
+    onRequest() {
+      if (!applyHomeEvent(HOME_EVENTS.LOOP_REQUEST)) return;
+      exitTransition?.setLocked(true);
+    },
+    onTerminalComplete() {
+      applyHomeEvent(HOME_EVENTS.LOOP_TERMINAL_COMPLETE);
+    },
+    onConfirm() {
+      applyHomeEvent(HOME_EVENTS.LOOP_CONFIRM);
+    },
+    onReturnCovered() {
+      desktop?.destroy();
+      desktop = null;
+      elements.desktopHost.replaceChildren();
+      exitTransition?.reset();
+      exitTransition?.setLocked(true);
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      mountDesktop();
+      desktop.setInteractive(false);
+    },
+    onComplete() {
+      if (!applyHomeEvent(HOME_EVENTS.LOOP_COMPLETE)) return;
+      homeLoop.reset();
+      exitTransition?.setLocked(false);
+      desktop?.setInteractive(true);
+      desktop?.focusSurface();
+      elements.exitCue.hidden = false;
+    },
+  });
+
   elements.macbook.addEventListener('click', onMacBookClick);
   elements.launchButton.addEventListener('click', onLaunchClick);
   elements.exitCue.addEventListener('click', onExitCueClick);
@@ -447,6 +501,8 @@ export function createHomeApp(root, options = {}) {
     finishZoom: () => zoomTransition?.finish() ?? false,
     seekExit: (progress) => exitTransition?.seek(progress) ?? false,
     finishExit: () => exitTransition?.finish() ?? false,
+    finishLoopTyping: () => homeLoop?.finishTyping() ?? false,
+    confirmLoop: () => homeLoop?.confirm() ?? false,
     getExitSnapshot: () =>
       exitTransition?.getSnapshot() ?? {
         active: false,
@@ -454,6 +510,14 @@ export function createHomeApp(root, options = {}) {
         phase: 'desktop',
         framePending: false,
         geometry: null,
+      },
+    getLoopSnapshot: () =>
+      homeLoop?.getSnapshot() ?? {
+        goodbyeActive: false,
+        requested: false,
+        ready: false,
+        confirming: false,
+        intent: null,
       },
     seekDesktopStars: (timeMs) => desktop?.seekStars(timeMs) ?? false,
     setDesktopStarPointerForTest: (pointer) => desktop?.setStarPointerForTest(pointer) ?? false,
@@ -469,6 +533,7 @@ export function createHomeApp(root, options = {}) {
       clearAutoLaunch();
       launchProgress?.cancel();
       zoomTransition?.destroy();
+      homeLoop?.destroy();
       exitTransition?.destroy();
       desktop?.destroy();
       terminalSequence.cancel();
