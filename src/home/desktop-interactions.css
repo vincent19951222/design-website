@@ -6,3 +6,26 @@
 [data-desktop-star] {
   will-change: transform, opacity;
 }
+
+.desktop-star--transient {
+  position: absolute;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  border-radius: 50%;
+  background: #fff9d9;
+  box-shadow: 0 0 18px 5px rgb(255 244 170 / 82%);
+  translate: -50% -50%;
+  animation: desktop-transient-star 700ms ease-out both;
+}
+
+@keyframes desktop-transient-star {
+  0% { scale: 0.25; opacity: 0; }
+  30% { scale: 1.35; opacity: 1; }
+  100% { scale: 0.7; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-star--transient { display: none; animation: none; }
+}

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateRepulsion,
+  clampTransientStarPoint,
   createDesktopStarField,
   deriveStarMotion,
   getStarBasePoint,
+  isBlankDesktopTarget,
   renderStarFrame,
 } from '../../src/home/desktop-stars.js';
 
@@ -21,6 +23,21 @@ function createStarFieldFixture({ reducedMotion = false } = {}) {
   let visibilityState = 'visible';
   let nextFrameId = 0;
   const frames = new Map();
+  const timers = new Map();
+  let nextTimerId = 0;
+
+  const createElement = () => {
+    const element = new EventTarget();
+    element.dataset = {};
+    element.style = {};
+    element.className = '';
+    element.setAttribute = () => {};
+    element.remove = () => {
+      const index = surface.children.indexOf(element);
+      if (index >= 0) surface.children.splice(index, 1);
+    };
+    return element;
+  };
 
   surface.getBoundingClientRect = () => {
     rectReads += 1;
@@ -29,7 +46,10 @@ function createStarFieldFixture({ reducedMotion = false } = {}) {
   Object.defineProperty(documentRef, 'visibilityState', {
     get: () => visibilityState,
   });
+  documentRef.createElement = createElement;
   windowRef.innerWidth = 1440;
+  surface.children = [];
+  surface.append = (element) => surface.children.push(element);
 
   const field = createDesktopStarField({
     surface,
@@ -46,11 +66,20 @@ function createStarFieldFixture({ reducedMotion = false } = {}) {
     cancelFrame(id) {
       frames.delete(id);
     },
+    setTimer(callback) {
+      nextTimerId += 1;
+      timers.set(nextTimerId, callback);
+      return nextTimerId;
+    },
+    clearTimer(id) {
+      timers.delete(id);
+    },
   });
 
   return {
     field,
     frames,
+    timers,
     getRectReads: () => rectReads,
     setRect: (nextRect) => { rect = nextRect; },
     setVisibility: (nextState) => { visibilityState = nextState; },
@@ -58,6 +87,15 @@ function createStarFieldFixture({ reducedMotion = false } = {}) {
     windowRef,
     documentRef,
   };
+}
+
+function dispatchSurfaceClick(surface, x = 100, y = 100) {
+  const event = new Event('click');
+  Object.defineProperties(event, {
+    clientX: { value: x },
+    clientY: { value: y },
+  });
+  surface.dispatchEvent(event);
 }
 
 describe('desktop star math', () => {
@@ -174,5 +212,81 @@ describe('desktop star field lifecycle', () => {
     field.setActive(true);
     windowRef.dispatchEvent(new Event('resize'));
     expect(frames.size).toBe(0);
+  });
+});
+
+describe('transient desktop stars', () => {
+  it('converts and clamps client coordinates to an 8px inset', () => {
+    expect(clampTransientStarPoint(
+      { x: 4, y: 900 },
+      { left: 10, top: 20, width: 600, height: 400 },
+    )).toEqual({ x: 8, y: 392 });
+  });
+
+  it('accepts background targets and rejects every interactive desktop target', () => {
+    const surface = {};
+    expect(isBlankDesktopTarget(surface, surface)).toBe(true);
+    expect(isBlankDesktopTarget({ closest: () => null }, surface)).toBe(true);
+    for (const selector of [
+      '[data-desktop-icon]',
+      '[data-desktop-sticker]',
+      '[data-desktop-window]',
+      '[data-window-layer]',
+      'button',
+      'a',
+      'input',
+      'textarea',
+      'select',
+      'iframe',
+    ]) {
+      const target = { closest: (query) => query.includes(selector) ? {} : null };
+      expect(isBlankDesktopTarget(target, surface)).toBe(false);
+    }
+  });
+
+  it('creates deterministic transient nodes only while active', () => {
+    const { field, surface } = createStarFieldFixture();
+    dispatchSurfaceClick(surface);
+    expect(surface.children).toHaveLength(0);
+    field.setActive(true);
+    dispatchSurfaceClick(surface, 110, 120);
+    expect(surface.children).toHaveLength(1);
+    expect(surface.children[0].dataset.transientStar).toBe('1');
+    expect(field.getSnapshot().transientCount).toBe(1);
+  });
+
+  it('keeps at most twelve nodes and removes the oldest first', () => {
+    const { field, surface } = createStarFieldFixture();
+    field.setActive(true);
+    for (let index = 0; index < 13; index += 1) dispatchSurfaceClick(surface, 40 + index, 80);
+    expect(surface.children).toHaveLength(12);
+    expect(surface.children[0].dataset.transientStar).toBe('2');
+    expect(surface.children.at(-1).dataset.transientStar).toBe('13');
+  });
+
+  it('removes nodes on animationend or the fallback timer', () => {
+    const { field, surface, timers } = createStarFieldFixture();
+    field.setActive(true);
+    dispatchSurfaceClick(surface);
+    surface.children[0].dispatchEvent(new Event('animationend'));
+    expect(surface.children).toHaveLength(0);
+    expect(timers.size).toBe(0);
+    dispatchSurfaceClick(surface);
+    [...timers.values()][0]();
+    expect(surface.children).toHaveLength(0);
+  });
+
+  it('disables creation in reduced motion and clears nodes and timers on destroy', () => {
+    const reduced = createStarFieldFixture({ reducedMotion: true });
+    reduced.field.setActive(true);
+    dispatchSurfaceClick(reduced.surface);
+    expect(reduced.surface.children).toHaveLength(0);
+
+    const fixture = createStarFieldFixture();
+    fixture.field.setActive(true);
+    dispatchSurfaceClick(fixture.surface);
+    fixture.field.destroy();
+    expect(fixture.surface.children).toHaveLength(0);
+    expect(fixture.timers.size).toBe(0);
   });
 });
