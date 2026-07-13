@@ -63,3 +63,155 @@ export function calculateExitFrame(progress, geometry, reducedMotion = false) {
     macbookOpacity: shrink,
   };
 }
+
+export function createExitTransition({
+  root,
+  scene,
+  screen,
+  desktopHost,
+  reducedMotion = false,
+  windowRef = window,
+  onStart = () => {},
+  onRewind = () => {},
+  onComplete = () => {},
+}) {
+  let active = false;
+  let destroyed = false;
+  let locked = false;
+  let frameId = null;
+  let progress = 0;
+  let phase = 'desktop';
+  let geometry = calculateExitGeometry({
+    viewport: { width: windowRef.innerWidth, height: windowRef.innerHeight },
+    screenRect: screen.getBoundingClientRect(),
+  });
+
+  const measure = () => {
+    geometry = calculateExitGeometry({
+      viewport: { width: windowRef.innerWidth, height: windowRef.innerHeight },
+      screenRect: screen.getBoundingClientRect(),
+    });
+    return geometry;
+  };
+
+  const applyFrame = (nextProgress) => {
+    const previousPhase = phase;
+    const frame = calculateExitFrame(nextProgress, geometry, reducedMotion);
+    progress = frame.progress;
+    phase = frame.phase;
+    root.style.setProperty('--exit-progress', String(frame.progress));
+    root.style.setProperty('--exit-x', `${frame.x}px`);
+    root.style.setProperty('--exit-y', `${frame.y}px`);
+    root.style.setProperty('--exit-scale', String(frame.scale));
+    root.style.setProperty('--exit-desktop-opacity', String(frame.desktopOpacity));
+    root.style.setProperty('--exit-goodbye-opacity', String(frame.goodbyeOpacity));
+    root.style.setProperty('--exit-macbook-opacity', String(frame.macbookOpacity));
+
+    if (!active || locked || phase === previousPhase) return frame;
+    if (previousPhase === 'desktop' && phase !== 'desktop') onStart();
+    if (previousPhase !== 'goodbye' && phase === 'goodbye') onComplete();
+    if (previousPhase === 'goodbye' && phase !== 'goodbye') onRewind('exiting');
+    if (previousPhase !== 'desktop' && phase === 'desktop') onRewind('desktop');
+    return frame;
+  };
+
+  const renderFromScroll = () => {
+    frameId = null;
+    if (!active || destroyed || locked) return;
+    const rect = scene.getBoundingClientRect();
+    applyFrame(
+      calculateExitProgress({
+        top: rect.top,
+        height: rect.height,
+        viewportHeight: windowRef.innerHeight,
+      }),
+    );
+  };
+
+  const schedule = () => {
+    if (!active || destroyed || locked || frameId !== null) return;
+    frameId = windowRef.requestAnimationFrame(renderFromScroll);
+  };
+
+  const onScroll = () => schedule();
+  const onResize = () => {
+    if (!active || destroyed || frameId !== null) return;
+    frameId = windowRef.requestAnimationFrame(() => {
+      frameId = null;
+      measure();
+      applyFrame(progress);
+    });
+  };
+
+  return {
+    activate() {
+      if (destroyed || active) return false;
+      active = true;
+      scene.hidden = false;
+      root.classList.add('is-exit-enabled');
+      windowRef.addEventListener('scroll', onScroll, { passive: true });
+      windowRef.addEventListener('resize', onResize);
+      measure();
+      applyFrame(progress);
+      return true;
+    },
+    seek(nextProgress) {
+      if (destroyed) return false;
+      if (frameId !== null) windowRef.cancelAnimationFrame(frameId);
+      frameId = null;
+      measure();
+      applyFrame(nextProgress);
+      return true;
+    },
+    finish() {
+      return this.seek(1);
+    },
+    remeasure() {
+      if (destroyed) return false;
+      measure();
+      applyFrame(progress);
+      return true;
+    },
+    setLocked(nextLocked) {
+      locked = Boolean(nextLocked);
+      return locked;
+    },
+    getSnapshot() {
+      return {
+        active,
+        progress,
+        phase,
+        framePending: frameId !== null,
+        geometry: { ...geometry },
+      };
+    },
+    reset() {
+      if (destroyed) return false;
+      locked = false;
+      measure();
+      applyFrame(0);
+      return true;
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      active = false;
+      if (frameId !== null) windowRef.cancelAnimationFrame(frameId);
+      frameId = null;
+      windowRef.removeEventListener('scroll', onScroll);
+      windowRef.removeEventListener('resize', onResize);
+      root.classList.remove('is-exit-enabled');
+      [
+        '--exit-progress',
+        '--exit-x',
+        '--exit-y',
+        '--exit-scale',
+        '--exit-desktop-opacity',
+        '--exit-goodbye-opacity',
+        '--exit-macbook-opacity',
+      ].forEach((name) => root.style.removeProperty(name));
+      desktopHost.style.removeProperty('transform');
+      scene.hidden = true;
+    },
+  };
+}

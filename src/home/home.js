@@ -148,6 +148,54 @@ export function renderHomeShell(root) {
       </section>
       <div class="zoom-overlay" data-zoom-overlay aria-hidden="true"></div>
       <div class="desktop-host" data-desktop-host hidden></div>
+      <button
+        class="exit-cue"
+        type="button"
+        data-exit-cue
+        aria-label="Start closing the learning session"
+        hidden
+      >
+        <span>Scroll to close session</span>
+        <span aria-hidden="true">↓</span>
+      </button>
+      <section class="exit-scene" data-exit-scene hidden aria-label="Close learning session">
+        <div class="exit-sticky" data-exit-sticky>
+          <div class="exit-macbook" data-exit-macbook aria-label="Learning OS session complete">
+            <div class="exit-macbook__lid">
+              <div class="exit-macbook__screen" data-exit-screen>
+                <div class="exit-screen-blue" aria-hidden="true"></div>
+                <section
+                  class="goodbye-content"
+                  data-goodbye-content
+                  aria-labelledby="goodbye-title"
+                  aria-hidden="true"
+                >
+                  <p>LEARNING OS / SESSION</p>
+                  <h1 id="goodbye-title">SESSION COMPLETE</h1>
+                  <p>Pause, reset, and begin another learning loop.</p>
+                </section>
+                <section class="loop-terminal" data-loop-terminal hidden aria-label="Restart terminal">
+                  <div class="loop-terminal__chrome" aria-hidden="true">
+                    <span></span><span></span><span></span><strong>learning-os — restart</strong>
+                  </div>
+                  <div class="loop-terminal__body">
+                    <div data-loop-terminal-lines role="log" aria-live="polite"></div>
+                    <button type="button" data-loop-return hidden>Press Enter to return</button>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div class="exit-macbook__hinge" aria-hidden="true"></div>
+            <div class="exit-macbook__base" aria-hidden="true"></div>
+          </div>
+          <div class="exit-actions" data-exit-actions>
+            <button type="button" data-back-to-start disabled>Back to Start</button>
+            <p>Continue scrolling to restart</p>
+          </div>
+        </div>
+      </section>
+      <div class="loop-overlay" data-loop-overlay aria-hidden="true"></div>
+      <p class="sr-only" data-loop-live-region aria-live="polite"></p>
     </main>
   `;
 
@@ -165,6 +213,19 @@ export function renderHomeShell(root) {
     progressTrack: root.querySelector('[data-progress-track]'),
     progressOutput: root.querySelector('[data-progress-output]'),
     progressSteps: [...root.querySelectorAll('[data-progress-step]')],
+    exitCue: root.querySelector('[data-exit-cue]'),
+    exitScene: root.querySelector('[data-exit-scene]'),
+    exitSticky: root.querySelector('[data-exit-sticky]'),
+    exitMacbook: root.querySelector('[data-exit-macbook]'),
+    exitScreen: root.querySelector('[data-exit-screen]'),
+    goodbyeContent: root.querySelector('[data-goodbye-content]'),
+    exitActions: root.querySelector('[data-exit-actions]'),
+    backButton: root.querySelector('[data-back-to-start]'),
+    loopTerminal: root.querySelector('[data-loop-terminal]'),
+    loopTerminalLines: root.querySelector('[data-loop-terminal-lines]'),
+    loopReturn: root.querySelector('[data-loop-return]'),
+    loopOverlay: root.querySelector('[data-loop-overlay]'),
+    liveRegion: root.querySelector('[data-loop-live-region]'),
   };
 }
 

@@ -1,11 +1,59 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   calculateExitFrame,
   calculateExitGeometry,
   calculateExitProgress,
   clamp,
+  createExitTransition,
   easeInOutCubic,
 } from '../../src/home/exit-transition.js';
+
+function createStyle() {
+  const values = new Map();
+  return {
+    setProperty: vi.fn((name, value) => values.set(name, value)),
+    removeProperty: vi.fn((name) => values.delete(name)),
+    getPropertyValue: (name) => values.get(name) ?? '',
+  };
+}
+
+function createExitHarness() {
+  const listeners = new Map();
+  const root = { classList: { add: vi.fn(), remove: vi.fn() }, style: createStyle() };
+  const scene = {
+    hidden: true,
+    getBoundingClientRect: vi.fn(() => ({ top: 0, height: 3600 })),
+  };
+  const screen = {
+    getBoundingClientRect: vi.fn(() => ({ left: 480, top: 245, width: 480, height: 300 })),
+  };
+  const desktopHost = { style: createStyle() };
+  let frame = null;
+  const windowRef = {
+    innerWidth: 1440,
+    innerHeight: 900,
+    addEventListener: vi.fn((type, handler) => listeners.set(type, handler)),
+    removeEventListener: vi.fn((type) => listeners.delete(type)),
+    requestAnimationFrame: vi.fn((handler) => {
+      frame = handler;
+      return 7;
+    }),
+    cancelAnimationFrame: vi.fn(),
+  };
+  return {
+    root,
+    scene,
+    screen,
+    desktopHost,
+    windowRef,
+    listeners,
+    runFrame() {
+      const current = frame;
+      frame = null;
+      current?.();
+    },
+  };
+}
 
 describe('exit transition math', () => {
   it('clamps scroll progress to zero and one', () => {
@@ -78,5 +126,55 @@ describe('exit transition math', () => {
     expect(
       calculateExitFrame(0.25, { targetScale: 0.4, translateX: 40, translateY: -60 }, true),
     ).toMatchObject({ desktopOpacity: 0, goodbyeOpacity: 1 });
+  });
+});
+
+describe('exit transition controller', () => {
+  it('coalesces scroll into one frame and emits boundary changes once', () => {
+    const harness = createExitHarness();
+    const onStart = vi.fn();
+    const onRewind = vi.fn();
+    const onComplete = vi.fn();
+    const transition = createExitTransition({ ...harness, onStart, onRewind, onComplete });
+    transition.activate();
+    harness.scene.getBoundingClientRect.mockReturnValue({ top: -900, height: 3600 });
+    harness.listeners.get('scroll')();
+    harness.listeners.get('scroll')();
+    expect(harness.windowRef.requestAnimationFrame).toHaveBeenCalledTimes(1);
+    harness.runFrame();
+    expect(onStart).toHaveBeenCalledTimes(1);
+    expect(transition.getSnapshot()).toMatchObject({ active: true, phase: 'exiting' });
+    transition.seek(1);
+    transition.seek(1);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    transition.seek(0.5);
+    expect(onRewind).toHaveBeenCalledWith('exiting');
+    transition.seek(0);
+    expect(onRewind).toHaveBeenLastCalledWith('desktop');
+  });
+
+  it('remeasures after Resize and clears all temporary state on destroy', () => {
+    const harness = createExitHarness();
+    const transition = createExitTransition({ ...harness });
+    transition.activate();
+    transition.seek(0.5);
+    harness.windowRef.innerWidth = 390;
+    harness.windowRef.innerHeight = 844;
+    harness.screen.getBoundingClientRect.mockReturnValue({
+      left: 45,
+      top: 280,
+      width: 300,
+      height: 188,
+    });
+    harness.listeners.get('resize')();
+    harness.runFrame();
+    expect(transition.getSnapshot().geometry.targetScale).toBeCloseTo(188 / 844, 6);
+    transition.destroy();
+    transition.destroy();
+    expect(harness.windowRef.removeEventListener).toHaveBeenCalledWith(
+      'scroll',
+      expect.any(Function),
+    );
+    expect(harness.root.classList.remove).toHaveBeenCalledWith('is-exit-enabled');
   });
 });

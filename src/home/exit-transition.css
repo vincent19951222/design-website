@@ -1,0 +1,235 @@
+.exit-scene {
+  position: relative;
+  height: 340svh;
+  background: linear-gradient(180deg, #1768e5 0%, #0b1830 72%, #071126 100%);
+}
+
+.home-experience.is-exit-enabled {
+  overflow: visible;
+}
+
+.desktop-host[inert] {
+  pointer-events: none;
+}
+
+.exit-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 5vw, 64px);
+}
+
+.exit-cue {
+  position: fixed;
+  z-index: 35;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 180px;
+  min-height: 44px;
+  border: 0;
+  color: rgb(255 255 255 / 88%);
+  background: transparent;
+  font: 600 0.68rem/1.2 'Fira Code Variable', monospace;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.exit-cue[hidden],
+.exit-scene[hidden],
+.loop-terminal[hidden],
+[data-loop-return][hidden] {
+  display: none;
+}
+
+.exit-macbook {
+  --exit-machine-width: min(720px, calc(100vw - 48px));
+
+  position: relative;
+  z-index: 45;
+  width: var(--exit-machine-width);
+  aspect-ratio: 760 / 520;
+  opacity: var(--exit-macbook-opacity, 0);
+}
+
+.exit-macbook__lid {
+  position: absolute;
+  inset: 0 5% 9%;
+  padding: 2.8%;
+  border-radius: 24px 24px 14px 14px;
+  background: transparent;
+}
+
+.exit-macbook__screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 15px;
+  background: transparent;
+  box-shadow:
+    0 0 0 16px #7a8798,
+    0 30px 80px rgb(0 0 0 / 36%),
+    inset 0 0 0 1px rgb(255 255 255 / 18%);
+}
+
+.exit-macbook__hinge {
+  position: absolute;
+  left: 19%;
+  right: 19%;
+  bottom: 7.5%;
+  height: 2.4%;
+  border-radius: 999px;
+  background: #3e4857;
+}
+
+.exit-macbook__base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10%;
+  clip-path: polygon(5% 0, 95% 0, 100% 72%, 82% 100%, 18% 100%, 0 72%);
+  background: linear-gradient(#dbe2eb, #7d8998);
+}
+
+.is-exit-enabled .desktop-host {
+  z-index: 30;
+  transform-origin: 50% 50%;
+  transform: translate3d(var(--exit-x, 0), var(--exit-y, 0), 0)
+    scale(var(--exit-scale, 1));
+  opacity: var(--exit-desktop-opacity, 1);
+  will-change: transform, opacity;
+}
+
+.exit-screen-blue {
+  position: absolute;
+  inset: 0;
+  background: #1768e5;
+  opacity: var(--exit-goodbye-opacity, 0);
+}
+
+.goodbye-content {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  padding: 28px;
+  text-align: center;
+  color: #f8fbff;
+  opacity: var(--exit-goodbye-opacity, 0);
+}
+
+.goodbye-content p,
+.goodbye-content h1,
+.exit-actions p {
+  margin: 0;
+}
+
+.goodbye-content h1 {
+  font: 700 clamp(1.35rem, 4vw, 2.5rem)/1 'Fraunces Variable', serif;
+  letter-spacing: 0.05em;
+}
+
+.goodbye-content p {
+  font: 500 clamp(0.62rem, 1.4vw, 0.86rem)/1.5 'Fira Code Variable', monospace;
+}
+
+.exit-actions {
+  position: absolute;
+  z-index: 50;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  opacity: var(--exit-goodbye-opacity, 0);
+}
+
+.exit-actions button,
+[data-loop-return] {
+  min-width: 156px;
+  min-height: 44px;
+  border: 1px solid rgb(255 255 255 / 42%);
+  border-radius: 999px;
+  color: #0b2f70;
+  background: #f8d95b;
+  font: 700 0.75rem/1 'Fira Code Variable', monospace;
+  cursor: pointer;
+}
+
+.exit-actions p {
+  color: rgb(255 255 255 / 64%);
+  font: 500 0.64rem/1.3 'Fira Code Variable', monospace;
+}
+
+.loop-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: #1768e5;
+  transition: opacity 220ms ease;
+}
+
+.loop-overlay.is-covering {
+  opacity: 1;
+}
+
+.desktop-window__content {
+  overscroll-behavior: contain;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 520px) {
+  .exit-scene {
+    height: 280svh;
+  }
+
+  .exit-sticky {
+    align-content: center;
+    padding: 16px 12px max(92px, calc(env(safe-area-inset-bottom) + 72px));
+  }
+
+  .exit-macbook {
+    --exit-machine-width: min(360px, calc(100vw - 24px));
+  }
+
+  .goodbye-content {
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exit-scene {
+    height: 160svh;
+  }
+
+  .is-exit-enabled .desktop-host,
+  .exit-macbook,
+  .goodbye-content,
+  .exit-actions,
+  .loop-overlay {
+    transition: opacity 120ms linear;
+  }
+}
