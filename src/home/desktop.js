@@ -1,4 +1,5 @@
 import { createDesktopIconController } from './desktop-icons.js';
+import { createDesktopStarField } from './desktop-stars.js';
 import { createWindowManager } from './window-manager.js';
 
 export const DESKTOP_ICONS = Object.freeze([
@@ -130,6 +131,14 @@ export function createDesktop(root, options = {}) {
 
   const surface = root.querySelector('[data-testid="desktop-surface"]');
   const icons = [...root.querySelectorAll('[data-desktop-icon]')];
+  const stars = [...root.querySelectorAll('[data-desktop-star]')];
+  const starField = createDesktopStarField({
+    surface,
+    stars,
+    starData: DESKTOP_STARS,
+    reducedMotion: options.reducedMotion,
+    ...options.starFieldOptions,
+  });
   const iconController = createDesktopIconController({
     surface,
     icons,
@@ -143,8 +152,13 @@ export function createDesktop(root, options = {}) {
   return {
     surface,
     icons,
+    setActive: (active) => starField.setActive(active),
+    seekStars: (timeMs) => starField.seek(timeMs),
+    setStarPointerForTest: (pointer) => starField.setPointerForTest(pointer),
+    getStarSnapshot: () => starField.getSnapshot(),
     destroy() {
       if (clockTimer !== null) clearTimer(clockTimer);
+      starField.destroy();
       windowManager.destroy();
       iconController.destroy();
     },

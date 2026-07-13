@@ -237,7 +237,10 @@ export function createHomeApp(root, options = {}) {
     const next = transitionHomeState(state, HOME_EVENTS.LAUNCH_COMPLETE);
     if (next === state) return false;
     setState(next);
-    desktop = createDesktop(elements.desktopHost, options.desktopOptions);
+    desktop = createDesktop(elements.desktopHost, {
+      ...options.desktopOptions,
+      reducedMotion: options.desktopOptions?.reducedMotion ?? reducedMotion,
+    });
     zoomTransition = createZoomTransition({
       root: elements.app,
       wrapper: elements.macbook,
@@ -261,6 +264,7 @@ export function createHomeApp(root, options = {}) {
     if (next === state) return false;
     setState(next);
     zoomTransition?.destroy();
+    desktop?.setActive(true);
     return true;
   };
 
@@ -284,6 +288,14 @@ export function createHomeApp(root, options = {}) {
     startLaunch: requestLaunch,
     seekZoom: (progress) => zoomTransition?.seek(progress) ?? false,
     finishZoom: () => zoomTransition?.finish() ?? false,
+    seekDesktopStars: (timeMs) => desktop?.seekStars(timeMs) ?? false,
+    setDesktopStarPointerForTest: (pointer) => desktop?.setStarPointerForTest(pointer) ?? false,
+    getDesktopStarSnapshot: () => desktop?.getStarSnapshot() ?? {
+      active: false,
+      running: false,
+      pointer: { x: 0, y: 0, active: false, pointerType: 'mouse' },
+      transientCount: 0,
+    },
     destroy() {
       if (destroyed) return;
       destroyed = true;

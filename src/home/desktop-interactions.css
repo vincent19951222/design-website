@@ -1,0 +1,8 @@
+.desktop-stars,
+[data-desktop-star] {
+  pointer-events: none;
+}
+
+[data-desktop-star] {
+  will-change: transform, opacity;
+}
