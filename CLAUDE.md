@@ -23,7 +23,10 @@
 - The OS home fourth batch is complete: interactive stars and draggable desktop stickers.
 - The OS home fifth batch is complete: reversible exit scrolling, Goodbye, and the fresh-session Back to Start loop.
 - OS Home Stage 3 batches one through five are complete; do not begin new OS Home scope without a separately approved specification and plan.
-- Do not implement Works pages, routing, phase-five integration, desktop persistence, or new window, icon, star, or sticker capabilities in this batch.
+- The active planning scope is Stage 4: the Works portfolio index, categorized detail pages, route inventory, and portfolio navigation.
+- Stage 4 product implementation must not begin until the umbrella design and the relevant batch specification and executable plan are committed and approved.
+- Do not implement the full phase-five router, CMS features, backend services, authentication, or new OS Home and Infinite Canvas capabilities during Stage 4.
+- Stage 4 uses committed generic mock content and may load optional local reference overrides only from a Git-ignored development directory.
 - Use Vanilla JavaScript, Vite, DOM rendering, CSS transforms, Vitest, and Playwright.
 - Keep generic learning content; do not copy Esther's personal text, images, or brand assets.
 - Prioritize 1440×900 and 1280×720, with an operable path at 390×844.
