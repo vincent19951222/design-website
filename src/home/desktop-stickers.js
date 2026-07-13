@@ -70,8 +70,8 @@ export function createDesktopStickerController({
       y: visualPosition.y - gesture.startPosition.y,
     };
     gesture.sticker.dataset.positionMode = 'left';
-    gesture.sticker.style.right = '';
-    gesture.sticker.style.bottom = '';
+    gesture.sticker.style.right = 'auto';
+    gesture.sticker.style.bottom = 'auto';
     gesture.sticker.classList.add('is-dragging');
     gesture.dragging = true;
     const visualTarget = clampStickerPosition(

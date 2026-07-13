@@ -138,8 +138,8 @@ describe('desktop sticker controller', () => {
     expect(note.dataset.positionMode).toBeUndefined();
     dispatchPointer(note, 'pointermove', { clientX: 154, clientY: 120 });
     expect(note.dataset.positionMode).toBe('left');
-    expect(note.style.right).toBe('');
-    expect(note.style.bottom).toBe('');
+    expect(note.style.right).toBe('auto');
+    expect(note.style.bottom).toBe('auto');
     expect(note.classList.contains('is-dragging')).toBe(true);
     controller.destroy();
   });

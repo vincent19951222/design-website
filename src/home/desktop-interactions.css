@@ -52,12 +52,7 @@
   .desktop-star--transient { display: none; animation: none; }
 }
 
-@media (max-width: 600px) {
-  .desktop-sticker--note {
-    width: 142px;
-    min-height: 112px;
-  }
-
+@media (max-width: 420px) {
   .desktop-sticker--grid {
     left: 34px;
     bottom: 34px;

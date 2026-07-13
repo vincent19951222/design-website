@@ -64,6 +64,17 @@ async function openVisualWindow(page, resourceId) {
   return window;
 }
 
+async function dragVisualSticker(page, sticker, dx, dy) {
+  const box = await sticker.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, {
+    steps: 8,
+  });
+  await page.mouse.up();
+  await expect(sticker).toHaveAttribute('data-position-mode', 'left');
+}
+
 for (const viewport of [
   { name: '1440x900', width: 1440, height: 900 },
   { name: '1280x720', width: 1280, height: 720 },
@@ -249,6 +260,74 @@ test('home moved mobile window at 390x844', async ({ page }) => {
   const after = await window.boundingBox();
   expect(after.y).toBeGreaterThan(before.y + 70);
   await expect(page).toHaveScreenshot('home-window-mobile-390x844.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home desktop star phase at 1440x900', async ({ page }) => {
+  await enterVisualDesktop(page, { width: 1440, height: 900 });
+  await page.evaluate(() => window.__homeApp.seekDesktopStars(2400));
+  await expect(page).toHaveScreenshot('home-desktop-stars-phase-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home desktop repelled stars at 1440x900', async ({ page }) => {
+  await enterVisualDesktop(page, { width: 1440, height: 900 });
+  const surface = await page.getByTestId('desktop-surface').boundingBox();
+  await page.evaluate(({ x, y }) => {
+    window.__homeApp.setDesktopStarPointerForTest({
+      x,
+      y,
+      active: true,
+      pointerType: 'mouse',
+    });
+    window.__homeApp.seekDesktopStars(2400);
+  }, { x: surface.width * 0.07 + 10, y: surface.height * 0.12 });
+  await expect(page).toHaveScreenshot('home-desktop-stars-repelled-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home desktop transient star at 1440x900', async ({ page }) => {
+  await enterVisualDesktop(page, { width: 1440, height: 900 });
+  await page.evaluate(() => window.__homeApp.seekDesktopStars(2400));
+  await page.getByTestId('desktop-surface').click({ position: { x: 560, y: 430 } });
+  const transient = page.locator('[data-transient-star]');
+  await expect(transient).toHaveCount(1);
+  await transient.evaluate((element) => {
+    element.style.animationPlayState = 'paused';
+    element.style.animationDelay = '-350ms';
+  });
+  await expect(page).toHaveScreenshot('home-desktop-transient-star-1440x900.png', {
+    animations: 'allow',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home desktop dragged note sticker at 1440x900', async ({ page }) => {
+  await enterVisualDesktop(page, { width: 1440, height: 900 });
+  await page.evaluate(() => window.__homeApp.seekDesktopStars(2400));
+  const note = page.locator('[data-desktop-sticker="note"]');
+  await dragVisualSticker(page, note, 280, 170);
+  await expect(page).toHaveScreenshot('home-desktop-note-dragged-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home desktop mobile stickers at 390x844', async ({ page }) => {
+  await enterVisualDesktop(page, { width: 390, height: 844 });
+  await page.evaluate(() => window.__homeApp.seekDesktopStars(2400));
+  const grid = page.locator('[data-desktop-sticker="grid"]');
+  await expect(page.locator('[data-desktop-sticker="note"]')).toBeVisible();
+  await expect(grid).toBeVisible();
+  await dragVisualSticker(page, grid, 150, -100);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(page).toHaveScreenshot('home-desktop-stickers-mobile-390x844.png', {
     animations: 'disabled',
     maxDiffPixels: 100,
   });
