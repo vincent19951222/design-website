@@ -181,6 +181,7 @@ test('keeps mobile stickers visible and touch-draggable without overflow', async
     clientY: box.y - 20,
   });
   await expect(grid).toHaveAttribute('data-position-mode', 'left');
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 

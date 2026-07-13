@@ -136,6 +136,7 @@ test('waits for the drag threshold, constrains the icon, and does not open it', 
   expect(end.x).toBeGreaterThanOrEqual(surfaceBox.x + 7);
   expect(end.y).toBeLessThanOrEqual(surfaceBox.y + surfaceBox.height - end.height - 7);
   expect(await page.evaluate(() => window.__desktopOpenIntents)).toEqual([]);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test('emits one mouse open intent from a desktop double click', async ({ page }) => {

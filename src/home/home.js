@@ -1,5 +1,6 @@
 import { createLaunchProgress } from './launch-transition.js';
 import { createDesktop } from './desktop.js';
+import { createExitTransition } from './exit-transition.js';
 import { appendTerminalLine, createTerminalSequence, TERMINAL_LINES } from './terminal.js';
 import { createZoomTransition } from './zoom-transition.js';
 
@@ -246,11 +247,45 @@ export function createHomeApp(root, options = {}) {
   let autoLaunchTimer = null;
   let launchProgress = null;
   let zoomTransition = null;
+  let exitTransition = null;
   let desktop = null;
 
   const setState = (next) => {
     state = next;
     elements.app.dataset.homeState = state;
+  };
+
+  const applyHomeEvent = (event) => {
+    const next = transitionHomeState(state, event);
+    if (next === state) return false;
+    setState(next);
+    return true;
+  };
+
+  const onExitStart = () => {
+    if (!applyHomeEvent(HOME_EVENTS.EXIT_START)) return false;
+    elements.exitCue.hidden = true;
+    desktop?.setInteractive(false);
+    return true;
+  };
+
+  const onExitRewind = (phase) => {
+    elements.goodbyeContent.setAttribute('aria-hidden', 'true');
+    if (phase === 'exiting') {
+      return applyHomeEvent(HOME_EVENTS.EXIT_REWIND);
+    }
+    if (!applyHomeEvent(HOME_EVENTS.EXIT_REWIND)) return false;
+    elements.exitCue.hidden = false;
+    desktop?.setInteractive(true);
+    return true;
+  };
+
+  const onExitComplete = () => {
+    if (!applyHomeEvent(HOME_EVENTS.EXIT_COMPLETE)) return false;
+    elements.goodbyeContent.setAttribute('aria-hidden', 'false');
+    elements.liveRegion.textContent =
+      'Session complete. You can begin another learning loop.';
+    return true;
   };
 
   const enterReady = (event) => {
@@ -321,6 +356,15 @@ export function createHomeApp(root, options = {}) {
     event.stopPropagation();
     requestLaunch();
   };
+  const onExitCueClick = () => {
+    if (state !== HOME_STATES.DESKTOP) return;
+    const rect = elements.exitScene.getBoundingClientRect();
+    const distance = Math.max(0, rect.height - window.innerHeight);
+    window.scrollTo({
+      top: window.scrollY + rect.top + distance,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
+  };
   const onKeyDown = (event) => {
     if (state === HOME_STATES.INTRO_TYPING) {
       if (event.key !== 'Enter') finishIntro();
@@ -364,12 +408,25 @@ export function createHomeApp(root, options = {}) {
     if (next === state) return false;
     setState(next);
     zoomTransition?.destroy();
-    desktop?.setActive(true);
+    desktop?.setInteractive(true);
+    elements.exitCue.hidden = false;
+    exitTransition = createExitTransition({
+      root: elements.app,
+      scene: elements.exitScene,
+      screen: elements.exitScreen,
+      desktopHost: elements.desktopHost,
+      reducedMotion,
+      onStart: onExitStart,
+      onRewind: onExitRewind,
+      onComplete: onExitComplete,
+    });
+    exitTransition.activate();
     return true;
   };
 
   elements.macbook.addEventListener('click', onMacBookClick);
   elements.launchButton.addEventListener('click', onLaunchClick);
+  elements.exitCue.addEventListener('click', onExitCueClick);
   elements.app.addEventListener('home:launch-complete', onLaunchComplete);
   elements.app.addEventListener('home:zoom-complete', onZoomComplete);
   root.ownerDocument.addEventListener('keydown', onKeyDown);
@@ -388,6 +445,16 @@ export function createHomeApp(root, options = {}) {
     startLaunch: requestLaunch,
     seekZoom: (progress) => zoomTransition?.seek(progress) ?? false,
     finishZoom: () => zoomTransition?.finish() ?? false,
+    seekExit: (progress) => exitTransition?.seek(progress) ?? false,
+    finishExit: () => exitTransition?.finish() ?? false,
+    getExitSnapshot: () =>
+      exitTransition?.getSnapshot() ?? {
+        active: false,
+        progress: 0,
+        phase: 'desktop',
+        framePending: false,
+        geometry: null,
+      },
     seekDesktopStars: (timeMs) => desktop?.seekStars(timeMs) ?? false,
     setDesktopStarPointerForTest: (pointer) => desktop?.setStarPointerForTest(pointer) ?? false,
     getDesktopStarSnapshot: () => desktop?.getStarSnapshot() ?? {
@@ -402,10 +469,12 @@ export function createHomeApp(root, options = {}) {
       clearAutoLaunch();
       launchProgress?.cancel();
       zoomTransition?.destroy();
+      exitTransition?.destroy();
       desktop?.destroy();
       terminalSequence.cancel();
       elements.macbook.removeEventListener('click', onMacBookClick);
       elements.launchButton.removeEventListener('click', onLaunchClick);
+      elements.exitCue.removeEventListener('click', onExitCueClick);
       elements.app.removeEventListener('home:launch-complete', onLaunchComplete);
       elements.app.removeEventListener('home:zoom-complete', onZoomComplete);
       root.ownerDocument.removeEventListener('keydown', onKeyDown);

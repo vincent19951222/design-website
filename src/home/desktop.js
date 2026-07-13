@@ -83,7 +83,12 @@ export function createDesktop(root, options = {}) {
         <span class="desktop-menubar__workspace">Study Workspace / local</span>
         <time class="desktop-menubar__clock" data-testid="desktop-clock"></time>
       </header>
-      <div class="desktop-surface" data-testid="desktop-surface">
+      <div
+        class="desktop-surface"
+        data-testid="desktop-surface"
+        tabindex="-1"
+        aria-label="Learning OS desktop workspace"
+      >
         <div class="desktop-stars" aria-hidden="true">
           ${DESKTOP_STARS.map(
             (star) => `
@@ -142,6 +147,7 @@ export function createDesktop(root, options = {}) {
   };
   updateClock();
 
+  const shell = root.querySelector('.desktop-shell');
   const surface = root.querySelector('[data-testid="desktop-surface"]');
   const icons = [...root.querySelectorAll('[data-desktop-icon]')];
   const stars = [...root.querySelectorAll('[data-desktop-star]')];
@@ -171,7 +177,16 @@ export function createDesktop(root, options = {}) {
   return {
     surface,
     icons,
-    setActive: (active) => starField.setActive(active),
+    setInteractive(active) {
+      root.inert = !active;
+      shell.classList.toggle('is-suspended', !active);
+      starField.setActive(active);
+      return active;
+    },
+    focusSurface() {
+      surface.focus({ preventScroll: true });
+      return root.ownerDocument.activeElement === surface;
+    },
     seekStars: (timeMs) => starField.seek(timeMs),
     setStarPointerForTest: (pointer) => starField.setPointerForTest(pointer),
     getStarSnapshot: () => starField.getSnapshot(),

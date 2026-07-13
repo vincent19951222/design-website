@@ -231,6 +231,7 @@ test('keeps parent geometry stable for iframe interaction and shows a minimal fa
   const after = await iframeWindow.boundingBox();
   expect(after.x).toBeCloseTo(before.x, 0);
   expect(after.y).toBeCloseTo(before.y, 0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await iframeWindow.locator('iframe').dispatchEvent('error');
   const status = iframeWindow.locator('[data-iframe-status]');
   await expect(status).toHaveText('Canvas preview unavailable. Open it in a new tab.');
