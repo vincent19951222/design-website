@@ -11,6 +11,46 @@ export function exceedsWindowDragThreshold(start, current, threshold = WINDOW_DR
   return dx * dx + dy * dy >= threshold * threshold;
 }
 
+export function createIframeLoadState({
+  onState,
+  setTimer,
+  clearTimer,
+  timeout = 8000,
+}) {
+  let destroyed = false;
+  let timerId = null;
+
+  const clearWatchdog = () => {
+    if (timerId === null) return;
+    clearTimer(timerId);
+    timerId = null;
+  };
+
+  onState('loading');
+  timerId = setTimer(() => {
+    timerId = null;
+    if (!destroyed) onState('error');
+  }, timeout);
+
+  return {
+    loaded() {
+      if (destroyed) return;
+      clearWatchdog();
+      onState('loaded');
+    },
+    failed() {
+      if (destroyed) return;
+      clearWatchdog();
+      onState('error');
+    },
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      clearWatchdog();
+    },
+  };
+}
+
 export function clampWindowRect(rect, surface, { mobile = false, padding = WINDOW_PADDING } = {}) {
   const minimum = mobile ? MOBILE_MIN_SIZE : DESKTOP_MIN_SIZE;
   const availableWidth = Math.max(1, surface.width - padding * 2);
@@ -256,6 +296,46 @@ export function createWindowManager({
     });
   };
 
+  const cleanupInstance = (instance) => {
+    instance.cleanup?.forEach((cleanup) => cleanup());
+    instance.cleanup = [];
+  };
+
+  const setupIframeLifecycle = (instance) => {
+    const iframe = instance.element.querySelector('iframe');
+    const status = instance.element.querySelector('[data-iframe-status]');
+    if (!iframe || !status) return;
+    const loadState = createIframeLoadState({
+      setTimer,
+      clearTimer,
+      onState(nextState) {
+        status.dataset.state = nextState;
+        if (nextState === 'loading') {
+          status.hidden = false;
+          status.textContent = 'Loading Canvas Lab…';
+        } else if (nextState === 'error') {
+          status.hidden = false;
+          status.textContent = 'Canvas preview unavailable. Open it in a new tab.';
+        } else {
+          status.hidden = true;
+          status.textContent = '';
+        }
+      },
+    });
+    const onLoad = () => loadState.loaded();
+    const onError = (event) => {
+      event.stopPropagation();
+      loadState.failed();
+    };
+    iframe.addEventListener('load', onLoad);
+    iframe.addEventListener('error', onError);
+    instance.cleanup.push(() => {
+      iframe.removeEventListener('load', onLoad);
+      iframe.removeEventListener('error', onError);
+      loadState.destroy();
+    });
+  };
+
   const focusWindow = (id, { focus = true } = {}) => {
     const instance = state.focus(id);
     if (!instance) return null;
@@ -293,7 +373,9 @@ export function createWindowManager({
 
     openSequence += 1;
     const instance = result.instance;
+    instance.cleanup = [];
     instance.element = createWindowElement(instance, resource);
+    if (resource.type === 'iframe') setupIframeLifecycle(instance);
     applyWindowRect(instance);
     layer.append(instance.element);
     updateActiveWindows();
@@ -304,6 +386,7 @@ export function createWindowManager({
   const closeWindow = (id) => {
     const instance = state.close(id);
     if (!instance) return null;
+    cleanupInstance(instance);
     instance.element?.remove();
     updateActiveWindows();
     if (instance.opener?.isConnected) {
@@ -478,7 +561,10 @@ export function createWindowManager({
         active?.element.classList.remove('is-moving', 'is-resizing');
         gesture = null;
       }
-      state.values().forEach((instance) => instance.element?.remove());
+      state.values().forEach((instance) => {
+        cleanupInstance(instance);
+        instance.element?.remove();
+      });
       state.destroy();
     },
   };

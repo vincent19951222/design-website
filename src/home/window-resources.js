@@ -106,13 +106,18 @@ function renderPracticeArchive() {
 
 function renderCanvas(resource) {
   return `
-    <iframe
-      class="desktop-window__iframe"
-      title="Canvas Lab"
-      src="${resource.resourceUrl}"
-      loading="lazy"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"
-    ></iframe>
+    <div class="desktop-window__iframe-shell">
+      <p class="desktop-window__iframe-status" data-iframe-status role="status">
+        Loading Canvas Lab…
+      </p>
+      <iframe
+        class="desktop-window__iframe"
+        title="Canvas Lab"
+        src="${resource.resourceUrl}"
+        loading="lazy"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"
+      ></iframe>
+    </div>
   `;
 }
 

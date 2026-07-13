@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateInitialWindowRect,
   clampWindowRect,
+  createIframeLoadState,
   createWindowState,
   exceedsWindowDragThreshold,
   moveWindowRect,
@@ -80,5 +81,32 @@ describe('window state', () => {
     state.destroy();
     expect(state.values()).toEqual([]);
     expect(state.getActive()).toBeNull();
+  });
+});
+
+describe('iframe loading state', () => {
+  it('shows a timeout fallback and clears its watchdog on destroy', () => {
+    let scheduled = null;
+    const states = [];
+    const controller = createIframeLoadState({
+      onState: (state) => states.push(state),
+      setTimer: (callback) => {
+        scheduled = () => {
+          scheduled = null;
+          callback();
+        };
+        return 17;
+      },
+      clearTimer: (id) => {
+        if (id === 17) scheduled = null;
+      },
+    });
+    expect(states).toEqual(['loading']);
+    scheduled();
+    expect(states).toEqual(['loading', 'error']);
+    controller.loaded();
+    expect(states).toEqual(['loading', 'error', 'loaded']);
+    controller.destroy();
+    expect(scheduled).toBeNull();
   });
 });

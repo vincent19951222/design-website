@@ -194,3 +194,48 @@ test('delegates external and future navigation intents exactly once', async ({ p
   expect(page.url()).toBe(beforeUrl);
   await expect(page.getByTestId('home-experience')).toHaveAttribute('data-home-state', 'desktop');
 });
+
+test('opens one trusted Canvas iframe with an external entry', async ({ page }) => {
+  await openDesktop(page);
+  const canvasIcon = page.locator('[data-desktop-icon="canvas-lab"]');
+  await canvasIcon.dblclick();
+  const iframeWindow = page.locator('[data-window-resource="canvas-lab"]');
+  const iframe = iframeWindow.locator('iframe');
+  await expect(iframe).toHaveAttribute('title', 'Canvas Lab');
+  await expect(iframe).toHaveAttribute('src', /infinite-canvas\.html$/);
+  await expect(iframe).toHaveAttribute(
+    'sandbox',
+    'allow-scripts allow-same-origin allow-forms allow-downloads',
+  );
+  await expect(iframeWindow.locator('[data-window-external]')).toHaveAttribute(
+    'href',
+    /infinite-canvas\.html$/,
+  );
+  await iframe.evaluate((element) => { element.dataset.identity = 'stable'; });
+  const firstZ = Number(await iframeWindow.evaluate((element) => getComputedStyle(element).zIndex));
+  await canvasIcon.dblclick();
+  await expect(page.locator('[data-window-resource="canvas-lab"]')).toHaveCount(1);
+  await expect(iframe).toHaveAttribute('data-identity', 'stable');
+  expect(Number(await iframeWindow.evaluate((element) => getComputedStyle(element).zIndex)))
+    .toBeGreaterThan(firstZ);
+});
+
+test('keeps parent geometry stable for iframe interaction and shows a minimal failure fallback', async ({ page }) => {
+  await openDesktop(page);
+  await page.locator('[data-desktop-icon="canvas-lab"]').dblclick();
+  const iframeWindow = page.locator('[data-window-resource="canvas-lab"]');
+  await finishWindowAnimation(iframeWindow);
+  const before = await iframeWindow.boundingBox();
+  const frame = page.frameLocator('[data-window-resource="canvas-lab"] iframe');
+  await frame.locator('body').click({ position: { x: 20, y: 20 } });
+  const after = await iframeWindow.boundingBox();
+  expect(after.x).toBeCloseTo(before.x, 0);
+  expect(after.y).toBeCloseTo(before.y, 0);
+  await iframeWindow.locator('iframe').dispatchEvent('error');
+  const status = iframeWindow.locator('[data-iframe-status]');
+  await expect(status).toHaveText('Canvas preview unavailable. Open it in a new tab.');
+  await expect(status).toBeVisible();
+  await expect(iframeWindow.locator('[data-window-external]')).toBeVisible();
+  await iframeWindow.locator('iframe').dispatchEvent('load');
+  await expect(status).toBeHidden();
+});
