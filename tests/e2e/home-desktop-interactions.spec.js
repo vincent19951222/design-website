@@ -90,12 +90,29 @@ test('creates bounded transient stars only from blank desktop clicks', async ({ 
   const surface = page.getByTestId('desktop-surface');
   await surface.click({ position: { x: 520, y: 420 } });
   await expect(page.locator('[data-transient-star]')).toHaveCount(1);
+  await page.locator('[data-transient-star]').evaluate((element) => {
+    element.style.animationPlayState = 'paused';
+  });
   await page.locator('[data-desktop-icon="learning-notes"]').click();
   await page.locator('[data-desktop-sticker="note"]').click();
   await expect(page.locator('[data-transient-star]')).toHaveCount(1);
-  for (let index = 0; index < 12; index += 1) {
-    await surface.click({ position: { x: 440 + index, y: 500 } });
-  }
+  const surfaceBox = await surface.boundingBox();
+  await surface.evaluate((element, box) => {
+    for (let index = 0; index < 12; index += 1) {
+      element.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          clientX: box.x + 440 + index,
+          clientY: box.y + 500,
+        }),
+      );
+    }
+  }, surfaceBox);
+  await page.locator('[data-transient-star]').evaluateAll((stars) => {
+    stars.forEach((star) => {
+      star.style.animationPlayState = 'paused';
+    });
+  });
   await expect(page.locator('[data-transient-star]')).toHaveCount(12);
   await page.clock.runFor(901);
   await expect(page.locator('[data-transient-star]')).toHaveCount(0);

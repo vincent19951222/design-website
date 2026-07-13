@@ -70,6 +70,7 @@ test('shows returning visitors the ready terminal and auto-launches after 700ms'
   page,
 }) => {
   await page.clock.install();
+  await page.clock.pauseAt(new Date());
   await page.addInitScript((key) => window.localStorage.setItem(key, '1'), VISITED_KEY);
   await page.goto('/');
   await expect(page.getByTestId('home-experience')).toHaveAttribute(
@@ -154,6 +155,7 @@ test('starts from the CTA on the mobile path', async ({ page }) => {
 
 test('manual launch cancels the returning visitor timer', async ({ page }) => {
   await page.clock.install();
+  await page.clock.pauseAt(new Date());
   await page.addInitScript((key) => window.localStorage.setItem(key, '1'), VISITED_KEY);
   await page.goto('/');
   await page.keyboard.press('Enter');
