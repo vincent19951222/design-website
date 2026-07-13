@@ -19,8 +19,10 @@ home:desktop-open-intent
 - 文件夹窗口。
 - iframe 窗口。
 - 关闭、置顶、标题栏拖动和右下角 Resize。
+- 标题栏移动超过 4px 后才真正开始拖动。
 - 同一资源重复打开时复用并置顶。
 - iframe 外部打开按钮。
+- iframe 加载中状态与最小失败降级提示。
 - 文件夹内部的子文件、子文件夹、外链和未来 Works navigation intent。
 - 1440×900、1280×720 和 390×844 的窗口可操作路径。
 
@@ -180,6 +182,8 @@ openSequence
 8. 写入两个 Map。
 9. 置顶并聚焦标题栏或窗口根。
 
+每个 open intent 最多产生一个明确结果：创建一个窗口、复用并置顶一个窗口，或安全忽略。window manager 只在首页进入 `desktop` 后随 desktop 挂载；intro、launching、zoomingIn 期间没有 manager，离开或销毁 desktop 后监听也必须移除，因此这些状态中的 intent 不得创建窗口。
+
 运行时 id 使用稳定前缀和递增序号：
 
 ```text
@@ -293,8 +297,10 @@ iframe 规则：
 - 标题栏提供外部打开链接。
 - 同一规范化 URL 只存在一个窗口。
 - iframe 加载不阻塞窗口 chrome 显示。
-
-本批不实现 iframe 加载进度、错误页或跨域消息协议。
+- iframe 创建时在 content 区显示简短的 `Loading Canvas Lab…` 状态；收到 `load` 后移除。
+- 收到 `error`，或 8 秒内没有收到 `load` 时，显示非阻塞的最小提示 `Canvas preview unavailable. Open it in a new tab.`，保留标题栏外部打开链接和窗口关闭能力。
+- 失败提示不伪造 Canvas 页面，不自动重试，也不建立跨域消息协议；迟到的成功 `load` 可以清除提示。
+- 每个 iframe 的 watchdog 在成功、关闭窗口或 manager `destroy()` 时清理。
 
 ## 13. 关闭与焦点恢复
 
@@ -314,6 +320,7 @@ iframe 规则：
 - 只有 `.desktop-window__titlebar` 的非交互空白区域可开始拖动。
 - close、external link 和其他 button/anchor 不启动拖动。
 - pointerdown 时记录窗口初始 x/y 与 client 坐标，并设置 Pointer Capture。
+- 位移平方达到 `4²` 前只保留候选手势，不改变窗口位置；达到阈值后才进入 `.is-moving`。
 - pointermove 使用纯函数约束位置。
 - pointerup、pointercancel 和 lostpointercapture 使用同一清理路径。
 - 拖动时窗口置顶，并添加 `.is-moving`。
@@ -324,7 +331,7 @@ iframe 规则：
 
 ## 15. Resize
 
-- 右下角使用真实可聚焦 resize button，pointer 触控区域桌面至少 24×24px、移动至少 36×36px。
+- 右下角使用真实可聚焦 resize button，pointer 触控区域桌面至少 24×24px、移动至少 44×44px。
 - pointerdown 时记录初始宽高与坐标并置顶。
 - pointermove 计算 width/height，并限制在最小尺寸与 surface 可用空间之间。
 - 窗口 x/y 不因右下角 Resize 改变。
@@ -378,6 +385,7 @@ iframe 规则：
 - 移除所有窗口 DOM。
 - 清空两个 Map。
 - 取消待执行 Resize rAF。
+- 清理所有 iframe load/error 监听和加载 watchdog。
 
 安全降级：
 
@@ -395,6 +403,7 @@ iframe 规则：
 - desktop 和 mobile 最小尺寸正确。
 - cascade offset 正确并在越界时回绕。
 - drag 位置约束保留 8px 安全边距。
+- 4px 拖动阈值边界正确，阈值前不改变位置。
 - Resize 遵守最小尺寸和右下边界。
 - viewport 缩小时先缩尺寸再约束位置。
 
@@ -409,15 +418,18 @@ iframe 规则：
 ### Manager state
 
 - 重复 dedupe key 返回已有实例并只提升 z-index。
+- 一个 intent 只返回 created、reused 或 ignored 其中一种结果。
 - focusWindow 单调提升层级。
 - close 清除两个 Map 并选择下一个 active window。
 - destroy 幂等。
+- manager `destroy()` 后，fake surface 再派发 open intent、Resize 或 pointer 事件都不改变 state，也不调用 renderer。
 
 manager state 测试使用可注入 renderer 或最小 fake element，不引入 jsdom 依赖。
 
 ## 21. E2E
 
 - 双击 Learning Notes 创建一个普通窗口。
+- 触摸端第一次点击选中、第二次点击打开普通窗口。
 - 双击 Project Library 创建文件夹窗口。
 - 双击 Canvas Lab 创建 iframe 窗口。
 - 相同图标或文件夹条目重复打开只保留一个窗口并置顶。
@@ -428,25 +440,29 @@ manager state 测试使用可注入 renderer 或最小 fake element，不引入 
 - resize handle 可以放大、缩小并遵守最小尺寸。
 - Resize 后 close 和 handle 仍可操作。
 - iframe 标题、sandbox、src 和 external link 正确。
+- iframe 成功 load 清除 loading 状态；error 或 watchdog 超时显示最小降级提示且外部链接仍可用。
 - iframe 内部 pointer 不拖动父窗口。
 - 文件夹 `data-win` 打开子窗口。
 - `data-href` 调用一次注入的 external opener。
 - `data-goto` 发出一次 `home:navigation-intent`，不改变 URL。
 - 390×844 可以打开、置顶、拖动、Resize 和关闭窗口。
 - 页面无横向溢出。
+- intro、launching、zoomingIn 期间派发 open intent 不创建窗口；desktop 销毁后再次派发也不响应。
 - pageerror 和 console error 为 0。
 
 ## 22. 视觉回归
 
-新增 Windows Chromium 基线：
+新增七个 Windows Chromium 基线：
 
-- 普通窗口：1440×900。
-- 文件夹窗口：1440×900。
-- iframe 窗口：1440×900。
-- 三窗口层叠状态：1440×900。
-- 普通窗口：390×844。
+- 普通窗口打开：440×900。
+- iframe 窗口打开：440×900。
+- 文件夹窗口打开：440×900。
+- 两个窗口同时打开、active window 明确：1440×900。
+- 一个窗口拖动后的状态：1440×900。
+- 一个窗口 Resize 后的状态：1440×900。
+- 移动窗口状态：390×844。
 
-视觉测试固定时间、窗口打开顺序、初始几何、iframe 加载状态和字体。iframe 视觉基线截取统一 window chrome，并对 iframe 内容区域使用稳定遮罩或等待已知 Canvas shell，不依赖网络。
+视觉测试固定时间、窗口打开顺序、初始几何、iframe 加载状态和字体。440×900 验证窄而高的窗口构图，390×844 单独验证明确的移动操作路径。iframe 视觉基线等待已知 Canvas shell；若仍存在非窗口 chrome 的稳定性噪声，只允许遮罩 iframe 内部动态画布，不得遮罩 loading/error 状态、标题栏或窗口边界。
 
 ## 23. 验收与工程门
 

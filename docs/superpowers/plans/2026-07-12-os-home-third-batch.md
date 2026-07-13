@@ -8,6 +8,19 @@
 
 **Tech Stack:** Vanilla JavaScript ES modules, Vite, CSS, Pointer Events, Vitest, Playwright, Playwright screenshot assertions.
 
+## Global Constraints
+
+- Keep the home state machine unchanged through `introTyping`, `introReady`, `launching`, `zoomingIn`, and `desktop`; windows exist only while the desktop module is mounted.
+- Use Vanilla JavaScript + Vite. Do not add React, Vue, animation libraries, window libraries, or a general state-management framework.
+- Use Pointer Events with a 4px titlebar drag threshold and cleanup for `pointerup`, `pointercancel`, and `lostpointercapture`.
+- Keep every window inside the desktop surface with an 8px safety inset; desktop minimum is 320×220 and mobile minimum is 280×200.
+- At 390×844, interactive titlebar, close, external-open, and Resize targets are at least approximately 44×44px and the page has no horizontal overflow.
+- Deduplicate every registered resource; iframe dedupe is always based on normalized `resourceUrl`.
+- Use generic learning content and do not copy Esther's personal text, images, or brand assets.
+- Do not modify `src/canvas/**`, `src/styles/canvas.css`, or any Infinite Canvas behavior.
+- Do not implement stars, sticker dragging, exit scrolling, `zoomingOut`, Goodbye, Back to Start, looping, Works pages, Hash Router, minimization, maximization, snapping, a taskbar, or persistence.
+- Every behavior change follows failing test → minimal implementation → focused regression → diff review → task-level commit.
+
 ---
 
 ## File map
@@ -20,7 +33,7 @@
 - `tests/unit/window-resources.test.js`: registry, iframe URL, unknown id, internal folder resource, and forged-intent protection.
 - `tests/unit/window-manager.test.js`: initial/cascade/move/resize geometry and pure state transitions.
 - `tests/e2e/home-windows.spec.js`: normal, folder, iframe, dedupe, focus, close, drag, resize, delegation, mobile, overflow, and errors.
-- Five Windows Chromium snapshot files under `tests/visual/home.visual.spec.js-snapshots/`.
+- Seven Windows Chromium snapshot files under `tests/visual/home.visual.spec.js-snapshots/`.
 
 ### Modify
 
@@ -121,6 +134,7 @@ import {
   calculateInitialWindowRect,
   clampWindowRect,
   createWindowState,
+  exceedsWindowDragThreshold,
   moveWindowRect,
   resizeWindowRect,
 } from '../../src/home/window-manager.js';
@@ -150,6 +164,11 @@ describe('window geometry', () => {
       .toEqual({ x: 8, y: 292, width: 560, height: 400 });
     expect(resizeWindowRect(rect, { x: -500, y: -500 }, { width: 1000, height: 700 }))
       .toEqual({ x: 100, y: 80, width: 320, height: 220 });
+  });
+
+  it('starts titlebar movement only at the 4px threshold', () => {
+    expect(exceedsWindowDragThreshold({ x: 10, y: 10 }, { x: 13, y: 12 })).toBe(false);
+    expect(exceedsWindowDragThreshold({ x: 10, y: 10 }, { x: 14, y: 10 })).toBe(true);
   });
 
   it('shrinks before positioning after a viewport resize', () => {
@@ -222,8 +241,15 @@ Create `src/home/window-manager.js` exports:
 
 ```js
 export const WINDOW_PADDING = 8;
+export const WINDOW_DRAG_THRESHOLD = 4;
 export const DESKTOP_MIN_SIZE = Object.freeze({ width: 320, height: 220 });
 export const MOBILE_MIN_SIZE = Object.freeze({ width: 280, height: 200 });
+
+export function exceedsWindowDragThreshold(start, current, threshold = WINDOW_DRAG_THRESHOLD) {
+  const dx = current.x - start.x;
+  const dy = current.y - start.y;
+  return dx * dx + dy * dy >= threshold * threshold;
+}
 
 export function clampWindowRect(rect, surface, { mobile = false, padding = 8 } = {}) {
   const minimum = mobile ? MOBILE_MIN_SIZE : DESKTOP_MIN_SIZE;
@@ -231,9 +257,15 @@ export function clampWindowRect(rect, surface, { mobile = false, padding = 8 } =
   const availableHeight = Math.max(1, surface.height - padding * 2);
   const width = Math.min(availableWidth, Math.max(Math.min(minimum.width, availableWidth), rect.width));
   const height = Math.min(availableHeight, Math.max(Math.min(minimum.height, availableHeight), rect.height));
+  const hasHorizontalInset = surface.width >= width + padding * 2;
+  const hasVerticalInset = surface.height >= height + padding * 2;
+  const minX = hasHorizontalInset ? padding : 0;
+  const minY = hasVerticalInset ? padding : 0;
+  const maxX = Math.max(minX, surface.width - width - (hasHorizontalInset ? padding : 0));
+  const maxY = Math.max(minY, surface.height - height - (hasVerticalInset ? padding : 0));
   return {
-    x: Math.min(surface.width - width - padding, Math.max(padding, rect.x)),
-    y: Math.min(surface.height - height - padding, Math.max(padding, rect.y)),
+    x: Math.min(maxX, Math.max(minX, rect.x)),
+    y: Math.min(maxY, Math.max(minY, rect.y)),
     width,
     height,
   };
@@ -353,6 +385,8 @@ export function createWindowManager({
   baseUrl = window.location.href,
   viewport = window,
   externalOpen = (url) => window.open(url, '_blank', 'noopener,noreferrer'),
+  setTimer = viewport.setTimeout.bind(viewport),
+  clearTimer = viewport.clearTimeout.bind(viewport),
 })
 ```
 
@@ -368,7 +402,8 @@ The manager must:
 - place `renderWindowResourceContent(resource)` inside `[data-window-content]`;
 - focus the titlebar with `preventScroll: true`;
 - raise a window on layer `pointerdown`;
-- expose `openByResourceId`, `focusWindow`, `closeWindow`, `getWindows`, and `destroy`.
+- expose `openByResourceId`, `focusWindow`, `closeWindow`, `getWindows`, and `destroy`;
+- use the injected timer functions for iframe watchdogs so E2E can advance them deterministically and `destroy` can clear them.
 
 For iframe resources, render the external anchor in the titlebar using the trusted URL. Other resources omit it.
 
@@ -427,6 +462,7 @@ Add tests that assert:
 ```text
 close button removes exactly its window and restores focus to the desktop icon
 close pointerdown does not change window left/top
+titlebar movement below 4px does not change left/top or add is-moving
 titlebar drag changes left/top and stays within 8px surface bounds
 pointercancel removes is-moving and the next drag works
 resize handle grows and shrinks the window
@@ -485,7 +521,7 @@ startRect
 captureElement
 ```
 
-Layer `pointerdown` starts move only from titlebar non-interactive space, or resize only from `[data-window-resize]`. Use Pointer Capture. Layer `pointermove` calls the pure helpers and applies the rect. `pointerup`, `pointercancel`, and `lostpointercapture` call the same `finishGesture`. While active, toggle `.is-moving`/`.is-resizing`; CSS disables iframe pointer events for both.
+Layer `pointerdown` creates a move candidate only from titlebar non-interactive space, or starts resize only from `[data-window-resize]`. Use Pointer Capture. A move candidate does not change geometry until `exceedsWindowDragThreshold` reaches 4px; only then add `.is-moving` and apply movement from the original rect. Layer `pointermove` calls the pure helpers and applies the rect. `pointerup`, `pointercancel`, and `lostpointercapture` call the same `finishGesture`. While active, toggle `.is-moving`/`.is-resizing`; CSS disables iframe pointer events for both.
 
 - [ ] **Step 6: Implement viewport Resize constraint**
 
@@ -590,6 +626,8 @@ await expect(iframeWindow.locator('[data-window-external]')).toHaveAttribute(
 
 Also verify repeated Canvas double-click and a second identical intent keep one iframe, focus it, and preserve the iframe element identity/src without reload. Pointer actions inside the iframe body must not change the parent window rect.
 
+Add deterministic loading/failure coverage: the window initially exposes `Loading Canvas Lab…`; dispatching the iframe `load` event removes it; dispatching `error` or advancing an injected 8-second watchdog shows `Canvas preview unavailable. Open it in a new tab.` while the external link and close button remain usable. Closing the window before the watchdog fires must not create a late error banner or console error.
+
 - [ ] **Step 2: Run iframe tests and observe failures**
 
 ```powershell
@@ -598,7 +636,7 @@ npx.cmd playwright test tests/e2e/home-windows.spec.js --grep "iframe|Canvas" --
 
 - [ ] **Step 3: Implement trusted iframe and interaction shielding**
 
-Use only the normalized registered URL. Ensure external link attributes are `target="_blank" rel="noopener noreferrer"`. Fill the iframe content area with flex/grid so the frame consumes all remaining height. During `.is-moving` or `.is-resizing`, set iframe `pointer-events: none`; otherwise restore normal interaction.
+Use only the normalized registered URL. Ensure external link attributes are `target="_blank" rel="noopener noreferrer"`. Fill the iframe content area with flex/grid so the frame consumes all remaining height. Render a small loading status beside or over the frame, remove it on `load`, and replace it with the exact minimal fallback on `error` or the injected 8-second watchdog. A late successful `load` clears the fallback. Store and clear iframe listeners/timers per instance on load, close, and manager destroy. During `.is-moving` or `.is-resizing`, set iframe `pointer-events: none`; otherwise restore normal interaction.
 
 - [ ] **Step 4: Run iframe and Canvas entry regression, then commit**
 
@@ -619,13 +657,14 @@ git commit -m "feat: add deduplicated canvas iframe window"
 
 - Modify: `src/home/window-manager.js`
 - Modify: `src/home/window.css`
+- Modify: `tests/unit/window-manager.test.js`
 - Modify: `tests/e2e/home-windows.spec.js`
 
 - [ ] **Step 1: Add remaining failing acceptance tests**
 
-Add parameterized overflow tests at 1440×900, 1280×720, and 390×844 after opening three windows. Add mobile tests that open a normal window and iframe, bring each to front, drag, resize, and close them while every control remains within the surface. Capture `pageerror` and console error from before navigation and require both arrays to remain empty.
+Add parameterized overflow tests at 1440×900, 1280×720, and 390×844 after opening three windows. At 390×844, use the existing touch strategy explicitly: first tap selects Learning Notes and the second tap opens exactly one normal window. Then open an iframe, bring each window to front, drag, resize, and close them while every control remains within the surface. Capture `pageerror` and console error from before navigation and require both arrays to remain empty.
 
-Add a lifecycle E2E that calls `window.__homeApp.destroy()` with an active pointer gesture, then dispatches pointer/Resize/open intent events and verifies no new window or error appears.
+Add a unit lifecycle test with the task's minimal fake surface/layer: create the manager, destroy it twice, dispatch open-intent, pointer, and Resize events, then assert the renderer/open count and state remain unchanged. Add E2E state-boundary tests that dispatch `home:desktop-open-intent` during intro, launching, and zoomingIn and verify no window exists. After entering desktop, call `window.__homeApp.destroy()` with an active pointer gesture, then dispatch pointer/Resize/open intent events and verify no new window, fallback timer, or error appears.
 
 - [ ] **Step 2: Run acceptance tests and observe any missing constraints**
 
@@ -653,28 +692,30 @@ Do not add minimization, maximization, persistence, stars, stickers, exit, Works
 npm.cmd test
 npx.cmd playwright test tests/e2e/home-intro.spec.js tests/e2e/home-desktop.spec.js tests/e2e/home-windows.spec.js tests/e2e/entries.spec.js --workers 1
 git diff --check
-git add src/home/window-manager.js src/home/window.css tests/e2e/home-windows.spec.js
+git add src/home/window-manager.js src/home/window.css tests/unit/window-manager.test.js tests/e2e/home-windows.spec.js
 git commit -m "test: verify responsive home window system"
 ```
 
 ---
 
-### Task 7: Add and approve five window visual states
+### Task 7: Add and approve seven window visual states
 
 **Files:**
 
 - Modify: `tests/visual/home.visual.spec.js`
-- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-normal-1440x900-chromium-win32.png`
-- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-folder-1440x900-chromium-win32.png`
-- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-iframe-1440x900-chromium-win32.png`
-- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-layered-1440x900-chromium-win32.png`
-- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-normal-390x844-chromium-win32.png`
+- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-normal-440x900-chromium-win32.png`
+- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-iframe-440x900-chromium-win32.png`
+- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-folder-440x900-chromium-win32.png`
+- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-layered-active-1440x900-chromium-win32.png`
+- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-dragged-1440x900-chromium-win32.png`
+- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-resized-1440x900-chromium-win32.png`
+- Create: `tests/visual/home.visual.spec.js-snapshots/home-window-mobile-390x844-chromium-win32.png`
 
 - [ ] **Step 1: Add deterministic visual scenarios**
 
-Reuse the existing fixed desktop clock helper. Add a helper that enters desktop and opens resources by real icon/row actions. For iframe visual stability, wait for the iframe Canvas shell test id and mask only the live iframe viewport if font/timing remains nondeterministic; never mask window chrome.
+Reuse the existing fixed desktop clock helper. Add a helper that enters desktop and opens resources by real icon/row actions. For iframe visual stability, wait for the iframe Canvas shell test id and mask only the live iframe viewport if font/timing remains nondeterministic; never mask loading/error status or window chrome.
 
-Add the five screenshots with `animations: 'disabled'` and `maxDiffPixels: 100`. The layered state opens notes, folder, and iframe in that order, then clicks notes so z-order is visually testable.
+Add the seven screenshots with `animations: 'disabled'` and `maxDiffPixels: 100`. The 440×900 cases each open exactly one normal, folder, or iframe window. The layered state opens notes and Canvas, then clicks notes so its active z-order is visually clear. The dragged and resized 1440×900 states use fixed pointer coordinates and assert the resulting rect before capture. The 390×844 case opens and moves one window while every control remains visible.
 
 - [ ] **Step 2: Run and observe missing baselines**
 
@@ -682,11 +723,11 @@ Add the five screenshots with `animations: 'disabled'` and `maxDiffPixels: 100`.
 npx.cmd playwright test tests/visual/home.visual.spec.js --workers 1
 ```
 
-Expected: all existing fifteen visual tests PASS; five new cases fail only for missing snapshots.
+Expected: all existing fifteen visual tests PASS; seven new cases fail only for missing snapshots.
 
 - [ ] **Step 3: Inspect every actual image**
 
-Verify titlebar balance, close/external/resize affordances, content scroll boundaries, iframe chrome, cascade, active-window treatment, 390×844 reachability, no clipped controls, and no accidental card-inside-card styling.
+Verify all three 440×900 window types, titlebar balance, close/external/resize affordances, content scroll boundaries, iframe loading/chrome, two-window active treatment, fixed drag and Resize results, 390×844 reachability, no clipped controls, and no accidental card-inside-card styling.
 
 - [ ] **Step 4: Approve baselines and commit**
 
@@ -698,7 +739,7 @@ git add tests/visual/home.visual.spec.js tests/visual/home.visual.spec.js-snapsh
 git commit -m "test: approve home window visual states"
 ```
 
-**Inline checkpoint 3:** Report all five reviewed images, total visual count, any CSS correction, and the visual commit.
+**Inline checkpoint 3:** Report all seven reviewed images, total visual count, any CSS correction, and the visual commit.
 
 ---
 
@@ -721,7 +762,7 @@ npm.cmd run build
 git diff --check
 ```
 
-Expected: unit, all non-performance E2E, isolated Canvas performance, twenty visual states, and both Vite HTML entries PASS.
+Expected: unit, all non-performance E2E, isolated Canvas performance, twenty-two visual states, and both Vite HTML entries PASS.
 
 - [ ] **Step 2: Audit scope, content, and history**
 
