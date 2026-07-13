@@ -7,6 +7,28 @@
   will-change: transform, opacity;
 }
 
+.desktop-sticker {
+  z-index: 6;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.desktop-sticker.is-dragging {
+  z-index: 15;
+  cursor: grabbing;
+}
+
+.desktop-sticker:focus-visible {
+  outline: 3px solid #fff3a8;
+  outline-offset: 4px;
+}
+
+.desktop-window-layer {
+  z-index: 40;
+}
+
 .desktop-star--transient {
   position: absolute;
   z-index: 1;
@@ -28,4 +50,18 @@
 
 @media (prefers-reduced-motion: reduce) {
   .desktop-star--transient { display: none; animation: none; }
+}
+
+@media (max-width: 600px) {
+  .desktop-sticker--note {
+    width: 142px;
+    min-height: 112px;
+  }
+
+  .desktop-sticker--grid {
+    left: 34px;
+    bottom: 34px;
+    width: 82px;
+    display: grid;
+  }
 }
