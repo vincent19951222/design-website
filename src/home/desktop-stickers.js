@@ -56,21 +56,38 @@ export function createDesktopStickerController({
   const startDragging = (current) => {
     const surfaceRect = surface.getBoundingClientRect();
     const stickerRect = gesture.sticker.getBoundingClientRect();
-    gesture.startPosition = getStickerStartPosition({ surfaceRect, stickerRect });
+    const visualPosition = getStickerStartPosition({ surfaceRect, stickerRect });
+    gesture.startPosition = {
+      x: Number.isFinite(gesture.sticker.offsetLeft)
+        ? gesture.sticker.offsetLeft
+        : visualPosition.x,
+      y: Number.isFinite(gesture.sticker.offsetTop)
+        ? gesture.sticker.offsetTop
+        : visualPosition.y,
+    };
+    gesture.visualOffset = {
+      x: visualPosition.x - gesture.startPosition.x,
+      y: visualPosition.y - gesture.startPosition.y,
+    };
     gesture.sticker.dataset.positionMode = 'left';
     gesture.sticker.style.right = '';
     gesture.sticker.style.bottom = '';
     gesture.sticker.classList.add('is-dragging');
     gesture.dragging = true;
-    const position = clampStickerPosition(
+    const visualTarget = clampStickerPosition(
       {
-        x: gesture.startPosition.x + current.x - gesture.startClient.x,
-        y: gesture.startPosition.y + current.y - gesture.startClient.y,
+        x: gesture.startPosition.x + gesture.visualOffset.x
+          + current.x - gesture.startClient.x,
+        y: gesture.startPosition.y + gesture.visualOffset.y
+          + current.y - gesture.startClient.y,
       },
       { width: surfaceRect.width, height: surfaceRect.height },
       { width: stickerRect.width, height: stickerRect.height },
     );
-    applyPosition(gesture.sticker, position);
+    applyPosition(gesture.sticker, {
+      x: visualTarget.x - gesture.visualOffset.x,
+      y: visualTarget.y - gesture.visualOffset.y,
+    });
   };
 
   const onPointerDown = (event) => {
@@ -88,9 +105,14 @@ export function createDesktopStickerController({
       pointerId: event.pointerId,
       startClient: { x: event.clientX, y: event.clientY },
       startPosition: null,
+      visualOffset: null,
       dragging: false,
     };
-    sticker.setPointerCapture?.(event.pointerId);
+    try {
+      sticker.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Programmatic inspection events can lack a native active pointer.
+    }
   };
 
   const onPointerMove = (event) => {
@@ -103,15 +125,20 @@ export function createDesktopStickerController({
     }
     const surfaceRect = surface.getBoundingClientRect();
     const stickerRect = gesture.sticker.getBoundingClientRect();
-    const position = clampStickerPosition(
+    const visualTarget = clampStickerPosition(
       {
-        x: gesture.startPosition.x + current.x - gesture.startClient.x,
-        y: gesture.startPosition.y + current.y - gesture.startClient.y,
+        x: gesture.startPosition.x + gesture.visualOffset.x
+          + current.x - gesture.startClient.x,
+        y: gesture.startPosition.y + gesture.visualOffset.y
+          + current.y - gesture.startClient.y,
       },
       { width: surfaceRect.width, height: surfaceRect.height },
       { width: stickerRect.width, height: stickerRect.height },
     );
-    applyPosition(gesture.sticker, position);
+    applyPosition(gesture.sticker, {
+      x: visualTarget.x - gesture.visualOffset.x,
+      y: visualTarget.y - gesture.visualOffset.y,
+    });
   };
 
   const finishGesture = (event) => {
@@ -131,7 +158,11 @@ export function createDesktopStickerController({
       event.type !== 'lostpointercapture' &&
       finished.sticker.hasPointerCapture?.(finished.pointerId)
     ) {
-      finished.sticker.releasePointerCapture(finished.pointerId);
+      try {
+        finished.sticker.releasePointerCapture(finished.pointerId);
+      } catch {
+        // The browser may already have released a cancelled pointer.
+      }
     }
   };
 
@@ -150,15 +181,18 @@ export function createDesktopStickerController({
     stickers.forEach((sticker) => {
       if (sticker.dataset.positionMode !== 'left') return;
       const stickerRect = sticker.getBoundingClientRect();
-      const position = clampStickerPosition(
-        {
-          x: Number.parseFloat(sticker.style.left) || 0,
-          y: Number.parseFloat(sticker.style.top) || 0,
-        },
+      const visualPosition = getStickerStartPosition({ surfaceRect, stickerRect });
+      const clampedVisualPosition = clampStickerPosition(
+        visualPosition,
         { width: surfaceRect.width, height: surfaceRect.height },
         { width: stickerRect.width, height: stickerRect.height },
       );
-      applyPosition(sticker, position);
+      applyPosition(sticker, {
+        x: (Number.parseFloat(sticker.style.left) || 0)
+          + clampedVisualPosition.x - visualPosition.x,
+        y: (Number.parseFloat(sticker.style.top) || 0)
+          + clampedVisualPosition.y - visualPosition.y,
+      });
     });
   };
 
