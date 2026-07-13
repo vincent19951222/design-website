@@ -349,11 +349,42 @@ export function createWindowManager({
 
   const onLayerClick = (event) => {
     const closeButton = event.target.closest?.('[data-window-close]');
-    if (!closeButton) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const windowElement = closeButton.closest('[data-desktop-window]');
-    if (windowElement) closeWindow(windowElement.dataset.windowId);
+    if (closeButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      const windowElement = closeButton.closest('[data-desktop-window]');
+      if (windowElement) closeWindow(windowElement.dataset.windowId);
+      return;
+    }
+
+    const winTarget = event.target.closest?.('[data-win]');
+    if (winTarget) {
+      event.preventDefault();
+      openByResourceId(winTarget.dataset.win, winTarget);
+      return;
+    }
+
+    const hrefTarget = event.target.closest?.('[data-href]');
+    if (hrefTarget) {
+      event.preventDefault();
+      try {
+        externalOpen(hrefTarget.dataset.href);
+      } catch {
+        // The current window remains usable when an external opener is unavailable.
+      }
+      return;
+    }
+
+    const gotoTarget = event.target.closest?.('[data-goto]');
+    if (gotoTarget) {
+      event.preventDefault();
+      gotoTarget.dispatchEvent(
+        new CustomEvent('home:navigation-intent', {
+          bubbles: true,
+          detail: { target: gotoTarget.dataset.goto },
+        }),
+      );
+    }
   };
 
   const onLayerPointerMove = (event) => {

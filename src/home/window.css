@@ -164,6 +164,47 @@
   font: 650 0.65rem/1.4 'Fira Code Variable', monospace;
 }
 
+.window-folder {
+  min-height: 100%;
+  padding: 18px 18px 46px;
+  display: grid;
+  align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.window-folder button,
+.window-folder__static {
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  color: #153c78;
+  font: 650 0.75rem/1.25 'Fira Code Variable', monospace;
+  text-align: left;
+  background: rgb(255 250 225 / 82%);
+  border: 1px solid rgb(21 60 120 / 25%);
+  border-radius: 7px;
+}
+
+.window-folder button {
+  cursor: pointer;
+}
+
+.window-folder button:hover {
+  background: #fff3b5;
+  border-color: #b57625;
+}
+
+.window-folder button span,
+.window-folder__static span {
+  color: #b65a35;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+}
+
 .desktop-window__iframe {
   width: 100%;
   height: 100%;
@@ -236,6 +277,16 @@
   .window-sheet,
   .window-reading-list {
     padding: 22px 20px 52px;
+  }
+
+  .window-folder {
+    grid-template-columns: 1fr;
+    padding: 12px 12px 52px;
+  }
+
+  .window-folder button,
+  .window-folder__static {
+    min-height: 52px;
   }
 }
 

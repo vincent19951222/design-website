@@ -151,3 +151,46 @@ test('reconstrains an open window after the viewport shrinks', async ({ page }) 
   expect(windowBox.x + windowBox.width).toBeLessThanOrEqual(surfaceBox.x + surfaceBox.width - 7);
   expect(windowBox.y + windowBox.height).toBeLessThanOrEqual(surfaceBox.y + surfaceBox.height - 7);
 });
+
+test('opens folder resources and delegates registered child windows', async ({ page }) => {
+  await openDesktop(page);
+  const libraryIcon = page.locator('[data-desktop-icon="project-library"]');
+  await libraryIcon.dblclick();
+  const library = page.locator('[data-window-resource="project-library"]');
+  await expect(library).toBeVisible();
+  await library.locator('[data-win="learning-notes"]').click();
+  await expect(page.locator('[data-window-resource="learning-notes"]')).toHaveCount(1);
+  await libraryIcon.dblclick();
+  await library.locator('[data-win="practice-archive"]').click();
+  await expect(page.locator('[data-window-resource="practice-archive"]')).toHaveCount(1);
+  await libraryIcon.dblclick();
+  await expect(page.locator('[data-window-resource="project-library"]')).toHaveCount(1);
+  await library.locator('[data-win="learning-notes"]').click();
+  await expect(page.locator('[data-window-resource="learning-notes"]')).toHaveCount(1);
+});
+
+test('delegates external and future navigation intents exactly once', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__externalOpenCalls = [];
+    window.open = (...args) => {
+      window.__externalOpenCalls.push(args);
+      return null;
+    };
+    window.__navigationIntents = [];
+    document.addEventListener('home:navigation-intent', (event) => {
+      window.__navigationIntents.push(event.detail);
+    });
+  });
+  await openDesktop(page);
+  await page.locator('[data-desktop-icon="project-library"]').dblclick();
+  const library = page.locator('[data-window-resource="project-library"]');
+  const beforeUrl = page.url();
+  await library.locator('[data-href]').click();
+  expect(await page.evaluate(() => window.__externalOpenCalls)).toEqual([
+    ['https://example.com/learning-reference', '_blank', 'noopener,noreferrer'],
+  ]);
+  await library.locator('[data-goto="works"]').click();
+  expect(await page.evaluate(() => window.__navigationIntents)).toEqual([{ target: 'works' }]);
+  expect(page.url()).toBe(beforeUrl);
+  await expect(page.getByTestId('home-experience')).toHaveAttribute('data-home-state', 'desktop');
+});
