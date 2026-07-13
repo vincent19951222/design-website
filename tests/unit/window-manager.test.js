@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import {
+  calculateInitialWindowRect,
+  clampWindowRect,
+  createWindowState,
+  exceedsWindowDragThreshold,
+  moveWindowRect,
+  resizeWindowRect,
+} from '../../src/home/window-manager.js';
+
+describe('window geometry', () => {
+  it('applies desktop size caps and cascade offsets', () => {
+    expect(calculateInitialWindowRect({
+      surfaceWidth: 1440, surfaceHeight: 868,
+      preferredWidth: 900, preferredHeight: 700, sequence: 0,
+    })).toEqual({ x: 370, y: 174, width: 700, height: 520 });
+    expect(calculateInitialWindowRect({
+      surfaceWidth: 1440, surfaceHeight: 868,
+      preferredWidth: 900, preferredHeight: 700, sequence: 1,
+    })).toEqual({ x: 396, y: 200, width: 700, height: 520 });
+  });
+
+  it('uses the mobile minimum and small cascade', () => {
+    expect(calculateInitialWindowRect({
+      surfaceWidth: 390, surfaceHeight: 800,
+      preferredWidth: 560, preferredHeight: 400, sequence: 1, mobile: true,
+    })).toEqual({ x: 8, y: 210, width: 374, height: 400 });
+  });
+
+  it('constrains moves and resizes to the surface', () => {
+    const rect = { x: 100, y: 80, width: 560, height: 400 };
+    expect(moveWindowRect(rect, { x: -500, y: 900 }, { width: 1000, height: 700 }))
+      .toEqual({ x: 8, y: 292, width: 560, height: 400 });
+    expect(resizeWindowRect(rect, { x: -500, y: -500 }, { width: 1000, height: 700 }))
+      .toEqual({ x: 100, y: 80, width: 320, height: 220 });
+  });
+
+  it('starts titlebar movement only at the 4px threshold', () => {
+    expect(exceedsWindowDragThreshold({ x: 10, y: 10 }, { x: 13, y: 12 })).toBe(false);
+    expect(exceedsWindowDragThreshold({ x: 10, y: 10 }, { x: 14, y: 10 })).toBe(true);
+  });
+
+  it('shrinks before positioning after a viewport resize', () => {
+    expect(clampWindowRect(
+      { x: 900, y: 600, width: 700, height: 520 },
+      { width: 390, height: 800 },
+      { mobile: true },
+    )).toEqual({ x: 8, y: 272, width: 374, height: 520 });
+  });
+});
+
+describe('window state', () => {
+  it('deduplicates, raises focus, and closes cleanly', () => {
+    const state = createWindowState();
+    const first = state.open({ id: 'one', dedupeKey: 'template:one' });
+    const duplicate = state.open({ id: 'duplicate', dedupeKey: 'template:one' });
+    const second = state.open({ id: 'two', dedupeKey: 'template:two' });
+    expect(duplicate.instance.id).toBe(first.instance.id);
+    expect(duplicate.created).toBe(false);
+    expect(second.instance.zIndex).toBeGreaterThan(first.instance.zIndex);
+    state.focus(first.instance.id);
+    expect(first.instance.zIndex).toBeGreaterThan(second.instance.zIndex);
+    expect(state.close(first.instance.id).id).toBe(first.instance.id);
+    expect(state.getByDedupeKey('template:one')).toBeNull();
+  });
+});
