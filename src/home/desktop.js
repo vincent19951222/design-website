@@ -143,7 +143,6 @@ export function createDesktop(root, options = {}) {
   return {
     surface,
     icons,
-    windowManager,
     destroy() {
       if (clockTimer !== null) clearTimer(clockTimer);
       windowManager.destroy();

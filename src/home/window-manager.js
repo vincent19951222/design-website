@@ -541,9 +541,6 @@ export function createWindowManager({
     focusWindow,
     closeWindow,
     getWindows: () => state.values(),
-    externalOpen,
-    setTimer,
-    clearTimer,
     destroy() {
       if (destroyed) return;
       destroyed = true;
