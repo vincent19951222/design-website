@@ -9,6 +9,11 @@ export const HOME_STATES = Object.freeze({
   LAUNCHING: 'launching',
   ZOOMING_IN: 'zoomingIn',
   DESKTOP: 'desktop',
+  EXITING: 'exiting',
+  GOODBYE: 'goodbye',
+  LOOP_TYPING: 'loopTyping',
+  LOOP_READY: 'loopReady',
+  LOOPING_BACK: 'loopingBack',
 });
 
 export const HOME_EVENTS = Object.freeze({
@@ -17,6 +22,13 @@ export const HOME_EVENTS = Object.freeze({
   LAUNCH: 'LAUNCH',
   LAUNCH_COMPLETE: 'LAUNCH_COMPLETE',
   ZOOM_COMPLETE: 'ZOOM_COMPLETE',
+  EXIT_START: 'EXIT_START',
+  EXIT_REWIND: 'EXIT_REWIND',
+  EXIT_COMPLETE: 'EXIT_COMPLETE',
+  LOOP_REQUEST: 'LOOP_REQUEST',
+  LOOP_TERMINAL_COMPLETE: 'LOOP_TERMINAL_COMPLETE',
+  LOOP_CONFIRM: 'LOOP_CONFIRM',
+  LOOP_COMPLETE: 'LOOP_COMPLETE',
 });
 
 export const VISITED_KEY = 'learning-rebuild.home.visited.v1';
@@ -35,6 +47,33 @@ export function transitionHomeState(state, event) {
     return HOME_STATES.ZOOMING_IN;
   }
   if (state === HOME_STATES.ZOOMING_IN && event === HOME_EVENTS.ZOOM_COMPLETE) {
+    return HOME_STATES.DESKTOP;
+  }
+  if (state === HOME_STATES.DESKTOP && event === HOME_EVENTS.EXIT_START) {
+    return HOME_STATES.EXITING;
+  }
+  if (state === HOME_STATES.EXITING && event === HOME_EVENTS.EXIT_REWIND) {
+    return HOME_STATES.DESKTOP;
+  }
+  if (state === HOME_STATES.EXITING && event === HOME_EVENTS.EXIT_COMPLETE) {
+    return HOME_STATES.GOODBYE;
+  }
+  if (state === HOME_STATES.GOODBYE && event === HOME_EVENTS.EXIT_REWIND) {
+    return HOME_STATES.EXITING;
+  }
+  if (state === HOME_STATES.GOODBYE && event === HOME_EVENTS.LOOP_REQUEST) {
+    return HOME_STATES.LOOP_TYPING;
+  }
+  if (
+    state === HOME_STATES.LOOP_TYPING &&
+    event === HOME_EVENTS.LOOP_TERMINAL_COMPLETE
+  ) {
+    return HOME_STATES.LOOP_READY;
+  }
+  if (state === HOME_STATES.LOOP_READY && event === HOME_EVENTS.LOOP_CONFIRM) {
+    return HOME_STATES.LOOPING_BACK;
+  }
+  if (state === HOME_STATES.LOOPING_BACK && event === HOME_EVENTS.LOOP_COMPLETE) {
     return HOME_STATES.DESKTOP;
   }
   return state;

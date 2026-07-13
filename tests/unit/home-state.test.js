@@ -59,6 +59,51 @@ describe('home state', () => {
       HOME_STATES.DESKTOP,
     );
   });
+
+  it('allows the reversible exit and one-way loop sequence', () => {
+    expect(transitionHomeState(HOME_STATES.DESKTOP, HOME_EVENTS.EXIT_START)).toBe(
+      HOME_STATES.EXITING,
+    );
+    expect(transitionHomeState(HOME_STATES.EXITING, HOME_EVENTS.EXIT_REWIND)).toBe(
+      HOME_STATES.DESKTOP,
+    );
+    expect(transitionHomeState(HOME_STATES.EXITING, HOME_EVENTS.EXIT_COMPLETE)).toBe(
+      HOME_STATES.GOODBYE,
+    );
+    expect(transitionHomeState(HOME_STATES.GOODBYE, HOME_EVENTS.EXIT_REWIND)).toBe(
+      HOME_STATES.EXITING,
+    );
+    expect(transitionHomeState(HOME_STATES.GOODBYE, HOME_EVENTS.LOOP_REQUEST)).toBe(
+      HOME_STATES.LOOP_TYPING,
+    );
+    expect(
+      transitionHomeState(HOME_STATES.LOOP_TYPING, HOME_EVENTS.LOOP_TERMINAL_COMPLETE),
+    ).toBe(HOME_STATES.LOOP_READY);
+    expect(transitionHomeState(HOME_STATES.LOOP_READY, HOME_EVENTS.LOOP_CONFIRM)).toBe(
+      HOME_STATES.LOOPING_BACK,
+    );
+    expect(transitionHomeState(HOME_STATES.LOOPING_BACK, HOME_EVENTS.LOOP_COMPLETE)).toBe(
+      HOME_STATES.DESKTOP,
+    );
+  });
+
+  it('ignores duplicate and out-of-order exit-loop events', () => {
+    expect(transitionHomeState(HOME_STATES.DESKTOP, HOME_EVENTS.EXIT_COMPLETE)).toBe(
+      HOME_STATES.DESKTOP,
+    );
+    expect(transitionHomeState(HOME_STATES.GOODBYE, HOME_EVENTS.EXIT_COMPLETE)).toBe(
+      HOME_STATES.GOODBYE,
+    );
+    expect(transitionHomeState(HOME_STATES.LOOP_TYPING, HOME_EVENTS.LOOP_REQUEST)).toBe(
+      HOME_STATES.LOOP_TYPING,
+    );
+    expect(
+      transitionHomeState(HOME_STATES.LOOP_READY, HOME_EVENTS.LOOP_TERMINAL_COMPLETE),
+    ).toBe(HOME_STATES.LOOP_READY);
+    expect(transitionHomeState(HOME_STATES.LOOPING_BACK, HOME_EVENTS.LOOP_CONFIRM)).toBe(
+      HOME_STATES.LOOPING_BACK,
+    );
+  });
 });
 
 describe('home visit persistence', () => {

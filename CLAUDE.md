@@ -21,8 +21,8 @@
 - The OS home second batch is complete: the MacBook zoom transition, the static desktop shell, and basic desktop icon interaction.
 - The OS home third batch is complete: normal windows, iframe windows, folder windows, and the shared window manager.
 - The OS home fourth batch is complete: interactive stars and draggable desktop stickers.
-- The active planning scope is the OS home fifth batch: 18.13 exit scrolling and 18.14 Goodbye plus the Back to Start loop.
-- Fifth-batch product implementation must not begin until its specification and executable plan are committed and explicitly approved for coding.
+- The approved implementation scope is the OS home fifth batch: 18.13 exit scrolling and 18.14 Goodbye plus the Back to Start loop.
+- Implement the fifth batch only through its committed design specification and executable plan; do not expand its approved scope.
 - Do not implement Works pages, routing, phase-five integration, desktop persistence, or new window, icon, star, or sticker capabilities in this batch.
 - Use Vanilla JavaScript, Vite, DOM rendering, CSS transforms, Vitest, and Playwright.
 - Keep generic learning content; do not copy Esther's personal text, images, or brand assets.
