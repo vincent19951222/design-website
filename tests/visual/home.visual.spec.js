@@ -47,6 +47,23 @@ async function enterVisualZoom(page, progress = 1) {
   }
 }
 
+async function enterVisualDesktop(page, viewport) {
+  await openVisualHome(page, viewport);
+  await enterVisualZoom(page);
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'desktop',
+  );
+}
+
+async function openVisualWindow(page, resourceId) {
+  await page.locator(`[data-desktop-icon="${resourceId}"]`).dblclick();
+  const window = page.locator(`[data-window-resource="${resourceId}"]`);
+  await expect(window).toBeVisible();
+  await window.evaluate((element) => element.getAnimations().forEach((animation) => animation.finish()));
+  return window;
+}
+
 for (const viewport of [
   { name: '1440x900', width: 1440, height: 900 },
   { name: '1280x720', width: 1280, height: 720 },
@@ -141,6 +158,97 @@ test('home desktop dragged icon at 1440x900', async ({ page }) => {
   await page.mouse.up();
   await expect(notes).toHaveAttribute('data-position-mode', 'left');
   await expect(page).toHaveScreenshot('home-desktop-dragged-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+for (const resource of [
+  { id: 'learning-notes', name: 'normal' },
+  { id: 'canvas-lab', name: 'iframe' },
+  { id: 'project-library', name: 'folder' },
+]) {
+  test(`home ${resource.name} window at 440x900`, async ({ page }) => {
+    await enterVisualDesktop(page, { width: 440, height: 900 });
+    const window = await openVisualWindow(page, resource.id);
+    if (resource.id === 'canvas-lab') {
+      await expect(
+        page.frameLocator('[data-window-resource="canvas-lab"] iframe').getByTestId('canvas-viewport'),
+      ).toBeVisible();
+      await expect(window.locator('[data-iframe-status]')).toBeHidden();
+    }
+    await expect(page).toHaveScreenshot(`home-window-${resource.name}-440x900.png`, {
+      animations: 'disabled',
+      maxDiffPixels: 100,
+    });
+  });
+}
+
+test('home layered active windows at 1440x900', async ({ page }) => {
+  await enterVisualDesktop(page, { width: 1440, height: 900 });
+  const notes = await openVisualWindow(page, 'learning-notes');
+  await openVisualWindow(page, 'canvas-lab');
+  await page.locator('[data-desktop-icon="learning-notes"]').dblclick();
+  await expect(notes).toHaveClass(/is-active/);
+  await expect(page.locator('[data-desktop-window]')).toHaveCount(2);
+  await expect(page).toHaveScreenshot('home-window-layered-active-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home dragged window at 1440x900', async ({ page }) => {
+  await enterVisualDesktop(page, { width: 1440, height: 900 });
+  const window = await openVisualWindow(page, 'learning-notes');
+  const before = await window.boundingBox();
+  const titlebar = await window.locator('[data-window-titlebar]').boundingBox();
+  await page.mouse.move(titlebar.x + titlebar.width / 2, titlebar.y + titlebar.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(titlebar.x + titlebar.width / 2 - 160, titlebar.y + titlebar.height / 2 + 110, {
+    steps: 8,
+  });
+  await page.mouse.up();
+  const after = await window.boundingBox();
+  expect(after.x).toBeLessThan(before.x - 140);
+  expect(after.y).toBeGreaterThan(before.y + 90);
+  await expect(page).toHaveScreenshot('home-window-dragged-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home resized window at 1440x900', async ({ page }) => {
+  await enterVisualDesktop(page, { width: 1440, height: 900 });
+  const window = await openVisualWindow(page, 'learning-notes');
+  const before = await window.boundingBox();
+  const handle = await window.locator('[data-window-resize]').boundingBox();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + 120, handle.y + 90, { steps: 8 });
+  await page.mouse.up();
+  const after = await window.boundingBox();
+  expect(after.width).toBeGreaterThan(before.width + 90);
+  expect(after.height).toBeGreaterThan(before.height + 60);
+  await expect(page).toHaveScreenshot('home-window-resized-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home moved mobile window at 390x844', async ({ page }) => {
+  await enterVisualDesktop(page, { width: 390, height: 844 });
+  const window = await openVisualWindow(page, 'learning-notes');
+  const before = await window.boundingBox();
+  const titlebar = await window.locator('[data-window-titlebar]').boundingBox();
+  await page.mouse.move(titlebar.x + titlebar.width / 2, titlebar.y + titlebar.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(titlebar.x + titlebar.width / 2, titlebar.y + titlebar.height / 2 + 90, {
+    steps: 8,
+  });
+  await page.mouse.up();
+  const after = await window.boundingBox();
+  expect(after.y).toBeGreaterThan(before.y + 70);
+  await expect(page).toHaveScreenshot('home-window-mobile-390x844.png', {
     animations: 'disabled',
     maxDiffPixels: 100,
   });
