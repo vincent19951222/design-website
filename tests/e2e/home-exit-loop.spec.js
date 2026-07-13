@@ -19,6 +19,18 @@ async function openDesktop(page) {
   );
 }
 
+async function completeLoop(page) {
+  await page.evaluate(() => window.__homeApp.finishExit());
+  await page.locator('[data-back-to-start]').click();
+  await page.evaluate(() => window.__homeApp.finishLoopTyping());
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(500);
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'desktop',
+  );
+}
+
 test('keeps the desktop live at the top, locks during exit, and restores on rewind', async ({
   page,
 }) => {
@@ -196,4 +208,134 @@ test('starts one loop after a 48px Goodbye touch continuation', async ({ page })
     'loopTyping',
   );
   expect(await page.evaluate(() => window.__homeApp.getLoopSnapshot().requested)).toBe(true);
+});
+
+test('completes two full exit and restart loops', async ({ page }) => {
+  await openDesktop(page);
+  await completeLoop(page);
+  await completeLoop(page);
+  expect(await page.evaluate(() => window.__homeApp.getState())).toBe('desktop');
+  await expect(page.locator('[data-desktop-window]')).toHaveCount(0);
+  await expect(page.locator('[data-exit-cue]')).toBeVisible();
+});
+
+test('uses a discrete Goodbye crossfade under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openDesktop(page);
+  await page.evaluate(() => window.__homeApp.seekExit(0.1));
+  expect(
+    await page.getByTestId('home-experience').evaluate((element) => ({
+      desktopOpacity: element.style.getPropertyValue('--exit-desktop-opacity'),
+      goodbyeOpacity: element.style.getPropertyValue('--exit-goodbye-opacity'),
+    })),
+  ).toEqual({ desktopOpacity: '1', goodbyeOpacity: '0' });
+  await page.evaluate(() => window.__homeApp.seekExit(0.25));
+  expect(
+    await page.getByTestId('home-experience').evaluate((element) => ({
+      desktopOpacity: element.style.getPropertyValue('--exit-desktop-opacity'),
+      goodbyeOpacity: element.style.getPropertyValue('--exit-goodbye-opacity'),
+    })),
+  ).toEqual({ desktopOpacity: '0', goodbyeOpacity: '1' });
+  await page.evaluate(() => window.__homeApp.finishExit());
+  await page.locator('[data-back-to-start]').click();
+  await page.evaluate(() => window.__homeApp.finishLoopTyping());
+  await page.locator('[data-loop-return]').click();
+  await page.clock.runFor(220);
+  await expect(page.getByTestId('home-experience')).toHaveAttribute(
+    'data-home-state',
+    'desktop',
+  );
+});
+
+test.describe('mobile exit and loop', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('keeps cue, Goodbye, touch restart, and fresh desktop operable', async ({ page }) => {
+    await openDesktop(page);
+    await expect(page.locator('[data-exit-cue]')).toBeVisible();
+    await page.evaluate(() => window.__homeApp.finishExit());
+    const backBox = await page.locator('[data-back-to-start]').boundingBox();
+    expect(backBox.height).toBeGreaterThanOrEqual(44);
+    await page.locator('[data-exit-sticky]').evaluate((element) => {
+      element.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          pointerType: 'touch',
+          pointerId: 8,
+          clientY: 340,
+        }),
+      );
+      element.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          pointerType: 'touch',
+          pointerId: 8,
+          clientY: 292,
+        }),
+      );
+    });
+    await page.evaluate(() => window.__homeApp.finishLoopTyping());
+    const returnBox = await page.locator('[data-loop-return]').boundingBox();
+    expect(returnBox.height).toBeGreaterThanOrEqual(44);
+    await page.locator('[data-loop-return]').click();
+    await page.clock.runFor(500);
+    await expect(page.getByTestId('home-experience')).toHaveAttribute(
+      'data-home-state',
+      'desktop',
+    );
+    const overflow = await page.evaluate(() => ({
+      document:
+        document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      body: document.body.scrollWidth - document.body.clientWidth,
+    }));
+    expect(overflow.document).toBeLessThanOrEqual(0);
+    expect(overflow.body).toBeLessThanOrEqual(0);
+  });
+});
+
+test('keeps Exit and Goodbye inside 1280x720 without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openDesktop(page);
+  await page.evaluate(() => window.__homeApp.finishExit());
+  await expect(page.locator('[data-exit-macbook]')).toBeVisible();
+  await expect(page.locator('[data-back-to-start]')).toBeVisible();
+  const overflow = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    body: document.body.scrollWidth - document.body.clientWidth,
+  }));
+  expect(overflow.document).toBeLessThanOrEqual(0);
+  expect(overflow.body).toBeLessThanOrEqual(0);
+});
+
+test('keeps window, icon, star, and sticker behavior after a completed loop', async ({ page }) => {
+  await openDesktop(page);
+  await completeLoop(page);
+  const icon = page.locator('[data-desktop-icon="learning-notes"]');
+  await icon.click();
+  await expect(icon).toHaveClass(/is-selected/);
+  await icon.dblclick();
+  await expect(page.locator('[data-desktop-window]')).toHaveCount(1);
+  await page.locator('[data-window-close]').click();
+  await page.getByTestId('desktop-surface').click({ position: { x: 620, y: 480 } });
+  await expect(page.locator('[data-transient-star]')).toHaveCount(1);
+  const sticker = page.locator('[data-desktop-sticker="note"]');
+  const box = await sticker.boundingBox();
+  await page.mouse.move(box.x + 20, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y + 70);
+  await page.mouse.up();
+  await expect(sticker).toHaveAttribute('data-position-mode', 'left');
+});
+
+test('reports zero page and console errors across exit and loop', async ({ page }) => {
+  const pageErrors = [];
+  const consoleErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  await openDesktop(page);
+  await completeLoop(page);
+  expect(pageErrors).toEqual([]);
+  expect(consoleErrors).toEqual([]);
 });

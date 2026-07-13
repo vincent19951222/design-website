@@ -288,3 +288,45 @@
 [data-loop-return] {
   justify-self: start;
 }
+
+.exit-actions {
+  width: min(420px, calc(100vw - 24px));
+}
+
+.desktop-icon,
+.desktop-sticker,
+[data-window-titlebar],
+[data-window-resize],
+[data-window-close],
+[data-window-external] {
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 520px) {
+  .exit-actions {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .exit-actions p {
+    max-width: 28ch;
+    text-align: center;
+  }
+
+  .loop-terminal__body {
+    padding: 12px;
+  }
+
+  [data-loop-return] {
+    min-height: 44px;
+  }
+}
+
+@media (max-height: 740px) and (min-width: 521px) {
+  .exit-sticky {
+    padding-block: 18px 76px;
+  }
+
+  .exit-macbook {
+    --exit-machine-width: min(610px, calc(100vw - 48px));
+  }
+}
