@@ -12,7 +12,7 @@
 
 Do not begin Task 1 until all of the following are true:
 
-- The third-batch window system has been implemented, fully verified, and fast-forwarded into `feature/os-home`.
+- The third-batch window system has been implemented, fully verified, and fully incorporated into `feature/os-home`.
 - `feature/os-home` contains the approved third-batch spec and plan as well as its final implementation commits.
 - The fourth-batch implementation branch and worktree have been recreated from that latest `feature/os-home`; do not implement directly on the current planning branch based on `090999e`.
 - The final third-batch DOM selectors, public controller APIs, and z-index values have been compared with the fourth-batch design spec. If they differ, update this spec and plan before product code.
@@ -572,7 +572,7 @@ In `src/home/desktop-interactions.css`:
 - at the existing mobile breakpoint, size note near 142×112 and grid near 82×82;
 - ensure both are visible at 390×844 and positioned away from the upper-right icon grid;
 - preserve the existing sticker rotations while left/top movement changes only translation position;
-- keep the window layer at z-index 20 or verify the third-batch CSS already does so.
+- preserve the existing icon levels (`10` normally and `30` while dragging), and override the window layer from the third-batch `20` to `40` so every window remains above icons and stickers without changing icon behavior.
 
 - [ ] **Step 6: Verify, review, and commit**
 
@@ -643,6 +643,7 @@ Cover:
 - pointercancel cleans state and a new drag works;
 - Resize reclamps a converted sticker;
 - window chrome remains above a sticker even while `.is-dragging`;
+- window chrome remains above a desktop icon while that icon has its existing `.is-dragging` z-index of 30;
 - 390×844 shows both stickers, supports a touch drag, and has no horizontal overflow;
 - page errors and console errors remain empty.
 

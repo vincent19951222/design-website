@@ -50,12 +50,19 @@
 
 第四批编码硬前置条件：
 
-1. 第三批窗口系统已经实现、验收并 fast-forward 回 `feature/os-home`。
+1. 第三批窗口系统已经实现、验收并完整合入 `feature/os-home`。
 2. 第四批实施分支从届时最新的 `feature/os-home` 创建或重建。
 3. 不得直接基于当前纯规划分支的 `090999e` 编码。
 4. 若第三批最终 API、DOM class 或层级与其规格不同，先更新本规格和计划。
 
-第三批 worktree 当前存在其他 session 的未提交实现。本规划不修改、不提交、不覆盖其中内容。
+第三批最终实现核对结果：
+
+- `feature/os-home@bfd3e37` 已包含第三批完成提交 `12e0967` 与第四批两个规划提交。
+- 最终窗口 selectors 与公开边界保持兼容：`[data-window-layer]`、`[data-desktop-window]`、`[data-window-titlebar]`、`[data-window-close]`、`[data-window-resize]` 和 `[data-window-external]` 均与本规格一致。
+- 最终窗口管理器内部 API 未暴露到 `window.__homeApp`，第四批只扩展 desktop 自身的星星 inspection 转发，不依赖窗口管理器内部状态。
+- 第三批最终 CSS 中普通图标为 `z-index: 10`、拖动图标为 `z-index: 30`、window layer 为 `z-index: 20`。为兑现“窗口始终高于图标和贴纸”的第四批合同，本批只把 window layer 提升为 `z-index: 40`，不改变图标拖动行为或窗口管理器逻辑。
+
+第三批 worktree 当前干净并保留在完成提交。本规划不修改、不提交、不覆盖该 worktree。
 
 ## 3. 方案比较与选择
 
@@ -120,9 +127,10 @@ tests/visual/home.visual.spec.js
 | desktop background | 0 | 蓝图表面 |
 | 基础星星和临时星星 | 1 | `pointer-events: none` |
 | 普通贴纸 | 6 | 可拖动 |
-| 桌面图标 | 10 | 保持第二批行为 |
+| 普通桌面图标 | 10 | 保持第二批行为 |
 | 正在拖动的贴纸 | 15 | 可短暂高于图标 |
-| window layer | 20 | 第三批窗口容器 |
+| 正在拖动的桌面图标 | 30 | 保持第二批行为 |
+| window layer | 40 | 第四批仅提升容器层级以保持窗口在最上方 |
 | window instances | 100+ | 永远高于贴纸和图标 |
 
 窗口内容、标题栏、iframe 和 Resize handle 不得触发空白桌面的临时星星。贴纸拖动不得抢占窗口 pointer。
@@ -299,8 +307,9 @@ Resize：
 窗口协作：
 
 - 普通贴纸 z-index 6，dragging 为 15。
-- window layer 为 20，window instance 为 100+。
+- window layer 为 40，window instance 为 100+；拖动图标继续使用 30。
 - 贴纸永远不遮挡 close、titlebar、iframe 或 Resize handle。
+- 拖动图标也不得遮挡窗口 chrome；本批只调整 window layer 层级，不修改图标行为。
 - 从窗口区域开始的 pointer 不调用贴纸控制器。
 
 ## 13. 测试 Inspection API
