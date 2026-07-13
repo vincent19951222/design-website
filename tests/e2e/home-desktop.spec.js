@@ -151,6 +151,7 @@ test('keeps the inspected Zoom midpoint stable after Resize', async ({ page }) =
       .trim(),
   }));
   await page.setViewportSize({ width: 1024, height: 768 });
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
   await page.clock.runFor(20);
   const after = await page.locator('[data-testid="macbook"]').evaluate((element) => ({
     transform: element.style.transform,

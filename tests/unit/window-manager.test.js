@@ -3,6 +3,7 @@ import {
   calculateInitialWindowRect,
   clampWindowRect,
   createIframeLoadState,
+  createWindowManager,
   createWindowState,
   exceedsWindowDragThreshold,
   moveWindowRect,
@@ -108,5 +109,37 @@ describe('iframe loading state', () => {
     expect(states).toEqual(['loading', 'error', 'loaded']);
     controller.destroy();
     expect(scheduled).toBeNull();
+  });
+});
+
+describe('window manager lifecycle', () => {
+  it('removes every listener and ignores input after destroy', () => {
+    const makeTarget = () => {
+      const target = new EventTarget();
+      target.clientWidth = 1000;
+      target.clientHeight = 700;
+      target.hasAttribute = () => true;
+      target.setAttribute = () => {};
+      return target;
+    };
+    const surface = makeTarget();
+    const layer = makeTarget();
+    const viewport = makeTarget();
+    viewport.requestAnimationFrame = (callback) => {
+      callback();
+      return 1;
+    };
+    viewport.cancelAnimationFrame = () => {};
+    viewport.setTimeout = setTimeout;
+    viewport.clearTimeout = clearTimeout;
+    const manager = createWindowManager({ surface, layer, viewport, baseUrl: 'http://local.test/' });
+    manager.destroy();
+    manager.destroy();
+    const openIntent = new Event('home:desktop-open-intent');
+    Object.defineProperty(openIntent, 'detail', { value: { id: 'learning-notes' } });
+    surface.dispatchEvent(openIntent);
+    viewport.dispatchEvent(new Event('resize'));
+    layer.dispatchEvent(new Event('pointermove'));
+    expect(manager.getWindows()).toEqual([]);
   });
 });

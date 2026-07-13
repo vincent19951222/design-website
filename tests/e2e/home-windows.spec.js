@@ -239,3 +239,131 @@ test('keeps parent geometry stable for iframe interaction and shows a minimal fa
   await iframeWindow.locator('iframe').dispatchEvent('load');
   await expect(status).toBeHidden();
 });
+
+for (const viewport of [
+  { name: '1440x900', width: 1440, height: 900 },
+  { name: '1280x720', width: 1280, height: 720 },
+  { name: '390x844', width: 390, height: 844 },
+]) {
+  test(`keeps three windows inside the page at ${viewport.name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await openDesktop(page);
+    await page.locator('[data-desktop-icon="learning-notes"]').dblclick();
+    await page.locator('[data-desktop-icon="project-library"]').dblclick();
+    await page.locator('[data-desktop-icon="canvas-lab"]').dblclick();
+    for (const window of await page.locator('[data-desktop-window]').all()) {
+      await finishWindowAnimation(window);
+    }
+    const overflow = await page.evaluate(() => ({
+      document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      body: document.body.scrollWidth - document.body.clientWidth,
+    }));
+    expect(overflow.document).toBeLessThanOrEqual(0);
+    expect(overflow.body).toBeLessThanOrEqual(0);
+    const surfaceBox = await page.getByTestId('desktop-surface').boundingBox();
+    const boxes = await page.locator('[data-desktop-window]').evaluateAll((windows) =>
+      windows.map((window) => window.getBoundingClientRect().toJSON()),
+    );
+    boxes.forEach((box) => {
+      expect(box.left).toBeGreaterThanOrEqual(surfaceBox.x + 7);
+      expect(box.top).toBeGreaterThanOrEqual(surfaceBox.y + 7);
+      expect(box.right).toBeLessThanOrEqual(surfaceBox.x + surfaceBox.width - 7);
+      expect(box.bottom).toBeLessThanOrEqual(surfaceBox.y + surfaceBox.height - 7);
+    });
+  });
+}
+
+test('ignores open intents before desktop and after app destroy', async ({ page }) => {
+  await page.clock.install();
+  await openFreshHome(page);
+  const dispatchIntent = () => page.evaluate(() => {
+    document.querySelector('[data-testid="home-experience"]').dispatchEvent(
+      new CustomEvent('home:desktop-open-intent', {
+        bubbles: true,
+        detail: { id: 'learning-notes' },
+      }),
+    );
+  });
+  await dispatchIntent();
+  await expect(page.locator('[data-desktop-window]')).toHaveCount(0);
+  await page.evaluate(() => window.__homeApp.finishIntro());
+  await page.keyboard.press('Enter');
+  await dispatchIntent();
+  await page.clock.runFor(960);
+  await dispatchIntent();
+  await expect(page.locator('[data-desktop-window]')).toHaveCount(0);
+  await page.clock.runFor(1800);
+  await page.locator('[data-desktop-icon="learning-notes"]').dblclick();
+  await expect(page.locator('[data-desktop-window]')).toHaveCount(1);
+  await page.evaluate(() => window.__homeApp.destroy());
+  await expect(page.locator('[data-desktop-window]')).toHaveCount(0);
+  await dispatchIntent();
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+  await expect(page.locator('[data-desktop-window]')).toHaveCount(0);
+});
+
+test('opens and operates windows without page or console errors', async ({ page }) => {
+  const pageErrors = [];
+  const consoleErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  await openDesktop(page);
+  await page.locator('[data-desktop-icon="learning-notes"]').dblclick();
+  await page.locator('[data-desktop-icon="project-library"]').dblclick();
+  await page.locator('[data-desktop-icon="canvas-lab"]').dblclick();
+  await expect(page.locator('[data-desktop-window]')).toHaveCount(3);
+  expect(pageErrors).toEqual([]);
+  expect(consoleErrors).toEqual([]);
+});
+
+test.describe('mobile windows', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('opens, focuses, moves, resizes, and closes real mobile windows', async ({ page }) => {
+    await openDesktop(page);
+    const notesIcon = page.locator('[data-desktop-icon="learning-notes"]');
+    let box = await notesIcon.boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    const notes = page.locator('[data-window-resource="learning-notes"]');
+    await expect(notes).toHaveCount(1);
+    await finishWindowAnimation(notes);
+
+    const titlebar = notes.locator('[data-window-titlebar]');
+    let control = await titlebar.boundingBox();
+    const before = await notes.boundingBox();
+    await page.mouse.move(control.x + control.width / 2, control.y + control.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(control.x + control.width / 2, control.y + control.height / 2 + 60);
+    await page.mouse.up();
+    const moved = await notes.boundingBox();
+    expect(moved.y).not.toBe(before.y);
+
+    control = await notes.locator('[data-window-resize]').boundingBox();
+    await page.mouse.move(control.x + control.width / 2, control.y + control.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(control.x - 80, control.y - 80);
+    await page.mouse.up();
+    const resized = await notes.boundingBox();
+    expect(resized.width).toBeGreaterThanOrEqual(280);
+    expect(resized.height).toBeGreaterThanOrEqual(200);
+
+    const canvasIcon = page.locator('[data-desktop-icon="canvas-lab"]');
+    box = await canvasIcon.boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    const canvas = page.locator('[data-window-resource="canvas-lab"]');
+    await expect(canvas).toHaveCount(1);
+    await expect(canvas).toHaveClass(/is-active/);
+    await canvas.locator('[data-window-close]').click();
+    await expect(notes).toHaveClass(/is-active/);
+    await notes.locator('[data-window-close]').click();
+    await expect(page.locator('[data-desktop-window]')).toHaveCount(0);
+    const overflow = await page.evaluate(() =>
+      document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
