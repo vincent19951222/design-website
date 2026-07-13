@@ -1,4 +1,5 @@
 import { createDesktopIconController } from './desktop-icons.js';
+import { createWindowManager } from './window-manager.js';
 
 export const DESKTOP_ICONS = Object.freeze([
   {
@@ -134,12 +135,18 @@ export function createDesktop(root, options = {}) {
     icons,
     items: DESKTOP_ICONS,
   });
+  const windowManager = createWindowManager({
+    surface,
+    layer: root.querySelector('[data-window-layer]'),
+  });
 
   return {
     surface,
     icons,
+    windowManager,
     destroy() {
       if (clockTimer !== null) clearTimer(clockTimer);
+      windowManager.destroy();
       iconController.destroy();
     },
   };

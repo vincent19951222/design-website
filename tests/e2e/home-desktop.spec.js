@@ -137,7 +137,7 @@ test('emits one mouse open intent from a desktop double click', async ({ page })
     resourceUrl: '/infinite-canvas.html',
     inputType: 'mouse',
   });
-  await expect(page.locator('[data-window-layer]')).toBeEmpty();
+  await expect(page.locator('[data-window-resource="canvas-lab"]')).toHaveCount(1);
 });
 
 test('keeps the inspected Zoom midpoint stable after Resize', async ({ page }) => {

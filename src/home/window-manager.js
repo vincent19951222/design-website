@@ -1,3 +1,5 @@
+import { getWindowResource, renderWindowResourceContent } from './window-resources.js';
+
 export const WINDOW_PADDING = 8;
 export const WINDOW_DRAG_THRESHOLD = 4;
 export const DESKTOP_MIN_SIZE = Object.freeze({ width: 320, height: 220 });
@@ -163,6 +165,163 @@ export function createWindowState({ startZIndex = 100 } = {}) {
       instancesById.clear();
       windowIdByDedupeKey.clear();
       activeWindowId = null;
+    },
+  };
+}
+
+function isMobileSurface(surface) {
+  return surface.clientWidth <= 520;
+}
+
+function applyWindowRect(instance) {
+  const { element, x, y, width, height, zIndex } = instance;
+  element.style.left = `${x}px`;
+  element.style.top = `${y}px`;
+  element.style.width = `${width}px`;
+  element.style.height = `${height}px`;
+  element.style.zIndex = String(zIndex);
+}
+
+function createWindowElement(instance, resource) {
+  const element = document.createElement('article');
+  const titleId = `${instance.id}-title`;
+  element.className = 'desktop-window';
+  element.dataset.desktopWindow = '';
+  element.dataset.windowId = instance.id;
+  element.dataset.windowResource = resource.id;
+  element.dataset.windowType = resource.type;
+  element.setAttribute('role', 'dialog');
+  element.setAttribute('aria-modal', 'false');
+  element.setAttribute('aria-labelledby', titleId);
+  element.innerHTML = `
+    <header class="desktop-window__titlebar" data-window-titlebar tabindex="-1">
+      <button class="desktop-window__close" type="button" data-window-close aria-label="Close ${resource.title}"></button>
+      <strong class="desktop-window__title" id="${titleId}">${resource.title}</strong>
+      ${resource.type === 'iframe' ? `
+        <a
+          class="desktop-window__external"
+          data-window-external
+          href="${resource.externalUrl}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Open ↗</a>
+      ` : '<span class="desktop-window__title-spacer" aria-hidden="true"></span>'}
+    </header>
+    <section class="desktop-window__content" data-window-content>
+      ${renderWindowResourceContent(resource)}
+    </section>
+    <button
+      class="desktop-window__resize-handle"
+      type="button"
+      data-window-resize
+      aria-label="Resize ${resource.title}"
+    ></button>
+  `;
+  return element;
+}
+
+export function createWindowManager({
+  layer,
+  surface,
+  baseUrl = window.location.href,
+  viewport = window,
+  externalOpen = (url) => window.open(url, '_blank', 'noopener,noreferrer'),
+  setTimer = viewport.setTimeout.bind(viewport),
+  clearTimer = viewport.clearTimeout.bind(viewport),
+}) {
+  const state = createWindowState();
+  let destroyed = false;
+  let openSequence = 0;
+
+  const updateActiveWindows = () => {
+    const active = state.getActive();
+    state.values().forEach((instance) => {
+      instance.element.classList.toggle('is-active', instance.id === active?.id);
+      instance.element.style.zIndex = String(instance.zIndex);
+    });
+  };
+
+  const focusWindow = (id, { focus = true } = {}) => {
+    const instance = state.focus(id);
+    if (!instance) return null;
+    updateActiveWindows();
+    if (focus) instance.element.querySelector('[data-window-titlebar]')?.focus({ preventScroll: true });
+    return instance;
+  };
+
+  const openByResourceId = (resourceId, opener = null) => {
+    if (destroyed) return null;
+    const resource = getWindowResource(resourceId, baseUrl);
+    if (!resource) return null;
+
+    const existing = state.getByDedupeKey(resource.dedupeKey);
+    if (existing) return focusWindow(existing.id);
+
+    const mobile = isMobileSurface(surface);
+    const rect = calculateInitialWindowRect({
+      surfaceWidth: surface.clientWidth,
+      surfaceHeight: surface.clientHeight,
+      preferredWidth: resource.preferredSize.width,
+      preferredHeight: resource.preferredSize.height,
+      sequence: openSequence,
+      mobile,
+    });
+    const result = state.open({
+      resourceId: resource.id,
+      dedupeKey: resource.dedupeKey,
+      type: resource.type,
+      title: resource.title,
+      opener,
+      ...rect,
+    });
+    if (!result.created) return result.instance ? focusWindow(result.instance.id) : null;
+
+    openSequence += 1;
+    const instance = result.instance;
+    instance.element = createWindowElement(instance, resource);
+    applyWindowRect(instance);
+    layer.append(instance.element);
+    updateActiveWindows();
+    instance.element.querySelector('[data-window-titlebar]')?.focus({ preventScroll: true });
+    return instance;
+  };
+
+  const closeWindow = (id) => {
+    const instance = state.close(id);
+    if (!instance) return null;
+    instance.element?.remove();
+    updateActiveWindows();
+    return instance;
+  };
+
+  const onOpenIntent = (event) => {
+    openByResourceId(event.detail?.id, event.target);
+  };
+
+  const onLayerPointerDown = (event) => {
+    const windowElement = event.target.closest?.('[data-desktop-window]');
+    if (!windowElement) return;
+    focusWindow(windowElement.dataset.windowId, { focus: false });
+  };
+
+  surface.addEventListener('home:desktop-open-intent', onOpenIntent);
+  layer.addEventListener('pointerdown', onLayerPointerDown);
+
+  return {
+    openByResourceId,
+    focusWindow,
+    closeWindow,
+    getWindows: () => state.values(),
+    externalOpen,
+    setTimer,
+    clearTimer,
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      surface.removeEventListener('home:desktop-open-intent', onOpenIntent);
+      layer.removeEventListener('pointerdown', onLayerPointerDown);
+      state.values().forEach((instance) => instance.element?.remove());
+      state.destroy();
     },
   };
 }

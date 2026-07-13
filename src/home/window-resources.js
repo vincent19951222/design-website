@@ -57,7 +57,8 @@ function renderLearningNotes() {
   return `
     <article class="window-sheet">
       <p class="window-sheet__meta">Learning log · today</p>
-      <h2>Small observations, kept useful</h2>
+      <h2>Learning Notes</h2>
+      <p>Small observations, kept useful.</p>
       <ul>
         <li>Separate interaction state from visual presentation.</li>
         <li>Test coordinate rules with pure functions first.</li>
