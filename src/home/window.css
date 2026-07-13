@@ -24,6 +24,16 @@
     0 22px 56px rgb(4 25 70 / 42%);
 }
 
+.desktop-window.is-moving,
+.desktop-window.is-resizing {
+  user-select: none;
+}
+
+.desktop-window.is-moving .desktop-window__iframe,
+.desktop-window.is-resizing .desktop-window__iframe {
+  pointer-events: none;
+}
+
 .desktop-window__titlebar {
   display: grid;
   grid-template-columns: minmax(52px, 1fr) auto minmax(52px, 1fr);
@@ -37,7 +47,10 @@
   border-bottom: 1px solid #0c428e;
   outline: none;
   user-select: none;
+  cursor: grab;
 }
+
+.desktop-window.is-moving .desktop-window__titlebar { cursor: grabbing; }
 
 .desktop-window.is-active .desktop-window__titlebar {
   background:

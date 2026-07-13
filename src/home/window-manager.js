@@ -182,6 +182,15 @@ function applyWindowRect(instance) {
   element.style.zIndex = String(zIndex);
 }
 
+function getInstanceRect(instance) {
+  return {
+    x: instance.x,
+    y: instance.y,
+    width: instance.width,
+    height: instance.height,
+  };
+}
+
 function createWindowElement(instance, resource) {
   const element = document.createElement('article');
   const titleId = `${instance.id}-title`;
@@ -232,6 +241,12 @@ export function createWindowManager({
   const state = createWindowState();
   let destroyed = false;
   let openSequence = 0;
+  let gesture = null;
+  let resizeFrame = null;
+
+  if (!surface.hasAttribute('tabindex')) surface.setAttribute('tabindex', '-1');
+
+  const getSurfaceSize = () => ({ width: surface.clientWidth, height: surface.clientHeight });
 
   const updateActiveWindows = () => {
     const active = state.getActive();
@@ -291,6 +306,13 @@ export function createWindowManager({
     if (!instance) return null;
     instance.element?.remove();
     updateActiveWindows();
+    if (instance.opener?.isConnected) {
+      instance.opener.focus?.({ preventScroll: true });
+    } else {
+      const active = state.getActive();
+      if (active) active.element.querySelector('[data-window-titlebar]')?.focus({ preventScroll: true });
+      else surface.focus?.({ preventScroll: true });
+    }
     return instance;
   };
 
@@ -301,11 +323,104 @@ export function createWindowManager({
   const onLayerPointerDown = (event) => {
     const windowElement = event.target.closest?.('[data-desktop-window]');
     if (!windowElement) return;
-    focusWindow(windowElement.dataset.windowId, { focus: false });
+    const instance = focusWindow(windowElement.dataset.windowId, { focus: false });
+    if (!instance || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (event.target.closest('button, a, input, select, textarea')) {
+      if (!event.target.closest('[data-window-resize]')) return;
+    }
+
+    const resizeHandle = event.target.closest('[data-window-resize]');
+    const titlebar = event.target.closest('[data-window-titlebar]');
+    if (!resizeHandle && !titlebar) return;
+
+    const captureElement = resizeHandle ?? titlebar;
+    gesture = {
+      type: resizeHandle ? 'resize' : 'move',
+      activated: Boolean(resizeHandle),
+      windowId: instance.id,
+      pointerId: event.pointerId,
+      startClient: { x: event.clientX, y: event.clientY },
+      startRect: getInstanceRect(instance),
+      captureElement,
+    };
+    if (gesture.type === 'resize') instance.element.classList.add('is-resizing');
+    captureElement.setPointerCapture?.(event.pointerId);
+  };
+
+  const onLayerClick = (event) => {
+    const closeButton = event.target.closest?.('[data-window-close]');
+    if (!closeButton) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const windowElement = closeButton.closest('[data-desktop-window]');
+    if (windowElement) closeWindow(windowElement.dataset.windowId);
+  };
+
+  const onLayerPointerMove = (event) => {
+    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    const instance = state.get(gesture.windowId);
+    if (!instance) return;
+    const current = { x: event.clientX, y: event.clientY };
+    if (
+      gesture.type === 'move' &&
+      !gesture.activated &&
+      !exceedsWindowDragThreshold(gesture.startClient, current)
+    ) {
+      return;
+    }
+    if (!gesture.activated) {
+      gesture.activated = true;
+      instance.element.classList.add('is-moving');
+    }
+    const delta = {
+      x: current.x - gesture.startClient.x,
+      y: current.y - gesture.startClient.y,
+    };
+    const mobile = isMobileSurface(surface);
+    const rect = gesture.type === 'move'
+      ? moveWindowRect(gesture.startRect, delta, getSurfaceSize(), { mobile })
+      : resizeWindowRect(gesture.startRect, delta, getSurfaceSize(), { mobile });
+    Object.assign(instance, rect);
+    applyWindowRect(instance);
+  };
+
+  const finishGesture = (event) => {
+    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    const finished = gesture;
+    gesture = null;
+    const instance = state.get(finished.windowId);
+    instance?.element.classList.remove('is-moving', 'is-resizing');
+    if (
+      event.type !== 'lostpointercapture' &&
+      finished.captureElement.hasPointerCapture?.(finished.pointerId)
+    ) {
+      finished.captureElement.releasePointerCapture(finished.pointerId);
+    }
+  };
+
+  const constrainWindows = () => {
+    resizeFrame = null;
+    const surfaceSize = getSurfaceSize();
+    const mobile = isMobileSurface(surface);
+    state.values().forEach((instance) => {
+      Object.assign(instance, clampWindowRect(getInstanceRect(instance), surfaceSize, { mobile }));
+      applyWindowRect(instance);
+    });
+  };
+
+  const onViewportResize = () => {
+    if (resizeFrame !== null) return;
+    resizeFrame = viewport.requestAnimationFrame(constrainWindows);
   };
 
   surface.addEventListener('home:desktop-open-intent', onOpenIntent);
   layer.addEventListener('pointerdown', onLayerPointerDown);
+  layer.addEventListener('click', onLayerClick);
+  layer.addEventListener('pointermove', onLayerPointerMove);
+  layer.addEventListener('pointerup', finishGesture);
+  layer.addEventListener('pointercancel', finishGesture);
+  layer.addEventListener('lostpointercapture', finishGesture);
+  viewport.addEventListener('resize', onViewportResize);
 
   return {
     openByResourceId,
@@ -320,6 +435,18 @@ export function createWindowManager({
       destroyed = true;
       surface.removeEventListener('home:desktop-open-intent', onOpenIntent);
       layer.removeEventListener('pointerdown', onLayerPointerDown);
+      layer.removeEventListener('click', onLayerClick);
+      layer.removeEventListener('pointermove', onLayerPointerMove);
+      layer.removeEventListener('pointerup', finishGesture);
+      layer.removeEventListener('pointercancel', finishGesture);
+      layer.removeEventListener('lostpointercapture', finishGesture);
+      viewport.removeEventListener('resize', onViewportResize);
+      if (resizeFrame !== null) viewport.cancelAnimationFrame(resizeFrame);
+      if (gesture) {
+        const active = state.get(gesture.windowId);
+        active?.element.classList.remove('is-moving', 'is-resizing');
+        gesture = null;
+      }
       state.values().forEach((instance) => instance.element?.remove());
       state.destroy();
     },

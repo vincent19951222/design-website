@@ -19,6 +19,10 @@ async function openDesktop(page) {
   );
 }
 
+async function finishWindowAnimation(window) {
+  await window.evaluate((element) => element.getAnimations().forEach((animation) => animation.finish()));
+}
+
 test('opens one trusted normal window and reuses it', async ({ page }) => {
   await openDesktop(page);
   const notes = page.locator('[data-desktop-icon="learning-notes"]');
@@ -43,4 +47,107 @@ test('focuses a lower window above the active window', async ({ page }) => {
   await notes.click({ position: { x: 20, y: 80 } });
   expect(Number(await notes.evaluate((element) => getComputedStyle(element).zIndex)))
     .toBeGreaterThan(Number(await reading.evaluate((element) => getComputedStyle(element).zIndex)));
+});
+
+test('closes only its window without starting a titlebar drag', async ({ page }) => {
+  await openDesktop(page);
+  const notesIcon = page.locator('[data-desktop-icon="learning-notes"]');
+  await notesIcon.dblclick();
+  const window = page.locator('[data-window-resource="learning-notes"]');
+  const before = await window.boundingBox();
+  await window.locator('[data-window-close]').click();
+  await expect(window).toHaveCount(0);
+  await expect(notesIcon).toBeFocused();
+  expect(before).not.toBeNull();
+});
+
+test('waits for 4px before dragging and keeps the window inside the surface', async ({ page }) => {
+  await openDesktop(page);
+  await page.locator('[data-desktop-icon="learning-notes"]').dblclick();
+  const surface = page.getByTestId('desktop-surface');
+  const window = page.locator('[data-window-resource="learning-notes"]');
+  await finishWindowAnimation(window);
+  const titlebar = window.locator('[data-window-titlebar]');
+  const start = await window.boundingBox();
+  const titlebarBox = await titlebar.boundingBox();
+  await page.mouse.move(titlebarBox.x + titlebarBox.width / 2, titlebarBox.y + titlebarBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(titlebarBox.x + titlebarBox.width / 2 + 3, titlebarBox.y + titlebarBox.height / 2);
+  await expect(window).not.toHaveClass(/is-moving/);
+  const belowThreshold = await window.boundingBox();
+  expect(belowThreshold.x).toBeCloseTo(start.x, 0);
+  expect(belowThreshold.y).toBeCloseTo(start.y, 0);
+  await page.mouse.move(-200, -200, { steps: 8 });
+  await expect(window).toHaveClass(/is-moving/);
+  await page.mouse.up();
+  await expect(window).not.toHaveClass(/is-moving/);
+  const end = await window.boundingBox();
+  const surfaceBox = await surface.boundingBox();
+  expect(end.x).toBeGreaterThanOrEqual(surfaceBox.x + 7);
+  expect(end.y).toBeGreaterThanOrEqual(surfaceBox.y + 7);
+});
+
+test('cleans a cancelled drag so the next drag still works', async ({ page }) => {
+  await openDesktop(page);
+  await page.locator('[data-desktop-icon="learning-notes"]').dblclick();
+  const window = page.locator('[data-window-resource="learning-notes"]');
+  await finishWindowAnimation(window);
+  const titlebar = window.locator('[data-window-titlebar]');
+  const bar = await titlebar.boundingBox();
+  await page.mouse.move(bar.x + bar.width / 2, bar.y + bar.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bar.x + bar.width / 2 + 30, bar.y + bar.height / 2 + 20);
+  await titlebar.dispatchEvent('pointercancel', { pointerId: 1, pointerType: 'mouse' });
+  await page.mouse.up();
+  await expect(window).not.toHaveClass(/is-moving/);
+  const before = await window.boundingBox();
+  const nextBar = await titlebar.boundingBox();
+  await page.mouse.move(nextBar.x + nextBar.width / 2, nextBar.y + nextBar.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(nextBar.x + nextBar.width / 2 + 80, nextBar.y + nextBar.height / 2 + 40);
+  await page.mouse.up();
+  const after = await window.boundingBox();
+  expect(after.x).toBeGreaterThan(before.x);
+  expect(after.y).toBeGreaterThan(before.y);
+});
+
+test('resizes from the lower-right handle within min and surface bounds', async ({ page }) => {
+  await openDesktop(page);
+  await page.locator('[data-desktop-icon="learning-notes"]').dblclick();
+  const surface = page.getByTestId('desktop-surface');
+  const window = page.locator('[data-window-resource="learning-notes"]');
+  await finishWindowAnimation(window);
+  const handle = window.locator('[data-window-resize]');
+  let handleBox = await handle.boundingBox();
+  await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handleBox.x - 800, handleBox.y - 800, { steps: 8 });
+  await page.mouse.up();
+  let resized = await window.boundingBox();
+  expect(resized.width).toBeCloseTo(320, 0);
+  expect(resized.height).toBeCloseTo(220, 0);
+
+  handleBox = await handle.boundingBox();
+  await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(2000, 1600, { steps: 8 });
+  await page.mouse.up();
+  resized = await window.boundingBox();
+  const surfaceBox = await surface.boundingBox();
+  expect(resized.x + resized.width).toBeLessThanOrEqual(surfaceBox.x + surfaceBox.width - 7);
+  expect(resized.y + resized.height).toBeLessThanOrEqual(surfaceBox.y + surfaceBox.height - 7);
+});
+
+test('reconstrains an open window after the viewport shrinks', async ({ page }) => {
+  await openDesktop(page);
+  await page.locator('[data-desktop-icon="canvas-lab"]').dblclick();
+  await finishWindowAnimation(page.locator('[data-window-resource="canvas-lab"]'));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.runFor(20);
+  const surfaceBox = await page.getByTestId('desktop-surface').boundingBox();
+  const windowBox = await page.locator('[data-window-resource="canvas-lab"]').boundingBox();
+  expect(windowBox.x).toBeGreaterThanOrEqual(surfaceBox.x + 7);
+  expect(windowBox.y).toBeGreaterThanOrEqual(surfaceBox.y + 7);
+  expect(windowBox.x + windowBox.width).toBeLessThanOrEqual(surfaceBox.x + surfaceBox.width - 7);
+  expect(windowBox.y + windowBox.height).toBeLessThanOrEqual(surfaceBox.y + surfaceBox.height - 7);
 });

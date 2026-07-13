@@ -63,4 +63,22 @@ describe('window state', () => {
     expect(state.close(first.instance.id).id).toBe(first.instance.id);
     expect(state.getByDedupeKey('template:one')).toBeNull();
   });
+
+  it('selects the highest remaining window after closing the active window', () => {
+    const state = createWindowState();
+    const one = state.open({ id: 'one', dedupeKey: 'one' }).instance;
+    const two = state.open({ id: 'two', dedupeKey: 'two' }).instance;
+    state.focus(one.id);
+    state.close(one.id);
+    expect(state.getActive().id).toBe(two.id);
+  });
+
+  it('destroy is idempotent and clears every index', () => {
+    const state = createWindowState();
+    state.open({ id: 'one', dedupeKey: 'one' });
+    state.destroy();
+    state.destroy();
+    expect(state.values()).toEqual([]);
+    expect(state.getActive()).toBeNull();
+  });
 });
