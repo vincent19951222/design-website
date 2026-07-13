@@ -7,6 +7,7 @@ test.skip(
 
 async function openVisualHome(page, viewport) {
   await page.clock.install();
+  await page.clock.pauseAt(new Date());
   await page.setViewportSize(viewport);
   await page.addInitScript(() => window.localStorage.clear());
   await page.goto('/');
@@ -328,6 +329,70 @@ test('home desktop mobile stickers at 390x844', async ({ page }) => {
   await dragVisualSticker(page, grid, 150, -100);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(page).toHaveScreenshot('home-desktop-stickers-mobile-390x844.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home exit at 25 percent on 1440x900', async ({ page }) => {
+  await openVisualHome(page, { width: 1440, height: 900 });
+  await enterVisualZoom(page);
+  await page.locator('[data-desktop-icon="learning-notes"]').dblclick();
+  await page.evaluate(() => window.__homeApp.seekExit(0.25));
+  await expect(page).toHaveScreenshot('home-exit-25-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home exit at 50 percent on 1440x900', async ({ page }) => {
+  await openVisualHome(page, { width: 1440, height: 900 });
+  await enterVisualZoom(page);
+  await page.locator('[data-desktop-icon="learning-notes"]').dblclick();
+  await page.evaluate(() => window.__homeApp.seekExit(0.5));
+  await expect(page).toHaveScreenshot('home-exit-50-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home Goodbye on 1440x900', async ({ page }) => {
+  await openVisualHome(page, { width: 1440, height: 900 });
+  await enterVisualZoom(page);
+  await page.evaluate(() => window.__homeApp.finishExit());
+  await expect(page).toHaveScreenshot('home-goodbye-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home loop terminal ready on 1440x900', async ({ page }) => {
+  await openVisualHome(page, { width: 1440, height: 900 });
+  await enterVisualZoom(page);
+  await page.evaluate(() => window.__homeApp.finishExit());
+  await page.locator('[data-back-to-start]').click();
+  await page.evaluate(() => window.__homeApp.finishLoopTyping());
+  await expect(page).toHaveScreenshot('home-loop-ready-1440x900.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home Goodbye on 1280x720', async ({ page }) => {
+  await openVisualHome(page, { width: 1280, height: 720 });
+  await enterVisualZoom(page);
+  await page.evaluate(() => window.__homeApp.finishExit());
+  await expect(page).toHaveScreenshot('home-goodbye-1280x720.png', {
+    animations: 'disabled',
+    maxDiffPixels: 100,
+  });
+});
+
+test('home Goodbye on 390x844', async ({ page }) => {
+  await openVisualHome(page, { width: 390, height: 844 });
+  await enterVisualZoom(page);
+  await page.evaluate(() => window.__homeApp.finishExit());
+  await expect(page).toHaveScreenshot('home-goodbye-390x844.png', {
     animations: 'disabled',
     maxDiffPixels: 100,
   });
