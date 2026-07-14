@@ -32,8 +32,8 @@
 ## Monitor Status
 
 ```text
-monitorState: waiting-for-external-prerequisite
-currentCursor: S4-B2
+monitorState: planning-next-child
+currentCursor: S4-B3
 currentManagedUnit: none
 nextManagedUnit: S4-B3
 integrationBranch: feature/works-portfolio
@@ -53,7 +53,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | Order | ID | Depends on | Status | Child Spec | Child Plan | Implementation branch | Verification | Next action |
 |---:|---|---|---|---|---|---|---|---|
 | 1 | `S4-B1` | none | `reference` | approved | approved | `feature/works-portfolio-foundation` | recorded | preserve as reference |
-| 2 | `S4-B2` | `S4-B1` | `external-in-progress` | approved | approved | `feature/portfolio-content-foundation` | not-recorded | wait for external completion and integration |
+| 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
 | 3 | `S4-B3` | `S4-B2` | `planned` | not-created | not-created | `feature/portfolio-articles` | not-recorded | after B2 integration, create and approve child Spec |
 | 4 | `S4-B4` | `S4-B3` | `planned` | not-created | not-created | `feature/portfolio-dashboards` | not-recorded | wait for queue cursor |
 | 5 | `S4-B5A` | `S4-B4` | `planned` | not-created | not-created | `feature/portfolio-knowledge-network` | not-recorded | wait for queue cursor |
@@ -91,7 +91,7 @@ nextAction: preserve as historical reference
 ### S4-B2 — Static Content Foundation
 
 ```text
-status: external-in-progress
+status: integrated
 dependsOn: S4-B1
 specPath: docs/superpowers/specs/2026-07-14-portfolio-content-foundation-design.md
 specCommit: 519937a
@@ -102,16 +102,18 @@ planApproval: approved
 implementationBranch: feature/portfolio-content-foundation
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-content-foundation
 baseCommit: c9eae87
-lastObservedCommit: e3c5f7a
+lastObservedCommit: dcd59d6
 integrationBranch: feature/works-portfolio
 verificationPath: docs/superpowers/plans/2026-07-14-portfolio-content-foundation-verification.md
-verificationCommit: not-recorded
-mergeCommit: not-recorded
-postMergeGate: not-run
-nextAction: wait for the external Session to finish, verify, and integrate the batch
+verificationCommit: dcd59d6
+mergeCommit: b0e9c2a
+postMergeGate: passed — inventory; 22 files / 141 Unit; 140 E2E + 1 Canvas performance; 43 visual; four-entry build
+nextAction: preserve completed evidence and unblock S4-B3 planning
 ```
 
-The Monitor must not commit to, fix, merge, reset, or otherwise take ownership of this external implementation branch. It may only observe evidence and later confirm that the completed batch exists in `feature/works-portfolio`.
+The Monitor did not take ownership of the external implementation branch. The completed Verification commit `dcd59d6` entered `feature/works-portfolio` through merge commit `b0e9c2a`; the Monitor independently re-ran the post-merge inventory, Unit, E2E, Canvas performance, visual, build, and rule gates before recording integration.
+
+Post-merge E2E note: the first parallel run produced one pre-existing sticker Resize constraint failure at 139/140. The isolated case then passed, and a complete unchanged-code rerun passed 140/140 plus the Canvas performance test. No product or test file was modified during reconciliation.
 
 ### S4-B3 — All Article Pages
 
@@ -317,6 +319,7 @@ $currentCursor = (((Get-Content $monitorPath | Select-String '^currentCursor:' |
 $managedUnits = @{
   'S4-B3' = @{
     slug = 's4-b3'
+    next = 'S4-B4'
     branch = 'feature/portfolio-articles'
     worktree = 'E:\Projects\design-website\.worktrees\portfolio-articles'
     spec = 'docs/superpowers/specs/2026-07-14-portfolio-articles-design.md'
@@ -325,6 +328,7 @@ $managedUnits = @{
   }
   'S4-B4' = @{
     slug = 's4-b4'
+    next = 'S4-B5A'
     branch = 'feature/portfolio-dashboards'
     worktree = 'E:\Projects\design-website\.worktrees\portfolio-dashboards'
     spec = 'docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md'
@@ -333,6 +337,7 @@ $managedUnits = @{
   }
   'S4-B5A' = @{
     slug = 's4-b5a'
+    next = 'S4-B5B'
     branch = 'feature/portfolio-knowledge-network'
     worktree = 'E:\Projects\design-website\.worktrees\portfolio-knowledge-network'
     spec = 'docs/superpowers/specs/2026-07-14-portfolio-knowledge-network-design.md'
@@ -341,6 +346,7 @@ $managedUnits = @{
   }
   'S4-B5B' = @{
     slug = 's4-b5b'
+    next = 'S4-B5C'
     branch = 'feature/portfolio-design-showcase'
     worktree = 'E:\Projects\design-website\.worktrees\portfolio-design-showcase'
     spec = 'docs/superpowers/specs/2026-07-14-portfolio-design-showcase-design.md'
@@ -349,6 +355,7 @@ $managedUnits = @{
   }
   'S4-B5C' = @{
     slug = 's4-b5c'
+    next = 'S4-B6'
     branch = 'feature/portfolio-history'
     worktree = 'E:\Projects\design-website\.worktrees\portfolio-history'
     spec = 'docs/superpowers/specs/2026-07-14-portfolio-history-design.md'
@@ -357,6 +364,7 @@ $managedUnits = @{
   }
   'S4-B6' = @{
     slug = 's4-b6'
+    next = 'none'
     branch = 'feature/portfolio-finalization'
     worktree = 'E:\Projects\design-website\.worktrees\portfolio-finalization'
     spec = 'docs/superpowers/specs/2026-07-14-portfolio-finalization-design.md'
@@ -439,6 +447,8 @@ If an invariant fails, repair only the Monitor document from existing evidence, 
 
 - Consumes the external branch head, expected Verification path, integration ancestry, and rule state.
 - Produces either an unchanged waiting state or an evidence-backed `S4-B2: integrated` registry update.
+
+If the Detailed Registry already records `S4-B2` as `integrated` with a passing post-merge gate, skip this task and continue to Task 3.
 
 - [ ] **Step 1: Observe the external branch**
 
@@ -613,10 +623,12 @@ Update Monitor Status:
 
 ```text
 monitorState: executing-child
-currentCursor: current unit id
-currentManagedUnit: current unit id
-nextManagedUnit: next queue id or none
+currentCursor: $currentCursor
+currentManagedUnit: $currentCursor
+nextManagedUnit: $unit.next
 ```
+
+Resolve the variables through the Managed Unit Command Map and write their literal registry values into Monitor Status; never store the PowerShell variable names in the document.
 
 Commit:
 
@@ -811,10 +823,12 @@ For `S4-B3` through `S4-B5C`:
 
 ```text
 monitorState: planning-next-child
-currentCursor: next queue id
+currentCursor: $unit.next
 currentManagedUnit: none
-nextManagedUnit: next queue id
+nextManagedUnit: $unit.next
 ```
+
+Resolve `$unit.next` and write the literal successor ID into Monitor Status.
 
 For `S4-B6`, use the stage-completion task below.
 
@@ -903,6 +917,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-14 | `S4-B1` | historical → `reference` | first-batch Spec, Plan, Verification, accepted commit `284d77a` | registered as completed reference |
 | 2026-07-14 | `S4-B2` | approved → `external-in-progress` | Spec `519937a`, Plan `c9eae87`, observed implementation head `e3c5f7a` | Monitor waiting for external Verification and integration |
 | 2026-07-14 | Stage 4 Monitor | created | Roadmap Design Spec and this Registry | cursor fixed at `S4-B2`; first managed unit is `S4-B3` |
+| 2026-07-14 | `S4-B2` | `external-in-progress` → `integrated` | Verification `dcd59d6`, merge `b0e9c2a`; inventory passed; 141 Unit; 140 E2E + 1 performance; 43 visual; build passed | cursor advanced to `S4-B3` planning |
 
 ## Monitor Completion Gate
 
