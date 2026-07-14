@@ -85,6 +85,17 @@ describe('Works portfolio data', () => {
     });
   });
 
+  it('activates the knowledge network after its interaction implementation passes', () => {
+    expect(resolveWorksItem(
+      { id: 'knowledge-network', title: 'Knowledge Library Network', icon: 'KN', kind: 'internal', routeId: 'knowledge-library-network' },
+      PORTFOLIO_ROUTES,
+    )).toMatchObject({
+      interactive: true,
+      href: '/knowledge-library-network.html',
+      kind: 'internal',
+    });
+  });
+
   it('keeps external and explicit placeholder semantics separate', () => {
     expect(resolveWorksItem(
       { id: 'reference', title: 'Learning Reference', icon: '↗', kind: 'external', href: 'https://developer.mozilla.org/', target: '_blank' },

@@ -35,3 +35,9 @@ test('keeps Personal Learning Dashboard available at its nested entry', async ({
   await expect(page).toHaveTitle('Personal Learning Dashboard — Learning Portfolio');
   await expect(page.getByTestId('dashboard-page')).toBeVisible();
 });
+
+test('keeps the knowledge network available at its standalone entry', async ({ page }) => {
+  await page.goto('/knowledge-library-network.html');
+  await expect(page).toHaveTitle('Knowledge Library Network — Learning Portfolio');
+  await expect(page.locator('[data-network-experience]')).toBeVisible();
+});
