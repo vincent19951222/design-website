@@ -32,10 +32,10 @@
 ## Monitor Status
 
 ```text
-monitorState: planning-next-child
+monitorState: executing-child
 currentCursor: S4-B5A
-currentManagedUnit: none
-nextManagedUnit: S4-B5A
+currentManagedUnit: S4-B5A
+nextManagedUnit: S4-B5B
 integrationBranch: feature/works-portfolio
 integrationWorktree: E:\Projects\design-website\.worktrees\works-portfolio
 stageFiveRegistered: false
@@ -56,7 +56,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
 | 3 | `S4-B3` | `S4-B2` | `integrated` | approved | approved | `feature/portfolio-articles` | recorded | preserve evidence and evaluate S4-B4 |
 | 4 | `S4-B4` | `S4-B3` | `integrated` | approved | approved | `feature/portfolio-dashboards` | recorded | preserve evidence and evaluate S4-B5A |
-| 5 | `S4-B5A` | `S4-B4` | `plan-approved` | approved | approved | `feature/portfolio-knowledge-network` | not-recorded | rerun freshness and launch gate using the existing clean child worktree |
+| 5 | `S4-B5A` | `S4-B4` | `in-progress` | approved | approved | `feature/portfolio-knowledge-network` | not-recorded | execute refreshed Plan 14bda3b with Inline Execution |
 | 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | wait for S4-B5A integration, then run freshness and launch gate |
 | 7 | `S4-B5C` | `S4-B5B` | `plan-approved` | approved | approved | `feature/portfolio-history` | not-recorded | wait for S4-B5B integration, then run freshness and launch gate |
 | 8 | `S4-B6` | `S4-B5C` | `plan-approved` | approved | approved | `feature/portfolio-finalization` | not-recorded | wait for S4-B5C integration, then run freshness and launch gate |
@@ -182,7 +182,7 @@ docs/superpowers/plans/2026-07-14-portfolio-dashboards-verification.md
 ### S4-B5A — Knowledge Network
 
 ```text
-status: plan-approved
+status: in-progress
 dependsOn: S4-B4
 scopeSummary: implement the registered knowledge-network route with DOM + SVG nodes and edges, selection, category filtering, basic pan or drag, and a mobile alternative view
 specPath: docs/superpowers/specs/2026-07-14-portfolio-knowledge-network-design.md
@@ -193,14 +193,14 @@ planCommit: 14bda3b
 planApproval: approved
 implementationBranch: feature/portfolio-knowledge-network
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-knowledge-network
-baseCommit: 8e0b45c65859bb1f056bf35bd4b0144b536cff68
-lastObservedCommit: 39aff76638a3f5d5885f42e6fcb1bdfee36b97e1
+baseCommit: c9fa510f293129dc1f2e648c31bd4d0ed075e56d
+lastObservedCommit: c9fa510f293129dc1f2e648c31bd4d0ed075e56d
 integrationBranch: feature/works-portfolio
 verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: rerun freshness and launch gate, then fast-forward the existing clean child worktree to the new launch commit
+nextAction: fast-forward the existing clean child worktree to this launch commit and execute refreshed Plan 14bda3b with Inline Execution
 ```
 
 Expected document slugs:
@@ -940,6 +940,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-14 | `S4-B5A` | `plan-approved` → `in-progress` | freshness passed at integration head `8e0b45c`; B4 Verification and eleven-entry build matched the approved dynamic-baseline contract; the sole network route, local path, Works routeId, package scripts, Vite inputs, inventory, and rule mirror remain valid; no `src/knowledge-network/**`, implementation branch, or target worktree exists; the separate `codex/b5a-planning` worktree is clean and remains untouched; no other managed row is active | launch recorded; Inline Execution of only S4-B5A is permitted |
 | 2026-07-14 | `S4-B5A` | `in-progress` → `needs-refresh` | launch gate found the approved Plan compared `git merge-base HEAD feature/works-portfolio` with recorded base `8e0b45c`, but both branches correctly pointed to launch commit `39aff76`; the launch commit's sole parent is the recorded base and its diff contains only the Monitor; refreshed Plan `14bda3b` now validates this literal topology and was self-tested successfully | child stopped before inherited baseline completion, reference audit, product changes, or commits; worktree clean; refreshed Plan approval is required before relaunch |
 | 2026-07-15 | `S4-B5A` | refreshed `needs-refresh` → `plan-approved` | user explicitly approved refreshed Plan `14bda3b`; Spec `490fc6a` and all product scope, file boundaries, TDD tasks, visual matrix, gate totals, and excluded scope remain unchanged | rerun freshness and launch gate; reuse only the registered clean child branch/worktree and fast-forward it to the new launch commit |
+| 2026-07-15 | `S4-B5A` | refreshed `plan-approved` → `in-progress` | freshness passed at integration head `c9fa510`; only refreshed Plan and Monitor documents changed since the prior launch; inventory, B4 ancestry, rule mirror, route/Works/Vite contracts, clean child state, product-directory absence, and strict serial invariants passed; old launch `39aff76` is an ancestor of the integration branch | launch recorded; fast-forward the registered child branch/worktree and execute only refreshed S4-B5A |
 
 ## Monitor Completion Gate
 
