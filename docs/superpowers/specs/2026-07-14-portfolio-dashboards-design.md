@@ -356,7 +356,7 @@ Mock tools：
 行为：
 
 - category filter 只影响 Explore 列表。
-- filter 后显示结果计数；无结果时显示可恢复的 empty state。
+- filter 后显示结果计数；当前四个批准分类都至少保留一个结果。
 - tool row 展开显示 Inputs、Output 和 Best for。
 - 同时只展开一个 row。
 - Select tool 更新 selectedToolId 并进入 Configure。
