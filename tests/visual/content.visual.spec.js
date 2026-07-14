@@ -97,3 +97,9 @@ addArticleVisualCases({
   routeId: 'live-sharing-notes',
   sectionId: 'keep-the-room-involved',
 });
+
+addArticleVisualCases({
+  title: 'Creator Workflow Notes',
+  routeId: 'creator-workflow-notes',
+  sectionId: 'publish-a-working-version',
+});

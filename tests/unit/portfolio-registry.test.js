@@ -71,6 +71,7 @@ describe('portfolio route registry', () => {
       'domain-basics',
       'deployment-notes',
       'live-sharing-notes',
+      'creator-workflow-notes',
       'infinite-canvas',
     ]);
     expect(getPortfolioRoute('deployment-notes')).toMatchObject({
@@ -80,6 +81,11 @@ describe('portfolio route registry', () => {
     });
     expect(getPortfolioRoute('live-sharing-notes')).toMatchObject({
       dataModule: 'live-sharing-notes',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('creator-workflow-notes')).toMatchObject({
+      dataModule: 'creator-workflow-notes',
       implementationStatus: 'implemented',
       visualStatus: 'matched',
     });

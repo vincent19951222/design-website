@@ -177,7 +177,8 @@ test('opens Live Sharing Notes with its session structure', async ({ page }) => 
   await expect(page.locator('[data-content-block="gallery"]')).toHaveCount(1);
   await expect(page.locator('[data-article-previous]')).toHaveAttribute('href', '/tutorials/deployment-notes/');
   await expect(page.locator('[data-article-next]')).toContainText('Creator Workflow Notes');
-  await expect(page.locator('[data-article-next]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[data-article-next]')).toHaveAttribute('href', '/tutorials/creator-workflow-notes/');
+  await expect(page.locator('[data-article-next]')).not.toHaveAttribute('aria-disabled');
 });
 
 test('uses the Live Sharing mobile TOC without runtime errors', async ({ page }) => {
