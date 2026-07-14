@@ -70,10 +70,16 @@ describe('portfolio route registry', () => {
     expect(implemented.map((route) => route.id)).toEqual([
       'domain-basics',
       'deployment-notes',
+      'live-sharing-notes',
       'infinite-canvas',
     ]);
     expect(getPortfolioRoute('deployment-notes')).toMatchObject({
       dataModule: 'deployment-notes',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('live-sharing-notes')).toMatchObject({
+      dataModule: 'live-sharing-notes',
       implementationStatus: 'implemented',
       visualStatus: 'matched',
     });

@@ -91,3 +91,9 @@ addArticleVisualCases({
   routeId: 'deployment-notes',
   sectionId: 'publish-safely',
 });
+
+addArticleVisualCases({
+  title: 'Live Sharing Notes',
+  routeId: 'live-sharing-notes',
+  sectionId: 'keep-the-room-involved',
+});

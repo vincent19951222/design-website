@@ -151,7 +151,8 @@ test('opens Deployment Notes with its release workflow', async ({ page }) => {
   await expect(page.locator('[data-content-block="code"]')).toHaveCount(2);
   await expect(page.locator('[data-article-previous]')).toHaveAttribute('href', '/tutorials/domain-basics/');
   await expect(page.locator('[data-article-next]')).toContainText('Live Sharing Notes');
-  await expect(page.locator('[data-article-next]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[data-article-next]')).toHaveAttribute('href', '/tutorials/live-sharing-notes/');
+  await expect(page.locator('[data-article-next]')).not.toHaveAttribute('aria-disabled');
 });
 
 test('copies Deployment code and returns to Works without errors', async ({ page, context }) => {
