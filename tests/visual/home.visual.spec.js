@@ -6,12 +6,14 @@ test.skip(
 );
 
 async function openVisualHome(page, viewport) {
-  await page.clock.install();
-  await page.clock.pauseAt(new Date());
+  const visualTime = new Date();
+  await page.clock.install({ time: visualTime });
+  await page.clock.pauseAt(visualTime.getTime() + 60000);
+  await page.clock.setSystemTime(visualTime);
   await page.setViewportSize(viewport);
   await page.addInitScript(() => window.localStorage.clear());
   await page.goto('/');
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
+  await page.clock.fastForward(100);
 
   const fonts = await page.evaluate(async () => {
     const expected = [
