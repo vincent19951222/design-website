@@ -23,8 +23,8 @@
 - The OS home fourth batch is complete: interactive stars and draggable desktop stickers.
 - The OS home fifth batch is complete: reversible exit scrolling, Goodbye, and the fresh-session Back to Start loop.
 - OS Home Stage 3 batches one through five are complete; do not begin new OS Home scope without a separately approved specification and plan.
-- The Stage 4 umbrella design is approved. The active planning scope is Stage 4 first batch: route inventory, portfolio registry, Works index, `/works.html`, the minimal `/#works` bridge, and the existing OS navigation intent.
-- Stage 4 first-batch product implementation must not begin until its dedicated specification and executable plan are committed and approved.
+- The Stage 4 umbrella design and first-batch implementation plan are approved. The active implementation scope is route inventory, portfolio registry, Works index, `/works.html`, the minimal `/#works` bridge, and the existing OS navigation intent.
+- Do not create detail-page templates or implement article, dashboard, knowledge-network, design-showcase, history, or local reference-loader modules in the Stage 4 first batch.
 - Do not implement the full phase-five router, CMS features, backend services, authentication, or new OS Home and Infinite Canvas capabilities during Stage 4.
 - Stage 4 uses committed generic mock content and may load optional local reference overrides only from a Git-ignored development directory.
 - Use Vanilla JavaScript, Vite, DOM rendering, CSS transforms, Vitest, and Playwright.

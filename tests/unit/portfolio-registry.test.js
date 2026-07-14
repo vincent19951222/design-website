@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import {
+  PORTFOLIO_INVENTORY_META,
+  PORTFOLIO_ROUTES,
+  getPortfolioRoute,
+} from '../../src/portfolio/route-registry.js';
+import { validatePortfolioRoutes } from '../../src/portfolio/registry-validation.js';
+import { renderRouteInventory } from '../../scripts/write-route-inventory.mjs';
+
+const APPROVED_PAGE_TYPES = new Set([
+  'article',
+  'dashboard',
+  'network',
+  'design-showcase',
+  'history',
+  'canvas',
+]);
+
+describe('portfolio route registry', () => {
+  it('records a deterministic audit source and capture date', () => {
+    expect(PORTFOLIO_INVENTORY_META).toMatchObject({
+      capturedAt: '2026-07-14',
+      sourceUrl: 'https://hiesther.me/',
+      sourceStatus: 'captured',
+    });
+  });
+
+  it('contains the current audited route identities', () => {
+    const ids = PORTFOLIO_ROUTES.map((route) => route.id);
+    expect(ids).toEqual(expect.arrayContaining([
+      'domain-basics',
+      'learning-system',
+      'deployment-notes',
+      'live-sharing-notes',
+      'creator-workflow-notes',
+      'knowledge-library-network',
+      'local-tool-builder',
+      'personal-learning-dashboard',
+      'architecture-to-ai',
+      'learning-design-system',
+      'readme-cards',
+      'design-skill-story',
+      'components-preview',
+      'interface-archive-v1',
+      'interface-archive-v2',
+      'hero-type-playground',
+      'infinite-canvas',
+    ]));
+    expect(ids).toHaveLength(17);
+  });
+
+  it('uses unique ids and paths with approved enums', () => {
+    const errors = validatePortfolioRoutes(PORTFOLIO_ROUTES);
+    expect(errors).toEqual([]);
+    expect(new Set(PORTFOLIO_ROUTES.map((route) => route.id)).size)
+      .toBe(PORTFOLIO_ROUTES.length);
+    expect(new Set(PORTFOLIO_ROUTES.map((route) => route.sourceRoute)).size)
+      .toBe(PORTFOLIO_ROUTES.length);
+    expect(new Set(PORTFOLIO_ROUTES.map((route) => route.localRoute)).size)
+      .toBe(PORTFOLIO_ROUTES.length);
+    PORTFOLIO_ROUTES.forEach((route) => {
+      expect(APPROVED_PAGE_TYPES.has(route.pageType)).toBe(true);
+    });
+  });
+
+  it('keeps only the existing Canvas route implemented in batch one', () => {
+    const implemented = PORTFOLIO_ROUTES.filter(
+      (route) => route.implementationStatus === 'implemented',
+    );
+    expect(implemented).toHaveLength(1);
+    expect(implemented[0]).toMatchObject({
+      id: 'infinite-canvas',
+      pageType: 'canvas',
+      localRoute: '/infinite-canvas.html',
+      visualStatus: 'matched',
+    });
+  });
+
+  it('looks up a route without exposing mutable registry state', () => {
+    const route = getPortfolioRoute('domain-basics');
+    expect(route).toMatchObject({ id: 'domain-basics', pageType: 'article' });
+    expect(getPortfolioRoute('missing')).toBeNull();
+    expect(Object.isFrozen(route)).toBe(true);
+    expect(Object.isFrozen(route.primaryInteractions)).toBe(true);
+  });
+
+  it('renders a stable generated inventory', () => {
+    const markdown = renderRouteInventory(PORTFOLIO_INVENTORY_META, PORTFOLIO_ROUTES);
+    expect(markdown).toContain('# Internal Portfolio Route Inventory');
+    expect(markdown).toContain('Generated from `src/portfolio/route-registry.js`');
+    expect(markdown).toContain('| domain-basics |');
+    expect(markdown).toContain('| infinite-canvas |');
+    expect(markdown).toContain('implemented');
+    expect(markdown).toContain('matched');
+    expect(markdown).toContain('## Page Type Summary');
+    expect(markdown).toContain('- article:');
+  });
+});
+
+describe('portfolio route validation', () => {
+  it('reports duplicate ids, invalid enums, and invalid paths', () => {
+    const invalid = [
+      {
+        id: 'Bad Id',
+        sourceRoute: '/same',
+        sourceEntry: 'Works',
+        localRoute: 'missing-slash',
+        pageType: 'unknown',
+        title: 'Invalid',
+        summary: 'Invalid',
+        viewportBehavior: 'responsive',
+        primaryInteractions: [],
+        requiredAssets: [],
+        referenceScreenshots: [],
+        implementationStatus: 'done',
+        visualStatus: 'done',
+      },
+      {
+        id: 'Bad Id',
+        sourceRoute: '/same',
+        sourceEntry: 'Works',
+        localRoute: 'missing-slash',
+        pageType: 'article',
+        title: 'Duplicate',
+        summary: 'Duplicate',
+        viewportBehavior: 'responsive',
+        primaryInteractions: [],
+        requiredAssets: [],
+        referenceScreenshots: [],
+        implementationStatus: 'not-started',
+        visualStatus: 'no-baseline',
+      },
+    ];
+    const errors = validatePortfolioRoutes(invalid);
+    expect(errors).toEqual(expect.arrayContaining([
+      'route[0].id must use lowercase kebab-case',
+      'duplicate id: Bad Id',
+      'duplicate sourceRoute: /same',
+      'duplicate localRoute: missing-slash',
+      'route[0].localRoute must start with /',
+      'route[0].pageType is invalid: unknown',
+      'route[0].implementationStatus is invalid: done',
+      'route[0].visualStatus is invalid: done',
+    ]));
+  });
+});

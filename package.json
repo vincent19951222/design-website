@@ -9,7 +9,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test tests/e2e --grep-invert @performance --workers=4 && playwright test tests/e2e/performance.spec.js --workers=1",
-    "test:visual": "playwright test tests/visual"
+    "test:visual": "playwright test tests/visual",
+    "portfolio:inventory": "node scripts/write-route-inventory.mjs",
+    "portfolio:inventory:check": "node scripts/write-route-inventory.mjs --check"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
