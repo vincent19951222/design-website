@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validateContentPage } from '../../src/content/content-page.js';
+import { getContentPage } from '../../src/content/pages/index.js';
 import { PORTFOLIO_ROUTES } from '../../src/portfolio/route-registry.js';
 
 const validPage = {
@@ -30,4 +31,15 @@ describe('content page contract', () => {
     expect(validateContentPage({ ...validPage, nextRoute: 'infinite-canvas' }, PORTFOLIO_ROUTES))
       .toContain('nextRoute must reference an article route or be null');
   });
+});
+
+it('registers Domain Basics with every approved block type', () => {
+  const page = getContentPage('domain-basics');
+  expect(validateContentPage(page, PORTFOLIO_ROUTES)).toEqual([]);
+  const types = new Set(page.sections.flatMap((section) => section.blocks.map((block) => block.type)));
+  expect(types).toEqual(new Set([
+    'paragraph', 'heading', 'image', 'code', 'quote',
+    'callout', 'steps', 'gallery', 'link-list', 'demo',
+  ]));
+  expect(getContentPage('missing')).toBeNull();
 });

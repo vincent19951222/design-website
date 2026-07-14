@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Domain relationship map</title>
+  <desc id="desc">Three blocks labeled Domain, DNS, and Host connected by yellow lines.</desc>
+  <rect width="1200" height="720" fill="#f5edda"/>
+  <path d="M340 360H520M680 360H860" stroke="#f1c84a" stroke-width="14" stroke-linecap="round"/>
+  <g fill="#fffdf8" stroke="#112a50" stroke-width="4">
+    <rect x="80" y="230" width="260" height="260" rx="32"/>
+    <rect x="470" y="230" width="260" height="260" rx="32"/>
+    <rect x="860" y="230" width="260" height="260" rx="32"/>
+  </g>
+  <g fill="#112a50" font-family="ui-monospace, monospace" font-size="42" font-weight="700" text-anchor="middle">
+    <text x="210" y="375">DOMAIN</text><text x="600" y="375">DNS</text><text x="990" y="375">HOST</text>
+  </g>
+</svg>
