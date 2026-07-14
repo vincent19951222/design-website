@@ -205,7 +205,8 @@ test('opens Creator Workflow Notes with a reusable publishing loop', async ({ pa
   await expect(page.locator('.content-demo__link')).toHaveAttribute('href', '/infinite-canvas.html');
   await expect(page.locator('[data-article-previous]')).toHaveAttribute('href', '/tutorials/live-sharing-notes/');
   await expect(page.locator('[data-article-next]')).toContainText('Architecture to AI');
-  await expect(page.locator('[data-article-next]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[data-article-next]')).toHaveAttribute('href', '/tutorials/architecture-to-ai/');
+  await expect(page.locator('[data-article-next]')).not.toHaveAttribute('aria-disabled');
 });
 
 test('navigates Creator Workflow sections without horizontal overflow', async ({ page }) => {

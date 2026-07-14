@@ -103,3 +103,9 @@ addArticleVisualCases({
   routeId: 'creator-workflow-notes',
   sectionId: 'publish-a-working-version',
 });
+
+addArticleVisualCases({
+  title: 'Architecture to AI',
+  routeId: 'architecture-to-ai',
+  sectionId: 'compare-generated-directions',
+});

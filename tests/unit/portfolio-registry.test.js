@@ -72,6 +72,7 @@ describe('portfolio route registry', () => {
       'deployment-notes',
       'live-sharing-notes',
       'creator-workflow-notes',
+      'architecture-to-ai',
       'infinite-canvas',
     ]);
     expect(getPortfolioRoute('deployment-notes')).toMatchObject({
@@ -86,6 +87,11 @@ describe('portfolio route registry', () => {
     });
     expect(getPortfolioRoute('creator-workflow-notes')).toMatchObject({
       dataModule: 'creator-workflow-notes',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('architecture-to-ai')).toMatchObject({
+      dataModule: 'architecture-to-ai',
       implementationStatus: 'implemented',
       visualStatus: 'matched',
     });

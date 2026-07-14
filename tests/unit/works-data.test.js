@@ -64,6 +64,17 @@ describe('Works portfolio data', () => {
     });
   });
 
+  it('activates Architecture to AI after visual approval', () => {
+    expect(resolveWorksItem(
+      { id: 'architecture-ai', title: 'Architecture to AI', icon: 'AI', kind: 'internal', routeId: 'architecture-to-ai' },
+      PORTFOLIO_ROUTES,
+    )).toMatchObject({
+      interactive: true,
+      href: '/tutorials/architecture-to-ai/',
+      kind: 'internal',
+    });
+  });
+
   it('keeps external and explicit placeholder semantics separate', () => {
     expect(resolveWorksItem(
       { id: 'reference', title: 'Learning Reference', icon: '↗', kind: 'external', href: 'https://developer.mozilla.org/', target: '_blank' },
