@@ -142,3 +142,27 @@ test('returns to Works and exposes zero runtime errors', async ({ page }) => {
   await expect(page.getByTestId('works-page')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('opens Deployment Notes with its release workflow', async ({ page }) => {
+  await page.goto('/tutorials/deployment-notes/');
+  await expect(page.getByTestId('content-page')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Deployment Notes');
+  await expect(page.locator('[data-content-section]')).toHaveCount(4);
+  await expect(page.locator('[data-content-block="code"]')).toHaveCount(2);
+  await expect(page.locator('[data-article-previous]')).toHaveAttribute('href', '/tutorials/domain-basics/');
+  await expect(page.locator('[data-article-next]')).toContainText('Live Sharing Notes');
+  await expect(page.locator('[data-article-next]')).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('copies Deployment code and returns to Works without errors', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/tutorials/deployment-notes/');
+  await page.locator('[data-copy-code]').first().click();
+  await expect(page.locator('[aria-live="polite"]')).toHaveText('Code copied to clipboard.');
+  await page.locator('[data-back-to-works]').click();
+  await expect(page).toHaveURL(/\/#works$/);
+  expect(errors).toEqual([]);
+});

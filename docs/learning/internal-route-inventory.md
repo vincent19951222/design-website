@@ -21,7 +21,7 @@
 
 | id | sourceRoute | sourceEntry | pageType | localRoute | dataModule | viewportBehavior | primaryInteractions | requiredAssets | referenceScreenshots | implementationStatus | visualStatus |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| deployment-notes | /tutorials/部署教程/ | Home desktop | article | /tutorials/deployment-notes/ | — | responsive desktop and mobile | — | generic mock content | deployment-notes-desktop-1440x900.png<br>deployment-notes-mobile-390x844.png | not-started | no-baseline |
+| deployment-notes | /tutorials/部署教程/ | Home desktop | article | /tutorials/deployment-notes/ | deployment-notes | responsive desktop and mobile | — | generic mock content | deployment-notes-desktop-1440x900.png<br>deployment-notes-mobile-390x844.png | in-progress | no-baseline |
 | domain-basics | /tutorials/域名教程/ | Home desktop | article | /tutorials/domain-basics/ | domain-basics | responsive desktop and mobile | — | generic mock content | domain-basics-desktop-1440x900.png<br>domain-basics-mobile-390x844.png | implemented | matched |
 | live-sharing-notes | /tutorials/直播分享/ | Home desktop | article | /tutorials/live-sharing-notes/ | — | responsive desktop and mobile | — | generic mock content | live-sharing-notes-desktop-1440x900.png<br>live-sharing-notes-mobile-390x844.png | not-started | no-baseline |
 | architecture-to-ai | /tutorials/arch-to-ai/ | Home desktop | article | /tutorials/architecture-to-ai/ | — | responsive desktop and mobile | — | generic mock content | architecture-to-ai-desktop-1440x900.png<br>architecture-to-ai-mobile-390x844.png | not-started | no-baseline |

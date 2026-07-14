@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Rollback checklist</title><desc id="desc">A release checklist beside a large return arrow.</desc>
+  <rect width="1200" height="720" fill="#112a50"/><rect x="140" y="100" width="500" height="520" rx="32" fill="#fffdf8"/>
+  <g fill="none" stroke="#f1c84a" stroke-width="12" stroke-linecap="round"><path d="M220 230l24 24 48-62M220 340l24 24 48-62M220 450l24 24 48-62"/><path d="M1010 280H790l80-80M790 280l80 80"/></g>
+  <g fill="#112a50" font-family="ui-monospace,monospace" font-size="30"><text x="340" y="240">BUILD</text><text x="340" y="350">SMOKE</text><text x="340" y="460">RECORD</text></g>
+</svg>
