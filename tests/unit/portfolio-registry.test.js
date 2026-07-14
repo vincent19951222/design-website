@@ -63,15 +63,17 @@ describe('portfolio route registry', () => {
     });
   });
 
-  it('keeps only the existing Canvas route implemented in batch one', () => {
+  it('keeps only Canvas and the approved baseline article implemented', () => {
     const implemented = PORTFOLIO_ROUTES.filter(
       (route) => route.implementationStatus === 'implemented',
     );
-    expect(implemented).toHaveLength(1);
-    expect(implemented[0]).toMatchObject({
-      id: 'infinite-canvas',
-      pageType: 'canvas',
-      localRoute: '/infinite-canvas.html',
+    expect(implemented.map((route) => route.id)).toEqual([
+      'domain-basics',
+      'infinite-canvas',
+    ]);
+    expect(getPortfolioRoute('domain-basics')).toMatchObject({
+      localRoute: '/tutorials/domain-basics/',
+      dataModule: 'domain-basics',
       visualStatus: 'matched',
     });
   });
@@ -94,6 +96,27 @@ describe('portfolio route registry', () => {
     expect(markdown).toContain('matched');
     expect(markdown).toContain('## Page Type Summary');
     expect(markdown).toContain('- article:');
+  });
+
+  it('requires a data module for started article routes', () => {
+    const domain = getPortfolioRoute('domain-basics');
+    expect(domain).toMatchObject({
+      pageType: 'article',
+      dataModule: 'domain-basics',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    const invalid = PORTFOLIO_ROUTES.map((route) => (
+      route.id === 'domain-basics' ? { ...route, dataModule: null } : route
+    ));
+    expect(validatePortfolioRoutes(invalid)).toContain(
+      'route[0].started article must define dataModule',
+    );
+  });
+
+  it('includes data modules in the generated inventory', () => {
+    const markdown = renderRouteInventory(PORTFOLIO_INVENTORY_META, PORTFOLIO_ROUTES);
+    expect(markdown).toContain('| id | sourceRoute | sourceEntry | pageType | localRoute | dataModule |');
   });
 });
 

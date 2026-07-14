@@ -1,0 +1,23 @@
+{
+  "pages": {
+    "domain-basics": {
+      "eyebrow": "LOCAL REFERENCE / ARTICLE",
+      "title": "Local reference title",
+      "summary": "Optional private development copy.",
+      "cover": {
+        "src": "/reference-local/assets/domain-cover.png",
+        "alt": "Local reference cover",
+        "caption": "This file is only an allowed-field example."
+      },
+      "sections": [
+        {
+          "id": "local-section",
+          "title": "Local section",
+          "blocks": [
+            { "type": "paragraph", "text": "Private reference content belongs only in the ignored local directory." }
+          ]
+        }
+      ]
+    }
+  }
+}

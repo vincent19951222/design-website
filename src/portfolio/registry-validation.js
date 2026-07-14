@@ -58,6 +58,16 @@ export function validatePortfolioRoutes(routes) {
     if (!VISUAL_STATUSES.includes(route.visualStatus)) {
       errors.push(`${prefix}.visualStatus is invalid: ${route.visualStatus}`);
     }
+    if (route.dataModule !== null && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(route.dataModule)) {
+      errors.push(`${prefix}.dataModule must use lowercase kebab-case or be null`);
+    }
+    if (
+      route.pageType === 'article'
+      && route.implementationStatus !== 'not-started'
+      && !route.dataModule
+    ) {
+      errors.push(`${prefix}.started article must define dataModule`);
+    }
     ['primaryInteractions', 'requiredAssets', 'referenceScreenshots'].forEach((field) => {
       if (!Array.isArray(route[field])) errors.push(`${prefix}.${field} must be an array`);
     });

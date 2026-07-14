@@ -1,5 +1,6 @@
 const freezeRoute = (route) => Object.freeze({
   ...route,
+  dataModule: route.dataModule ?? null,
   viewportBehavior: route.viewportBehavior ?? 'responsive desktop and mobile',
   primaryInteractions: Object.freeze([...(route.primaryInteractions ?? [])]),
   requiredAssets: Object.freeze([...(route.requiredAssets ?? ['generic mock content'])]),
@@ -19,7 +20,7 @@ export const PORTFOLIO_INVENTORY_META = Object.freeze({
 });
 
 export const PORTFOLIO_ROUTES = Object.freeze([
-  freezeRoute({ id: 'domain-basics', sourceRoute: '/tutorials/域名教程/', sourceEntry: 'Home desktop', localRoute: '/tutorials/domain-basics/', pageType: 'article', title: 'Domain Basics', summary: 'A practical domain setup guide.' }),
+  freezeRoute({ id: 'domain-basics', sourceRoute: '/tutorials/域名教程/', sourceEntry: 'Home desktop', localRoute: '/tutorials/domain-basics/', pageType: 'article', title: 'Domain Basics', summary: 'A practical domain setup guide.', dataModule: 'domain-basics', implementationStatus: 'implemented', visualStatus: 'matched' }),
   freezeRoute({ id: 'learning-system', sourceRoute: '/tutorials/人生系统/', sourceEntry: 'Home desktop', localRoute: '/dashboards/learning-system/', pageType: 'dashboard', title: 'Learning System', summary: 'A personal learning system dashboard.', primaryInteractions: ['system views', 'guided workflow'] }),
   freezeRoute({ id: 'deployment-notes', sourceRoute: '/tutorials/部署教程/', sourceEntry: 'Home desktop', localRoute: '/tutorials/deployment-notes/', pageType: 'article', title: 'Deployment Notes', summary: 'A compact deployment workflow.' }),
   freezeRoute({ id: 'live-sharing-notes', sourceRoute: '/tutorials/直播分享/', sourceEntry: 'Home desktop', localRoute: '/tutorials/live-sharing-notes/', pageType: 'article', title: 'Live Sharing Notes', summary: 'A repeatable live sharing process.' }),

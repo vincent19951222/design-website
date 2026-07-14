@@ -32,8 +32,13 @@ test('uses honest internal, external, and placeholder link semantics', async ({ 
     .toHaveAttribute('target', '_blank');
   await expect(page.locator('[data-work-item="learning-reference"]'))
     .toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(page.locator('[data-work-item="domain-basics"]')).not.toHaveAttribute('href');
-  await expect(page.locator('[data-work-item="domain-basics"]')).toContainText('整理中');
+  await expect(page.locator('[data-work-item="domain-basics"]'))
+    .toHaveAttribute('href', '/tutorials/domain-basics/');
+  await expect(page.locator('[data-work-item="future-notes"]')).not.toHaveAttribute('href');
+  await expect(page.locator('[data-work-item="future-notes"]')).toContainText('整理中');
+  await page.locator('[data-work-item="domain-basics"]').click();
+  await expect(page).toHaveURL(/\/tutorials\/domain-basics\/$/);
+  await expect(page.getByTestId('content-page')).toBeVisible();
 });
 
 test('mounts the same Works module at /#works', async ({ page }) => {

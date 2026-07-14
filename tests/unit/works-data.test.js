@@ -44,13 +44,24 @@ describe('Works portfolio data', () => {
 
   it('turns unfinished internal items into honest placeholders', () => {
     expect(resolveWorksItem(
-      { id: 'domain', title: 'Domain Basics', icon: 'DB', kind: 'internal', routeId: 'domain-basics' },
+      { id: 'deployment', title: 'Deployment Notes', icon: 'DN', kind: 'internal', routeId: 'deployment-notes' },
       PORTFOLIO_ROUTES,
     )).toMatchObject({
       interactive: false,
       href: null,
       kind: 'placeholder',
       statusLabel: '整理中',
+    });
+  });
+
+  it('activates Domain Basics after the baseline article is implemented', () => {
+    expect(resolveWorksItem(
+      { id: 'domain', title: 'Domain Basics', icon: 'DB', kind: 'internal', routeId: 'domain-basics' },
+      PORTFOLIO_ROUTES,
+    )).toMatchObject({
+      interactive: true,
+      href: '/tutorials/domain-basics/',
+      kind: 'internal',
     });
   });
 

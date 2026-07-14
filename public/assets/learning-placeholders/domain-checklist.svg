@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Domain verification checklist</title>
+  <desc id="desc">A generic checklist for records, certificates, redirects, and rollback notes.</desc>
+  <rect width="1200" height="720" fill="#112a50"/>
+  <rect x="250" y="90" width="700" height="540" rx="34" fill="#fffdf8"/>
+  <g fill="none" stroke="#f1c84a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M340 230l22 22 44-54M340 330l22 22 44-54M340 430l22 22 44-54M340 530l22 22 44-54"/>
+  </g>
+  <g fill="#112a50" font-family="ui-monospace, monospace" font-size="34">
+    <text x="450" y="240">RECORDS</text><text x="450" y="340">CERTIFICATE</text><text x="450" y="440">REDIRECT</text><text x="450" y="540">ROLLBACK</text>
+  </g>
+</svg>
