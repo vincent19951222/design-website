@@ -55,7 +55,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 1 | `S4-B1` | none | `reference` | approved | approved | `feature/works-portfolio-foundation` | recorded | preserve as reference |
 | 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
 | 3 | `S4-B3` | `S4-B2` | `plan-approved` | approved | approved | `feature/portfolio-articles` | not-recorded | run freshness and launch gate |
-| 4 | `S4-B4` | `S4-B3` | `planned` | not-created | not-created | `feature/portfolio-dashboards` | not-recorded | wait for queue cursor |
+| 4 | `S4-B4` | `S4-B3` | `plan-approved` | approved | approved | `feature/portfolio-dashboards` | not-recorded | wait for S4-B3 integration, then run freshness and launch gate |
 | 5 | `S4-B5A` | `S4-B4` | `planned` | not-created | not-created | `feature/portfolio-knowledge-network` | not-recorded | wait for queue cursor |
 | 6 | `S4-B5B` | `S4-B5A` | `planned` | not-created | not-created | `feature/portfolio-design-showcase` | not-recorded | wait for queue cursor |
 | 7 | `S4-B5C` | `S4-B5B` | `planned` | not-created | not-created | `feature/portfolio-history` | not-recorded | wait for queue cursor |
@@ -150,15 +150,15 @@ docs/superpowers/plans/2026-07-14-portfolio-articles-verification.md
 ### S4-B4 — App / Dashboard Pages
 
 ```text
-status: planned
+status: plan-approved
 dependsOn: S4-B3
 scopeSummary: implement dashboard and tool-demo routes with their approved tabs, filters, expansion, view switching, mobile rearrangement, and visual acceptance
-specPath: not-created
-specCommit: not-recorded
-specApproval: not-approved
-planPath: not-created
-planCommit: not-recorded
-planApproval: not-approved
+specPath: docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md
+specCommit: 20d6b91
+specApproval: approved
+planPath: docs/superpowers/plans/2026-07-14-portfolio-dashboards.md
+planCommit: 88bd2fe
+planApproval: approved
 implementationBranch: feature/portfolio-dashboards
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-dashboards
 baseCommit: not-recorded
@@ -168,7 +168,7 @@ verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: wait until S4-B3 is integrated
+nextAction: wait until S4-B3 is integrated, then run freshness and launch gate
 ```
 
 Expected document slugs:
@@ -920,6 +920,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-14 | `S4-B2` | `external-in-progress` → `integrated` | Verification `dcd59d6`, merge `b0e9c2a`; inventory passed; 141 Unit; 140 E2E + 1 performance; 43 visual; build passed | cursor advanced to `S4-B3` planning |
 | 2026-07-14 | `S4-B3` | `planned` → `spec-approved` | Article rollout Spec `633e436`, user approval | executable Plan is the only permitted next action |
 | 2026-07-14 | `S4-B3` | `spec-approved` → `plan-approved` | Spec `633e436`, executable Plan `cdf234d`, user approval | freshness and child launch gate are the only permitted next actions |
+| 2026-07-14 | `S4-B4` | `planned` → `plan-approved` | Dashboard Spec `20d6b91`, executable Plan `88bd2fe`, delegated user approval | remains non-executable until S4-B3 is integrated; then freshness and launch gate apply |
 
 ## Monitor Completion Gate
 
