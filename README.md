@@ -1,6 +1,13 @@
-# Infinite Canvas Learning Lab
+# Design Website Learning Lab
 
-A desktop-first, editorial paper canvas built with vanilla JavaScript. It supports movable and resizable DOM cards, SVG connections, zooming and panning, a minimap, undo history, and local persistence. The accepted desktop range starts at 1024px.
+A clean-room interaction design project built with vanilla JavaScript, Vite, Vitest, and Playwright. The current `main` branch contains two independent experiences.
+
+## Experiences
+
+- **OS Home** (`/`) — a staged transition into an interactive desktop with icons, shared windows, interactive stars, draggable stickers, reversible exit scrolling, a Goodbye scene, and a fresh-session Back to Start loop.
+- **Infinite Canvas** (`/infinite-canvas.html`) — an editorial paper canvas with movable and resizable DOM cards, SVG connections, zooming and panning, a minimap, undo history, and local persistence.
+
+The primary desktop targets are 1440×900 and 1280×720, with an operable path at 390×844.
 
 ## Run
 
@@ -27,6 +34,16 @@ Visual regression covers the clean canvas at 1024x720, 1280x720, and 1440x900, p
 The approved pixel baselines use Playwright's bundled Chromium on Windows with the exact self-hosted Fontsource versions pinned in `package.json`. Linux and macOS font rasterization are not treated as pixel-identical; running visual regression on either platform requires explicitly generating, reviewing, and approving a platform-specific baseline.
 
 ## Architecture
+
+### OS Home
+
+- `src/home/main.js` starts the home experience.
+- `src/home/zoom-transition.js` and `src/home/launch-transition.js` coordinate the staged entry.
+- `src/home/desktop.js` renders the desktop shell, with focused modules for icons, stars, stickers, and interaction styles.
+- `src/home/window-manager.js` manages normal, iframe, and folder windows.
+- `src/home/exit-transition.js` and `src/home/home-loop.js` manage the reversible exit and restart loop.
+
+### Infinite Canvas
 
 - `src/canvas/state.js` defines the version 1 workspace, normalization, and card collection updates.
 - `src/canvas/geometry.js` contains coordinate conversion, zoom, connection paths, and viewport fitting.
