@@ -20,7 +20,7 @@ function svgNode(documentRef, tag) {
   return documentRef.createElementNS(SVG_NS, tag);
 }
 
-export function createNetworkGraph({ documentRef, data, getState, dispatch }) {
+export function createNetworkGraph({ documentRef, data, getState, dispatch, windowRef }) {
   const layout = node(documentRef, 'div', 'network-graph-layout');
   const stage = node(documentRef, 'section', 'network-stage');
   stage.dataset.networkStage = '';
@@ -53,6 +53,9 @@ export function createNetworkGraph({ documentRef, data, getState, dispatch }) {
   });
 
   const nodeElements = new Map();
+  let drag = null;
+  let frame = 0;
+  let pendingPan = null;
   data.concepts.forEach((concept) => {
     const category = data.categories.find((item) => item.id === concept.categoryId);
     const button = node(documentRef, 'button', `network-node network-node--${concept.size}`);
@@ -150,14 +153,108 @@ export function createNetworkGraph({ documentRef, data, getState, dispatch }) {
     }
   }
 
+  const bounds = () => {
+    const rect = stage.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  };
+
+  function flushPan() {
+    frame = 0;
+    if (!pendingPan) return;
+    dispatch({ type: NETWORK_ACTIONS.SET_PAN, pan: pendingPan, bounds: bounds() });
+    pendingPan = null;
+  }
+
+  function onPointerDown(event) {
+    if (event.button !== 0 || event.target.closest('button, a, input, label, aside')) return;
+    drag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startPan: { ...getState().pan },
+    };
+    stage.setPointerCapture?.(event.pointerId);
+  }
+
+  function onPointerMove(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    pendingPan = {
+      x: drag.startPan.x + event.clientX - drag.startX,
+      y: drag.startPan.y + event.clientY - drag.startY,
+    };
+    if (!frame) frame = windowRef.requestAnimationFrame(flushPan);
+  }
+
+  function endPointer(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    stage.releasePointerCapture?.(event.pointerId);
+    drag = null;
+  }
+
+  function cancelDrag() {
+    drag = null;
+    pendingPan = null;
+    if (frame) windowRef.cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  function onReset() {
+    dispatch({ type: NETWORK_ACTIONS.RESET_VIEW, bounds: bounds() });
+  }
+
+  function onFocusIn(event) {
+    const target = event.target.closest('[data-network-node]');
+    if (!target) return;
+    const stageRect = stage.getBoundingClientRect();
+    const nodeRect = target.getBoundingClientRect();
+    let dx = 0;
+    let dy = 0;
+    const margin = 28;
+    if (nodeRect.left < stageRect.left + margin) dx = stageRect.left + margin - nodeRect.left;
+    if (nodeRect.right > stageRect.right - margin) dx = stageRect.right - margin - nodeRect.right;
+    if (nodeRect.top < stageRect.top + margin) dy = stageRect.top + margin - nodeRect.top;
+    if (nodeRect.bottom > stageRect.bottom - margin) dy = stageRect.bottom - margin - nodeRect.bottom;
+    if (dx || dy) {
+      dispatch({
+        type: NETWORK_ACTIONS.SET_PAN,
+        pan: { x: getState().pan.x + dx, y: getState().pan.y + dy },
+        bounds: bounds(),
+      });
+    }
+  }
+
+  function onResize() {
+    dispatch({ type: NETWORK_ACTIONS.SET_PAN, pan: getState().pan, bounds: bounds() });
+  }
+
   layout.addEventListener('click', onClick);
   layout.addEventListener('keydown', onKeydown);
+  stage.addEventListener('pointerdown', onPointerDown);
+  stage.addEventListener('pointermove', onPointerMove);
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+  stage.addEventListener('lostpointercapture', endPointer);
+  stage.addEventListener('focusin', onFocusIn);
+  reset.addEventListener('click', onReset);
+  windowRef.addEventListener('resize', onResize);
+  windowRef.addEventListener('blur', cancelDrag);
   return {
     element: layout,
     render,
     destroy() {
       layout.removeEventListener('click', onClick);
       layout.removeEventListener('keydown', onKeydown);
+      stage.removeEventListener('pointerdown', onPointerDown);
+      stage.removeEventListener('pointermove', onPointerMove);
+      stage.removeEventListener('pointerup', endPointer);
+      stage.removeEventListener('pointercancel', endPointer);
+      stage.removeEventListener('lostpointercapture', endPointer);
+      stage.removeEventListener('focusin', onFocusIn);
+      reset.removeEventListener('click', onReset);
+      windowRef.removeEventListener('resize', onResize);
+      windowRef.removeEventListener('blur', cancelDrag);
+      cancelDrag();
     },
   };
 }
