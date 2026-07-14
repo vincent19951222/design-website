@@ -1,5 +1,6 @@
 .superpowers/
 .worktrees/
+worktree/
 node_modules/
 dist/
 playwright-report/
