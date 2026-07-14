@@ -58,7 +58,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 4 | `S4-B4` | `S4-B3` | `plan-approved` | approved | approved | `feature/portfolio-dashboards` | not-recorded | wait for S4-B3 integration, then run freshness and launch gate |
 | 5 | `S4-B5A` | `S4-B4` | `plan-approved` | approved | approved | `feature/portfolio-knowledge-network` | not-recorded | wait for S4-B4 integration, then run freshness and launch gate |
 | 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | wait for S4-B5A integration, then run freshness and launch gate |
-| 7 | `S4-B5C` | `S4-B5B` | `planned` | not-created | not-created | `feature/portfolio-history` | not-recorded | wait for queue cursor |
+| 7 | `S4-B5C` | `S4-B5B` | `plan-approved` | approved | approved | `feature/portfolio-history` | not-recorded | wait for S4-B5B integration, then run freshness and launch gate |
 | 8 | `S4-B6` | `S4-B5C` | `planned` | not-created | not-created | `feature/portfolio-finalization` | not-recorded | wait for queue cursor |
 
 ## Detailed Registry
@@ -246,15 +246,15 @@ docs/superpowers/plans/2026-07-14-portfolio-design-showcase-verification.md
 ### S4-B5C — History / Hero Experiments
 
 ```text
-status: planned
+status: plan-approved
 dependsOn: S4-B5B
 scopeSummary: implement both historical interface routes and the Hero playground with isolated CSS, approved variant switching, responsive behavior, and visual baselines
-specPath: not-created
-specCommit: not-recorded
-specApproval: not-approved
-planPath: not-created
-planCommit: not-recorded
-planApproval: not-approved
+specPath: docs/superpowers/specs/2026-07-14-portfolio-history-design.md
+specCommit: 26c4a17
+specApproval: approved
+planPath: docs/superpowers/plans/2026-07-14-portfolio-history.md
+planCommit: f7ae8b5
+planApproval: approved
 implementationBranch: feature/portfolio-history
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-history
 baseCommit: not-recorded
@@ -264,7 +264,7 @@ verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: wait until S4-B5B is integrated
+nextAction: wait until S4-B5B is integrated, then run freshness and launch gate
 ```
 
 Expected document slugs:
@@ -923,6 +923,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-14 | `S4-B4` | `planned` → `plan-approved` | Dashboard Spec `20d6b91`, executable Plan `88bd2fe`, delegated user approval | remains non-executable until S4-B3 is integrated; then freshness and launch gate apply |
 | 2026-07-14 | `S4-B5A` | `planned` → `plan-approved` | Knowledge Network Spec `490fc6a`, executable Plan `b73780b`, user approval | remains non-executable until S4-B4 is integrated; then freshness and launch gate apply |
 | 2026-07-14 | `S4-B5B` | `planned` → `plan-approved` | Design Showcase Spec `3c7ceb0`, executable Plan `4ec69a4`, user approval | remains non-executable until S4-B5A is integrated; then freshness and launch gate apply |
+| 2026-07-14 | `S4-B5C` | `planned` → `plan-approved` | History/Hero Spec `26c4a17`, executable Plan `f7ae8b5`, user approval | remains non-executable until S4-B5B is integrated; then freshness and launch gate apply |
 
 ## Monitor Completion Gate
 
