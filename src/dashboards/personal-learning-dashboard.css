@@ -13,6 +13,8 @@
 .personal-dashboard__notes article { padding: 24px; background: #fffdf8; }
 .personal-dashboard__notes article + article { border-left: 2px solid #112a50; }
 .personal-dashboard__review { max-width: 820px; display: grid; gap: 14px; }
+.personal-dashboard .dashboard-empty { min-height: 0; gap: 8px; }
+.personal-dashboard .dashboard-empty h2, .personal-dashboard .dashboard-empty p { margin: 0; }
 .dashboard-empty button { min-height: 44px; border: 2px solid #112a50; background: #f1c84a; padding: 10px 16px; }
 @media (max-width: 900px) {
   .personal-dashboard__controls { grid-template-columns: 1fr; }

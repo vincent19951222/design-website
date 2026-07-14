@@ -78,3 +78,29 @@ test('Local Tool Builder preview at 390x844', async ({ page }) => {
   await page.getByRole('tab', { name: 'Preview' }).click();
   await expect(page).toHaveScreenshot('local-tool-builder-preview-390x844.png', { animations: 'disabled', maxDiffPixels: 100 });
 });
+
+test('Personal Learning Dashboard default at 1440x900', async ({ page }) => {
+  await openDashboard(page, 'personal-learning-dashboard', { width: 1440, height: 900 });
+  await expect(page).toHaveScreenshot('personal-learning-dashboard-default-1440x900.png', { animations: 'disabled', maxDiffPixels: 100 });
+});
+test('Personal Learning Dashboard list filtered at 1440x900', async ({ page }) => {
+  await openDashboard(page, 'personal-learning-dashboard', { width: 1440, height: 900 });
+  await page.getByRole('button', { name: 'Active', exact: true }).click();
+  await page.getByRole('button', { name: 'Writing', exact: true }).click();
+  await page.getByRole('button', { name: 'List' }).click();
+  await expect(page).toHaveScreenshot('personal-learning-dashboard-list-filtered-1440x900.png', { animations: 'disabled', maxDiffPixels: 100 });
+});
+test('Personal Learning Dashboard default at 1280x720', async ({ page }) => {
+  await openDashboard(page, 'personal-learning-dashboard', { width: 1280, height: 720 });
+  await expect(page).toHaveScreenshot('personal-learning-dashboard-default-1280x720.png', { animations: 'disabled', maxDiffPixels: 100 });
+});
+test('Personal Learning Dashboard default at 390x844', async ({ page }) => {
+  await openDashboard(page, 'personal-learning-dashboard', { width: 390, height: 844 });
+  await expect(page).toHaveScreenshot('personal-learning-dashboard-default-390x844.png', { animations: 'disabled', maxDiffPixels: 100 });
+});
+test('Personal Learning Dashboard empty at 390x844', async ({ page }) => {
+  await openDashboard(page, 'personal-learning-dashboard', { width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Paused', exact: true }).click();
+  await page.getByRole('button', { name: 'Engineering', exact: true }).click();
+  await expect(page).toHaveScreenshot('personal-learning-dashboard-empty-390x844.png', { animations: 'disabled', maxDiffPixels: 100 });
+});
