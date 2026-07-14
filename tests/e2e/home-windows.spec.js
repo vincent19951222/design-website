@@ -169,7 +169,7 @@ test('opens folder resources and delegates registered child windows', async ({ p
   await expect(page.locator('[data-window-resource="learning-notes"]')).toHaveCount(1);
 });
 
-test('delegates external and future navigation intents exactly once', async ({ page }) => {
+test('delegates external links and the Works navigation intent exactly once', async ({ page }) => {
   await page.addInitScript(() => {
     window.__externalOpenCalls = [];
     window.open = (...args) => {
@@ -184,15 +184,14 @@ test('delegates external and future navigation intents exactly once', async ({ p
   await openDesktop(page);
   await page.locator('[data-desktop-icon="project-library"]').dblclick();
   const library = page.locator('[data-window-resource="project-library"]');
-  const beforeUrl = page.url();
   await library.locator('[data-href]').click();
   expect(await page.evaluate(() => window.__externalOpenCalls)).toEqual([
     ['https://example.com/learning-reference', '_blank', 'noopener,noreferrer'],
   ]);
   await library.locator('[data-goto="works"]').click();
   expect(await page.evaluate(() => window.__navigationIntents)).toEqual([{ target: 'works' }]);
-  expect(page.url()).toBe(beforeUrl);
-  await expect(page.getByTestId('home-experience')).toHaveAttribute('data-home-state', 'desktop');
+  await expect(page).toHaveURL(/\/#works$/);
+  await expect(page.getByTestId('works-page')).toBeVisible();
 });
 
 test('opens one trusted Canvas iframe with an external entry', async ({ page }) => {

@@ -37,5 +37,6 @@ describe('window resources', () => {
     expect(html).toContain('data-win="learning-notes"');
     expect(html).toContain('data-href="https://example.com/learning-reference"');
     expect(html).toContain('data-goto="works"');
+    expect(html).toContain('Works Portfolio');
   });
 });

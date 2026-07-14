@@ -89,7 +89,7 @@ function renderProjectLibrary() {
       <button type="button" data-win="reading-list"><span>LIST</span>Reading List</button>
       <button type="button" data-win="practice-archive"><span>DIR</span>Practice Archive</button>
       <button type="button" data-href="https://example.com/learning-reference"><span>LINK</span>Learning Reference</button>
-      <button type="button" data-goto="works"><span>GO</span>Future Works</button>
+      <button type="button" data-goto="works"><span>GO</span>Works Portfolio</button>
     </section>
   `;
 }
