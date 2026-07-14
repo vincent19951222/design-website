@@ -32,10 +32,10 @@
 ## Monitor Status
 
 ```text
-monitorState: planning-next-child
+monitorState: executing-child
 currentCursor: S4-B4
-currentManagedUnit: none
-nextManagedUnit: S4-B4
+currentManagedUnit: S4-B4
+nextManagedUnit: S4-B5A
 integrationBranch: feature/works-portfolio
 integrationWorktree: E:\Projects\design-website\.worktrees\works-portfolio
 stageFiveRegistered: false
@@ -55,7 +55,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 1 | `S4-B1` | none | `reference` | approved | approved | `feature/works-portfolio-foundation` | recorded | preserve as reference |
 | 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
 | 3 | `S4-B3` | `S4-B2` | `integrated` | approved | approved | `feature/portfolio-articles` | recorded | preserve evidence and evaluate S4-B4 |
-| 4 | `S4-B4` | `S4-B3` | `plan-approved` | approved | approved | `feature/portfolio-dashboards` | not-recorded | run freshness and launch gate |
+| 4 | `S4-B4` | `S4-B3` | `in-progress` | approved | approved | `feature/portfolio-dashboards` | not-recorded | execute the approved child Plan with Inline Execution |
 | 5 | `S4-B5A` | `S4-B4` | `plan-approved` | approved | approved | `feature/portfolio-knowledge-network` | not-recorded | wait for S4-B4 integration, then run freshness and launch gate |
 | 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | wait for S4-B5A integration, then run freshness and launch gate |
 | 7 | `S4-B5C` | `S4-B5B` | `plan-approved` | approved | approved | `feature/portfolio-history` | not-recorded | wait for S4-B5B integration, then run freshness and launch gate |
@@ -150,7 +150,7 @@ docs/superpowers/plans/2026-07-14-portfolio-articles-verification.md
 ### S4-B4 — App / Dashboard Pages
 
 ```text
-status: plan-approved
+status: in-progress
 dependsOn: S4-B3
 scopeSummary: implement dashboard and tool-demo routes with their approved tabs, filters, expansion, view switching, mobile rearrangement, and visual acceptance
 specPath: docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md
@@ -161,14 +161,14 @@ planCommit: ed718f1
 planApproval: approved
 implementationBranch: feature/portfolio-dashboards
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-dashboards
-baseCommit: not-recorded
-lastObservedCommit: not-recorded
+baseCommit: a42fbb70a8020a612fe320638ac5d7355184b179
+lastObservedCommit: a42fbb70a8020a612fe320638ac5d7355184b179
 integrationBranch: feature/works-portfolio
 verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: run freshness and launch gate from the latest feature/works-portfolio head
+nextAction: execute the approved child Plan with Inline Execution
 ```
 
 Expected document slugs:
@@ -931,6 +931,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-14 | `S4-B3` | `verified` → `integrated` | merge `60bf608`; post-merge inventory passed; 22 files / 145 Unit; 166 E2E + Canvas performance 8020.4ms; 63 visual; eight-entry build; rules, scope, diff, and clean gates passed | cursor advanced to S4-B4 planning |
 | 2026-07-14 | `S4-B4` | `plan-approved` → `needs-refresh` | freshness found B3 actual baseline 22 files / 145 Unit versus approved 144 expectation; other 166 E2E, 1 performance, 63 visual, and eight-entry assumptions matched; refreshed Spec `1a47931` and Plan `ed718f1` | user approval required before launch; no branch or worktree created |
 | 2026-07-14 | `S4-B4` | refreshed `needs-refresh` → `plan-approved` | user approved refreshed Spec `1a47931`, refreshed Plan `ed718f1`, and the registered `feature/portfolio-dashboards` isolated worktree flow | freshness and launch gate are the only permitted next actions |
+| 2026-07-14 | `S4-B4` | `plan-approved` → `in-progress` | freshness passed at integration head `a42fbb7`; inventory, rule hash, route registry, package scripts, Vite inputs, B3 Verification, branch/worktree absence, and serial-work invariants passed; no product-code drift since refreshed Plan `ed718f1` | launch recorded; create the registered child branch/worktree and execute only S4-B4 |
 
 ## Monitor Completion Gate
 
