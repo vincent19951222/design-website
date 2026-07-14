@@ -33,6 +33,7 @@ export function createNetworkGraph({ documentRef, data, getState, dispatch, wind
   const svg = svgNode(documentRef, 'svg');
   svg.classList.add('network-edges');
   svg.setAttribute('viewBox', `0 0 ${GRAPH_VIEWBOX.width} ${GRAPH_VIEWBOX.height}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('role', 'img');
   const title = svgNode(documentRef, 'title');
   title.textContent = 'Knowledge concept relationships';
@@ -128,7 +129,7 @@ export function createNetworkGraph({ documentRef, data, getState, dispatch, wind
       element.classList.toggle('is-muted', Boolean(state.activeConceptId) && state.activeConceptId !== id && !neighbors.has(id));
     });
     edgeElements.forEach((element, id) => {
-      element.hidden = !visibleEdges.has(id);
+      element.toggleAttribute('hidden', !visibleEdges.has(id));
       element.classList.toggle('is-related', relatedEdges.has(id));
       element.classList.toggle('is-muted', Boolean(state.activeConceptId) && !relatedEdges.has(id));
     });

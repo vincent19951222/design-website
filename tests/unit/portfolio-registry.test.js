@@ -183,7 +183,7 @@ describe('portfolio route registry', () => {
       pageType: 'network',
       dataModule: 'knowledge-library-network',
       implementationStatus: 'implemented',
-      visualStatus: 'no-baseline',
+      visualStatus: 'matched',
     });
     const invalid = PORTFOLIO_ROUTES.map((route) => (
       route.id === 'knowledge-library-network' ? { ...route, dataModule: null } : route

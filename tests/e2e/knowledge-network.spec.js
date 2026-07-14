@@ -36,6 +36,7 @@ test('filters a category and selects one concept into the inspector', async ({ p
   await page.goto('/knowledge-library-network.html');
   await page.locator('[data-network-filter] input[value="practice"]').check();
   await expect(page.locator('[data-network-node]:visible')).toHaveCount(4);
+  await expect(page.locator('[data-network-edge]:visible')).toHaveCount(4);
   await page.locator('[data-network-node="retrieval"]').click();
   await expect(page.locator('[data-network-inspector]')).toContainText('Retrieval');
   await expect(page.locator('[data-network-node="retrieval"]')).toHaveAttribute('aria-pressed', 'true');

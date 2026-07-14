@@ -98,6 +98,16 @@ a { color: inherit; }
   .network-graph-layout { padding: 12px 0; }
   .network-stage, .network-inspector { height: clamp(360px, 50vh, 475px); min-height: 360px; }
 }
+@media (min-width: 721px) and (max-height: 760px) {
+  .network-page { padding-top: 18px; padding-bottom: 24px; }
+  .network-title { font-size: clamp(3rem, 5.2vw, 4.7rem); }
+  .network-filter { margin: 14px 0 8px; }
+  .network-graph-layout { padding: 8px 0; }
+  .network-stage, .network-inspector { height: 350px; min-height: 350px; }
+  .network-node--small { --node-size: 60px; }
+  .network-node { --node-size: 70px; }
+  .network-node--large { --node-size: 90px; }
+}
 @media (max-width: 720px) {
   .network-experience { min-height: 0; }
   .network-list__count { max-width: 72px; text-align: right; }
