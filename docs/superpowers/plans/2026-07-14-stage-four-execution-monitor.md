@@ -32,10 +32,10 @@
 ## Monitor Status
 
 ```text
-monitorState: planning-next-child
+monitorState: executing-child
 currentCursor: S4-B4
-currentManagedUnit: none
-nextManagedUnit: S4-B4
+currentManagedUnit: S4-B4
+nextManagedUnit: S4-B5A
 integrationBranch: feature/works-portfolio
 integrationWorktree: E:\Projects\design-website\.worktrees\works-portfolio
 stageFiveRegistered: false
@@ -55,7 +55,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 1 | `S4-B1` | none | `reference` | approved | approved | `feature/works-portfolio-foundation` | recorded | preserve as reference |
 | 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
 | 3 | `S4-B3` | `S4-B2` | `integrated` | approved | approved | `feature/portfolio-articles` | recorded | preserve evidence and evaluate S4-B4 |
-| 4 | `S4-B4` | `S4-B3` | `plan-approved` | approved | approved | `feature/portfolio-dashboards` | not-recorded | rerun freshness and launch gate using the existing clean child worktree |
+| 4 | `S4-B4` | `S4-B3` | `in-progress` | approved | approved | `feature/portfolio-dashboards` | not-recorded | execute refreshed Plan e5b42df with Inline Execution |
 | 5 | `S4-B5A` | `S4-B4` | `plan-approved` | approved | approved | `feature/portfolio-knowledge-network` | not-recorded | wait for S4-B4 integration, then run freshness and launch gate |
 | 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | wait for S4-B5A integration, then run freshness and launch gate |
 | 7 | `S4-B5C` | `S4-B5B` | `plan-approved` | approved | approved | `feature/portfolio-history` | not-recorded | wait for S4-B5B integration, then run freshness and launch gate |
@@ -150,7 +150,7 @@ docs/superpowers/plans/2026-07-14-portfolio-articles-verification.md
 ### S4-B4 — App / Dashboard Pages
 
 ```text
-status: plan-approved
+status: in-progress
 dependsOn: S4-B3
 scopeSummary: implement dashboard and tool-demo routes with their approved tabs, filters, expansion, view switching, mobile rearrangement, and visual acceptance
 specPath: docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md
@@ -161,14 +161,14 @@ planCommit: e5b42df
 planApproval: approved
 implementationBranch: feature/portfolio-dashboards
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-dashboards
-baseCommit: a42fbb70a8020a612fe320638ac5d7355184b179
-lastObservedCommit: bfc26436885309fe28e7240877508a3d3d5c6d92
+baseCommit: 6e7732edc4672d7bd6bcb27d011c6c93b9089a75
+lastObservedCommit: 6e7732edc4672d7bd6bcb27d011c6c93b9089a75
 integrationBranch: feature/works-portfolio
 verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: rerun freshness and launch gate, then fast-forward the existing clean child worktree to the new launch commit
+nextAction: fast-forward the existing clean child worktree to this launch commit and execute refreshed Plan e5b42df with Inline Execution
 ```
 
 Expected document slugs:
@@ -934,6 +934,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-14 | `S4-B4` | `plan-approved` → `in-progress` | freshness passed at integration head `a42fbb7`; inventory, rule hash, route registry, package scripts, Vite inputs, B3 Verification, branch/worktree absence, and serial-work invariants passed; no product-code drift since refreshed Plan `ed718f1` | launch recorded; create the registered child branch/worktree and execute only S4-B4 |
 | 2026-07-14 | `S4-B4` | `in-progress` → `needs-refresh` | child preflight and complete B3 baseline passed: 22 files / 145 Unit, 166 E2E, Canvas performance 8654.5ms with childList 0 and long task 0, 63 visual, eight-entry build; live dual-viewport audit then found Learning System is a 6,359px/7,922px narrative page with 18 headings and zero buttons/links/inputs/tabs, Local Tool Builder is a 7,857px/6,845px narrative page with 21 headings and zero buttons/links/inputs/tabs, while Personal Dashboard remains interactive with 50 buttons, 17 links, and 18 inputs; all routes returned HTTP 200 with zero horizontal overflow | approved three-dashboard premise is materially stale; child stopped before product changes or commits, worktree clean, user direction and refreshed Spec/Plan approval required |
 | 2026-07-14 | `S4-B4` | refreshed `needs-refresh` → `plan-approved` | user approved retaining all three local interactive Dashboard／Tool Demo contracts while treating the two narrative public pages only as factual visual and information-structure references; refreshed Spec `2cad791` and Plan `e5b42df` preserve implementation files, interactions, test totals, visual matrix, and excluded scope | rerun freshness and launch gate; reuse only the registered clean child branch/worktree and fast-forward it to the new launch commit |
+| 2026-07-14 | `S4-B4` | refreshed `plan-approved` → `in-progress` | freshness passed at integration head `6e7732e`; only refreshed Spec, Plan, and Monitor documents changed since pause; inventory and rule hash passed; existing child head `bfc2643` is an ancestor of the integration branch; child worktree is clean and ignored reference evidence remains untracked; no other managed row is active | launch recorded; fast-forward the registered child branch/worktree and execute only refreshed S4-B4 |
 
 ## Monitor Completion Gate
 
