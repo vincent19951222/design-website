@@ -17,3 +17,21 @@ test('keeps the Works portfolio available at its standalone entry', async ({ pag
   await expect(page).toHaveTitle('Learning Portfolio');
   await expect(page.getByTestId('works-page')).toBeVisible();
 });
+
+test('keeps Learning System available at its nested entry', async ({ page }) => {
+  await page.goto('/dashboards/learning-system/');
+  await expect(page).toHaveTitle('Learning System — Learning Portfolio');
+  await expect(page.getByTestId('dashboard-page')).toBeVisible();
+});
+
+test('keeps Local Tool Builder available at its nested entry', async ({ page }) => {
+  await page.goto('/tools/local-tool-builder/');
+  await expect(page).toHaveTitle('Local Tool Builder — Learning Portfolio');
+  await expect(page.getByTestId('dashboard-page')).toBeVisible();
+});
+
+test('keeps Personal Learning Dashboard available at its nested entry', async ({ page }) => {
+  await page.goto('/dashboards/personal-learning/');
+  await expect(page).toHaveTitle('Personal Learning Dashboard — Learning Portfolio');
+  await expect(page.getByTestId('dashboard-page')).toBeVisible();
+});

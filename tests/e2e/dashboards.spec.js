@@ -95,3 +95,70 @@ test('shows and clears a recoverable empty state', async ({ page }) => {
   await page.getByRole('tab', { name: 'Projects' }).click();
   await expect(page.getByRole('button', { name: 'Grid' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('opens every Dashboard from Works and preserves browser Back', async ({ page }) => {
+  for (const item of [
+    ['learning-system', /\/dashboards\/learning-system\/$/],
+    ['tool-builder', /\/tools\/local-tool-builder\/$/],
+    ['learning-dashboard', /\/dashboards\/personal-learning\/$/],
+  ]) {
+    await page.goto('/works.html');
+    await page.locator('[data-work-item="' + item[0] + '"]').click();
+    await expect(page).toHaveURL(item[1]);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/works\.html$/);
+    await expect(page.getByTestId('works-page')).toBeVisible();
+  }
+});
+
+test('keeps every Dashboard tablist keyboard operable', async ({ page }) => {
+  for (const entry of [
+    ['/dashboards/learning-system/', 'Review'],
+    ['/tools/local-tool-builder/', 'Preview'],
+    ['/dashboards/personal-learning/', 'Review'],
+  ]) {
+    await page.goto(entry[0]);
+    const active = page.locator('[role="tab"][aria-selected="true"]');
+    await active.press('End');
+    await expect(page.getByRole('tab', { name: entry[1] })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: entry[1] })).toBeFocused();
+  }
+});
+
+const DASHBOARD_RESPONSIVE_CASES = [
+  { id: 'learning-system', path: '/dashboards/learning-system/', control: '[data-tab-id="projects"]' },
+  { id: 'local-tool-builder', path: '/tools/local-tool-builder/', control: '[data-filter-id="research"]' },
+  { id: 'personal-learning-dashboard', path: '/dashboards/personal-learning/', control: '[data-view-mode="list"]' },
+];
+
+for (const dashboard of DASHBOARD_RESPONSIVE_CASES) {
+  for (const viewport of [
+    { name: '1440x900', width: 1440, height: 900 },
+    { name: '1280x720', width: 1280, height: 720 },
+    { name: '390x844', width: 390, height: 844 },
+  ]) {
+    test('keeps ' + dashboard.id + ' usable at ' + viewport.name, async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+      await page.setViewportSize(viewport);
+      if (viewport.name === '1280x720') await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(dashboard.path);
+      await page.locator(dashboard.control).click();
+      await expect(page.getByTestId('dashboard-page')).toBeVisible();
+      const overflow = await page.evaluate(() => ({
+        document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        body: document.body.scrollWidth - document.body.clientWidth,
+      }));
+      expect(overflow.document).toBeLessThanOrEqual(0);
+      expect(overflow.body).toBeLessThanOrEqual(0);
+      const targetHeights = await page.locator(
+        '[data-back-to-works], [role="tab"], .dashboard-filter, .dashboard-view-toggle button, .dashboard-accordion__button, .learning-system__actions button, [data-select-tool], [data-clear-project-filters]',
+      ).evaluateAll((elements) => elements
+        .filter((element) => element.offsetParent !== null)
+        .map((element) => element.getBoundingClientRect().height));
+      expect(Math.min(...targetHeights)).toBeGreaterThanOrEqual(44);
+      expect(errors).toEqual([]);
+    });
+  }
+}
