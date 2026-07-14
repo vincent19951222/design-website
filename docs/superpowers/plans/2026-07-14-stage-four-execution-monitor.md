@@ -32,10 +32,10 @@
 ## Monitor Status
 
 ```text
-monitorState: planning-next-child
+monitorState: executing-child
 currentCursor: S4-B5B
-currentManagedUnit: none
-nextManagedUnit: S4-B5B
+currentManagedUnit: S4-B5B
+nextManagedUnit: S4-B5C
 integrationBranch: feature/works-portfolio
 integrationWorktree: E:\Projects\design-website\.worktrees\works-portfolio
 stageFiveRegistered: false
@@ -57,7 +57,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 3 | `S4-B3` | `S4-B2` | `integrated` | approved | approved | `feature/portfolio-articles` | recorded | preserve evidence and evaluate S4-B4 |
 | 4 | `S4-B4` | `S4-B3` | `integrated` | approved | approved | `feature/portfolio-dashboards` | recorded | preserve evidence and evaluate S4-B5A |
 | 5 | `S4-B5A` | `S4-B4` | `integrated` | approved | approved | `feature/portfolio-knowledge-network` | recorded | preserve evidence and evaluate S4-B5B |
-| 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | wait for S4-B5A integration, then run freshness and launch gate |
+| 6 | `S4-B5B` | `S4-B5A` | `in-progress` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | execute the approved child Plan with Inline Execution |
 | 7 | `S4-B5C` | `S4-B5B` | `plan-approved` | approved | approved | `feature/portfolio-history` | not-recorded | wait for S4-B5B integration, then run freshness and launch gate |
 | 8 | `S4-B6` | `S4-B5C` | `plan-approved` | approved | approved | `feature/portfolio-finalization` | not-recorded | wait for S4-B5C integration, then run freshness and launch gate |
 
@@ -214,7 +214,7 @@ docs/superpowers/plans/2026-07-14-portfolio-knowledge-network-verification.md
 ### S4-B5B — Design System Showcase
 
 ```text
-status: plan-approved
+status: in-progress
 dependsOn: S4-B5A
 scopeSummary: implement the design-system route group, component preview, ReadMe cards, design story, approved switches, responsive behavior, and per-demo visual baselines
 specPath: docs/superpowers/specs/2026-07-14-portfolio-design-showcase-design.md
@@ -225,14 +225,14 @@ planCommit: 4ec69a4
 planApproval: approved
 implementationBranch: feature/portfolio-design-showcase
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-design-showcase
-baseCommit: not-recorded
-lastObservedCommit: not-recorded
+baseCommit: fcf27c7c91736732f037eb92a495ae0a414be171
+lastObservedCommit: fcf27c7c91736732f037eb92a495ae0a414be171
 integrationBranch: feature/works-portfolio
 verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: wait until S4-B5A is integrated, then run freshness and launch gate
+nextAction: execute the approved child Plan with Inline Execution
 ```
 
 Expected document slugs:
@@ -946,6 +946,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-15 | `S4-B5A` | corrected `plan-approved` → `in-progress` | freshness passed at integration head `f4ed2beba0a42e31d39dc648aa6f7e518fe1ea6f`; only Monitor evidence changed since launch `6d92234`; inventory, rule mirror, product-directory absence, child ancestry, clean worktree, and serial invariants passed | launch recorded with Git-returned full base ID; fast-forward the child and execute only S4-B5A |
 | 2026-07-15 | `S4-B5A` | corrected `in-progress` → `verified` | child Verification `2659007`; inventory passed; 28 files / 186 Unit; final 206 E2E; final Canvas performance 8812.2ms with childList 0 and long task 0ms; 84 visual; twelve-entry build; rules hash `2B93358FF1B05B7B7E53D73A9700B31967FD716DAE8C85B9BF7C902BCB174991`; six Network and two Works baselines reviewed; scope, diff, Monitor-zero-diff, ancestry, and child clean gates passed | Controller audit passed; non-fast-forward merge and post-merge gate are the only permitted next actions |
 | 2026-07-15 | `S4-B5A` | `verified` → `integrated` | non-fast-forward merge `d52b65d` with second parent `2659007`; post-merge inventory passed; 28 files / 186 Unit; 206 E2E; Canvas performance 8498.6ms with childList 0 and long task 0ms; 84 visual; twelve-entry build; integration rule hash `3BF72C98BFF2FF529D06F4C815BDC746A8D3C9353F5A3D5289F866F45D0F3139`; scope, ancestry, visual review, diff, and clean gates passed | cursor advanced to S4-B5B planning |
+| 2026-07-15 | `S4-B5B` | `plan-approved` → `in-progress` | freshness passed at integration head `fcf27c7c91736732f037eb92a495ae0a414be171`; B5A Verification, twelve-entry build, route/Works/Vite contracts, package scripts, inventory, rule mirror, target branch/worktree absence, and serial invariants matched the approved Plan; the child launch gate uses ancestry rather than an incompatible recorded-base comparison | launch recorded; Inline Execution of only S4-B5B is permitted |
 
 ## Monitor Completion Gate
 
