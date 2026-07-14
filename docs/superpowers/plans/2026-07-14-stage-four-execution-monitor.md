@@ -32,10 +32,10 @@
 ## Monitor Status
 
 ```text
-monitorState: planning-next-child
+monitorState: executing-child
 currentCursor: S4-B3
-currentManagedUnit: none
-nextManagedUnit: S4-B3
+currentManagedUnit: S4-B3
+nextManagedUnit: S4-B4
 integrationBranch: feature/works-portfolio
 integrationWorktree: E:\Projects\design-website\.worktrees\works-portfolio
 stageFiveRegistered: false
@@ -54,7 +54,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 |---:|---|---|---|---|---|---|---|---|
 | 1 | `S4-B1` | none | `reference` | approved | approved | `feature/works-portfolio-foundation` | recorded | preserve as reference |
 | 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
-| 3 | `S4-B3` | `S4-B2` | `plan-approved` | approved | approved | `feature/portfolio-articles` | not-recorded | run freshness and launch gate |
+| 3 | `S4-B3` | `S4-B2` | `in-progress` | approved | approved | `feature/portfolio-articles` | not-recorded | execute the approved child Plan with Inline Execution |
 | 4 | `S4-B4` | `S4-B3` | `plan-approved` | approved | approved | `feature/portfolio-dashboards` | not-recorded | wait for S4-B3 integration, then run freshness and launch gate |
 | 5 | `S4-B5A` | `S4-B4` | `plan-approved` | approved | approved | `feature/portfolio-knowledge-network` | not-recorded | wait for S4-B4 integration, then run freshness and launch gate |
 | 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | wait for S4-B5A integration, then run freshness and launch gate |
@@ -118,7 +118,7 @@ Post-merge E2E note: the first parallel run produced one pre-existing sticker Re
 ### S4-B3 — All Article Pages
 
 ```text
-status: plan-approved
+status: in-progress
 dependsOn: S4-B2
 scopeSummary: implement every remaining article route from the current inventory using the approved content foundation; each route reaches implemented + matched
 specPath: docs/superpowers/specs/2026-07-14-portfolio-articles-design.md
@@ -129,14 +129,14 @@ planCommit: cdf234d
 planApproval: approved
 implementationBranch: feature/portfolio-articles
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-articles
-baseCommit: not-recorded
-lastObservedCommit: not-recorded
+baseCommit: 8c326c8
+lastObservedCommit: 8c326c8
 integrationBranch: feature/works-portfolio
 verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: run freshness and launch gate
+nextAction: execute the approved child Plan with Inline Execution
 ```
 
 Expected document slugs when this row becomes current:
@@ -925,6 +925,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-14 | `S4-B5B` | `planned` → `plan-approved` | Design Showcase Spec `3c7ceb0`, executable Plan `4ec69a4`, user approval | remains non-executable until S4-B5A is integrated; then freshness and launch gate apply |
 | 2026-07-14 | `S4-B5C` | `planned` → `plan-approved` | History/Hero Spec `26c4a17`, executable Plan `f7ae8b5`, user approval | remains non-executable until S4-B5B is integrated; then freshness and launch gate apply |
 | 2026-07-14 | `S4-B6` | `planned` → `plan-approved` | Finalization Spec `9db21d7`, executable Plan `c2ad1d6`, user approval | remains non-executable until S4-B5C is integrated; then freshness and launch gate apply |
+| 2026-07-14 | `S4-B3` | `plan-approved` → `in-progress` | freshness passed at integration head `8c326c8`; inventory and rule hash passed; no product-code drift since Plan `cdf234d` | launch recorded; Inline Execution is the only permitted next action |
 
 ## Monitor Completion Gate
 
