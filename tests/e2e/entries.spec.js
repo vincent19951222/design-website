@@ -11,3 +11,9 @@ test('keeps the infinite canvas available at its standalone entry', async ({ pag
   await expect(page).toHaveTitle('Infinite Canvas Learning Lab');
   await expect(page.getByTestId('canvas-viewport')).toBeVisible();
 });
+
+test('keeps the Works portfolio available at its standalone entry', async ({ page }) => {
+  await page.goto('/works.html');
+  await expect(page).toHaveTitle('Learning Portfolio');
+  await expect(page.getByTestId('works-page')).toBeVisible();
+});

@@ -6,6 +6,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
+        works: fileURLToPath(new URL('./works.html', import.meta.url)),
         infiniteCanvas: fileURLToPath(new URL('./infinite-canvas.html', import.meta.url)),
       },
     },
