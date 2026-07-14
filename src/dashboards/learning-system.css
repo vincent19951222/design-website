@@ -1,0 +1,20 @@
+.learning-system { display: grid; gap: 28px; }
+.learning-system__view, .learning-system__workflow { border-top: 3px solid #112a50; padding-top: 24px; }
+.learning-system__projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid #112a50; }
+.learning-system__project { min-width: 0; padding: 24px; background: #fffdf8; }
+.learning-system__project + .learning-system__project { border-left: 2px solid #112a50; }
+.learning-system__next { display: block; margin-top: 24px; padding: 20px; border: 2px solid #112a50; background: #f1c84a; }
+.learning-system__workflow { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); gap: 28px; }
+.learning-system__workflow > h2 { grid-column: 1 / -1; }
+.learning-system__steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.learning-system__step { min-height: 96px; display: grid; justify-items: start; gap: 8px; border: 2px solid #112a50; background: #fffdf8; padding: 18px; text-align: left; }
+.learning-system__step[aria-current="step"] { background: #f1c84a; }
+.learning-system__step[data-completed="true"] { box-shadow: inset 8px 0 #112a50; }
+.learning-system__step-detail { border: 2px solid #112a50; background: #fffdf8; padding: 24px; }
+.learning-system__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.learning-system__actions button { min-height: 44px; border: 2px solid #112a50; background: #fffdf8; padding: 10px 16px; }
+@media (max-width: 720px) {
+  .learning-system__projects, .learning-system__workflow { grid-template-columns: 1fr; }
+  .learning-system__project + .learning-system__project { border-left: 0; border-top: 2px solid #112a50; }
+  .learning-system__steps { grid-template-columns: 1fr 1fr; }
+}

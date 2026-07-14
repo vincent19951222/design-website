@@ -40,6 +40,16 @@ describe('Works portfolio data', () => {
       href: '/infinite-canvas.html',
       kind: 'internal',
     });
+    for (const [routeId, href] of [
+      ['learning-system', '/dashboards/learning-system/'],
+      ['local-tool-builder', '/tools/local-tool-builder/'],
+      ['personal-learning-dashboard', '/dashboards/personal-learning/'],
+    ]) {
+      expect(resolveWorksItem(
+        { id: routeId, title: routeId, icon: 'AP', kind: 'internal', routeId },
+        PORTFOLIO_ROUTES,
+      )).toMatchObject({ interactive: true, href, kind: 'internal' });
+    }
   });
 
   it('activates Deployment Notes after visual approval', () => {

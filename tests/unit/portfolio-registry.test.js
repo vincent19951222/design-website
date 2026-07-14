@@ -63,15 +63,18 @@ describe('portfolio route registry', () => {
     });
   });
 
-  it('keeps Canvas and visually approved articles implemented', () => {
+  it('keeps Canvas, visually approved articles, and approved dashboards implemented', () => {
     const implemented = PORTFOLIO_ROUTES.filter(
       (route) => route.implementationStatus === 'implemented',
     );
     expect(implemented.map((route) => route.id)).toEqual([
       'domain-basics',
+      'learning-system',
       'deployment-notes',
       'live-sharing-notes',
       'creator-workflow-notes',
+      'local-tool-builder',
+      'personal-learning-dashboard',
       'architecture-to-ai',
       'infinite-canvas',
     ]);
@@ -92,6 +95,21 @@ describe('portfolio route registry', () => {
     });
     expect(getPortfolioRoute('architecture-to-ai')).toMatchObject({
       dataModule: 'architecture-to-ai',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('learning-system')).toMatchObject({
+      dataModule: 'learning-system',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('local-tool-builder')).toMatchObject({
+      dataModule: 'local-tool-builder',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('personal-learning-dashboard')).toMatchObject({
+      dataModule: 'personal-learning-dashboard',
       implementationStatus: 'implemented',
       visualStatus: 'matched',
     });
@@ -134,7 +152,7 @@ describe('portfolio route registry', () => {
     expect(markdown).toContain('- article:');
   });
 
-  it('requires a data module for started article routes', () => {
+  it('requires a data module for started article and dashboard routes', () => {
     const domain = getPortfolioRoute('domain-basics');
     expect(domain).toMatchObject({
       pageType: 'article',
@@ -147,6 +165,14 @@ describe('portfolio route registry', () => {
     ));
     expect(validatePortfolioRoutes(invalid)).toContain(
       'route[0].started article must define dataModule',
+    );
+    const invalidDashboard = PORTFOLIO_ROUTES.map((route) => (
+      route.id === 'learning-system'
+        ? { ...route, implementationStatus: 'in-progress', dataModule: null }
+        : route
+    ));
+    expect(validatePortfolioRoutes(invalidDashboard)).toContain(
+      'route[1].started dashboard must define dataModule',
     );
   });
 

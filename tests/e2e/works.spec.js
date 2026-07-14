@@ -38,6 +38,12 @@ test('uses honest internal, external, and placeholder link semantics', async ({ 
     .toHaveAttribute('href', '/tutorials/deployment-notes/');
   await expect(page.locator('[data-work-item="architecture-ai"]'))
     .toHaveAttribute('href', '/tutorials/architecture-to-ai/');
+  await expect(page.locator('[data-work-item="learning-system"]'))
+    .toHaveAttribute('href', '/dashboards/learning-system/');
+  await expect(page.locator('[data-work-item="tool-builder"]'))
+    .toHaveAttribute('href', '/tools/local-tool-builder/');
+  await expect(page.locator('[data-work-item="learning-dashboard"]'))
+    .toHaveAttribute('href', '/dashboards/personal-learning/');
   await expect(page.locator('[data-work-item="future-notes"]')).not.toHaveAttribute('href');
   await expect(page.locator('[data-work-item="future-notes"]')).toContainText('整理中');
   await page.locator('[data-work-item="domain-basics"]').click();
