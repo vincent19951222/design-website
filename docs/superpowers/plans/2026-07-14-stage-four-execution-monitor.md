@@ -1,0 +1,921 @@
+# Stage Four Execution Monitor Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use `superpowers:executing-plans` for each approved child Plan. This Monitor is a reusable orchestration plan; its cycle steps use checkbox (`- [ ]`) syntax and must be evaluated again before every state transition.
+
+**Goal:** Maintain an evidence-backed, strictly sequential Stage 4 execution queue, automatically integrating verified batches `S4-B3` through `S4-B6` into `feature/works-portfolio` without entering Stage 5 or merging `main`.
+
+**Architecture:** This living Markdown registry stores child-document approvals, dependencies, branch evidence, verification evidence, merge commits, and the current cursor. It never duplicates child implementation steps: when a row is eligible, the Monitor delegates execution to that row's independently approved Plan, verifies its evidence, performs a non-fast-forward integration merge, runs the post-merge gate, and only then advances the cursor.
+
+**Tech Stack:** Markdown, Git worktrees and branches, PowerShell, npm, Vitest, Playwright, Playwright screenshot assertions.
+
+## Global Constraints
+
+- The authoritative product scope remains `docs/superpowers/specs/2026-07-14-stage-four-portfolio-design.md`.
+- The execution protocol remains `docs/superpowers/specs/2026-07-14-stage-four-execution-roadmap-design.md`.
+- Stage 4 integration branch is `feature/works-portfolio` in `E:\Projects\design-website\.worktrees\works-portfolio`.
+- `S4-B1` is historical reference; `S4-B2` is an externally running prerequisite and is not controlled by this Monitor.
+- Automated child implementation begins at `S4-B3` only after `S4-B2` is integrated.
+- At most one registry row may be `in-progress`; a `verified` row must be integrated before another row starts.
+- Missing future Spec or Plan files are registered as `not-created`; such rows remain `planned` and are not executable.
+- A child Spec and Plan require explicit user approval before the row may become `plan-approved`.
+- Use Inline Execution for child Plans unless the user explicitly changes the execution method.
+- Every child implementation uses TDD, task-level commits, related test runs, diff review, full verification, and a Verification document.
+- Verified managed child branches may be merged automatically into `feature/works-portfolio` with a non-fast-forward merge commit.
+- Never automatically merge into `main`, force push, rewrite history, delete branches or worktrees, or clean unrelated changes.
+- Merge conflicts stop the Monitor. Abort the merge and request user direction; do not guess at conflict resolution.
+- Do not create or implement Stage 5 Router, iframe integration, unified-token, personalization, or other Stage 5 work.
+- Do not modify or stage the root worktree's untracked Master Plan.
+- `CLAUDE.md` is authoritative; `AGENTS.md` is regenerated only through `scripts/sync-agent-rules.ps1` when a child Plan changes rules.
+
+---
+
+## Monitor Status
+
+```text
+monitorState: waiting-for-external-prerequisite
+currentCursor: S4-B2
+currentManagedUnit: none
+nextManagedUnit: S4-B3
+integrationBranch: feature/works-portfolio
+integrationWorktree: E:\Projects\design-website\.worktrees\works-portfolio
+stageFiveRegistered: false
+autoMergeMain: false
+```
+
+## Strict Queue
+
+```text
+S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 → stage-four-complete
+```
+
+## Registry Summary
+
+| Order | ID | Depends on | Status | Child Spec | Child Plan | Implementation branch | Verification | Next action |
+|---:|---|---|---|---|---|---|---|---|
+| 1 | `S4-B1` | none | `reference` | approved | approved | `feature/works-portfolio-foundation` | recorded | preserve as reference |
+| 2 | `S4-B2` | `S4-B1` | `external-in-progress` | approved | approved | `feature/portfolio-content-foundation` | not-recorded | wait for external completion and integration |
+| 3 | `S4-B3` | `S4-B2` | `planned` | not-created | not-created | `feature/portfolio-articles` | not-recorded | after B2 integration, create and approve child Spec |
+| 4 | `S4-B4` | `S4-B3` | `planned` | not-created | not-created | `feature/portfolio-dashboards` | not-recorded | wait for queue cursor |
+| 5 | `S4-B5A` | `S4-B4` | `planned` | not-created | not-created | `feature/portfolio-knowledge-network` | not-recorded | wait for queue cursor |
+| 6 | `S4-B5B` | `S4-B5A` | `planned` | not-created | not-created | `feature/portfolio-design-showcase` | not-recorded | wait for queue cursor |
+| 7 | `S4-B5C` | `S4-B5B` | `planned` | not-created | not-created | `feature/portfolio-history` | not-recorded | wait for queue cursor |
+| 8 | `S4-B6` | `S4-B5C` | `planned` | not-created | not-created | `feature/portfolio-finalization` | not-recorded | wait for queue cursor |
+
+## Detailed Registry
+
+### S4-B1 — Route Inventory + Works Foundation
+
+```text
+status: reference
+dependsOn: none
+specPath: docs/superpowers/specs/2026-07-14-works-portfolio-first-batch-design.md
+specCommit: fd2a207
+specApproval: approved
+planPath: docs/superpowers/plans/2026-07-14-works-portfolio-first-batch.md
+planCommit: 60b13be
+planApproval: approved
+implementationBranch: feature/works-portfolio-foundation
+implementationWorktree: E:\Projects\design-website\.worktrees\works-portfolio-foundation
+baseCommit: 60b13be
+lastObservedCommit: 284d77a
+integrationBranch: feature/works-portfolio
+verificationPath: docs/superpowers/plans/2026-07-14-works-portfolio-first-batch-verification.md
+verificationCommit: 284d77a
+mergeCommit: 284d77a
+postMergeGate: passed
+nextAction: preserve as historical reference
+```
+
+`S4-B1` predates this Monitor. `mergeCommit` records the accepted integration state rather than requiring a newly created merge commit.
+
+### S4-B2 — Static Content Foundation
+
+```text
+status: external-in-progress
+dependsOn: S4-B1
+specPath: docs/superpowers/specs/2026-07-14-portfolio-content-foundation-design.md
+specCommit: 519937a
+specApproval: approved
+planPath: docs/superpowers/plans/2026-07-14-portfolio-content-foundation.md
+planCommit: c9eae87
+planApproval: approved
+implementationBranch: feature/portfolio-content-foundation
+implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-content-foundation
+baseCommit: c9eae87
+lastObservedCommit: e3c5f7a
+integrationBranch: feature/works-portfolio
+verificationPath: docs/superpowers/plans/2026-07-14-portfolio-content-foundation-verification.md
+verificationCommit: not-recorded
+mergeCommit: not-recorded
+postMergeGate: not-run
+nextAction: wait for the external Session to finish, verify, and integrate the batch
+```
+
+The Monitor must not commit to, fix, merge, reset, or otherwise take ownership of this external implementation branch. It may only observe evidence and later confirm that the completed batch exists in `feature/works-portfolio`.
+
+### S4-B3 — All Article Pages
+
+```text
+status: planned
+dependsOn: S4-B2
+scopeSummary: implement every remaining article route from the current inventory using the approved content foundation; each route reaches implemented + matched
+specPath: not-created
+specCommit: not-recorded
+specApproval: not-approved
+planPath: not-created
+planCommit: not-recorded
+planApproval: not-approved
+implementationBranch: feature/portfolio-articles
+implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-articles
+baseCommit: not-recorded
+lastObservedCommit: not-recorded
+integrationBranch: feature/works-portfolio
+verificationPath: not-created
+verificationCommit: not-recorded
+mergeCommit: not-recorded
+postMergeGate: not-run
+nextAction: after S4-B2 integration, create and obtain approval for the article-batch Spec
+```
+
+Expected document slugs when this row becomes current:
+
+```text
+docs/superpowers/specs/2026-07-14-portfolio-articles-design.md
+docs/superpowers/plans/2026-07-14-portfolio-articles.md
+docs/superpowers/plans/2026-07-14-portfolio-articles-verification.md
+```
+
+### S4-B4 — App / Dashboard Pages
+
+```text
+status: planned
+dependsOn: S4-B3
+scopeSummary: implement dashboard and tool-demo routes with their approved tabs, filters, expansion, view switching, mobile rearrangement, and visual acceptance
+specPath: not-created
+specCommit: not-recorded
+specApproval: not-approved
+planPath: not-created
+planCommit: not-recorded
+planApproval: not-approved
+implementationBranch: feature/portfolio-dashboards
+implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-dashboards
+baseCommit: not-recorded
+lastObservedCommit: not-recorded
+integrationBranch: feature/works-portfolio
+verificationPath: not-created
+verificationCommit: not-recorded
+mergeCommit: not-recorded
+postMergeGate: not-run
+nextAction: wait until S4-B3 is integrated
+```
+
+Expected document slugs:
+
+```text
+docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md
+docs/superpowers/plans/2026-07-14-portfolio-dashboards.md
+docs/superpowers/plans/2026-07-14-portfolio-dashboards-verification.md
+```
+
+### S4-B5A — Knowledge Network
+
+```text
+status: planned
+dependsOn: S4-B4
+scopeSummary: implement the registered knowledge-network route with DOM + SVG nodes and edges, selection, category filtering, basic pan or drag, and a mobile alternative view
+specPath: not-created
+specCommit: not-recorded
+specApproval: not-approved
+planPath: not-created
+planCommit: not-recorded
+planApproval: not-approved
+implementationBranch: feature/portfolio-knowledge-network
+implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-knowledge-network
+baseCommit: not-recorded
+lastObservedCommit: not-recorded
+integrationBranch: feature/works-portfolio
+verificationPath: not-created
+verificationCommit: not-recorded
+mergeCommit: not-recorded
+postMergeGate: not-run
+nextAction: wait until S4-B4 is integrated
+```
+
+Expected document slugs:
+
+```text
+docs/superpowers/specs/2026-07-14-portfolio-knowledge-network-design.md
+docs/superpowers/plans/2026-07-14-portfolio-knowledge-network.md
+docs/superpowers/plans/2026-07-14-portfolio-knowledge-network-verification.md
+```
+
+### S4-B5B — Design System Showcase
+
+```text
+status: planned
+dependsOn: S4-B5A
+scopeSummary: implement the design-system route group, component preview, ReadMe cards, design story, approved switches, responsive behavior, and per-demo visual baselines
+specPath: not-created
+specCommit: not-recorded
+specApproval: not-approved
+planPath: not-created
+planCommit: not-recorded
+planApproval: not-approved
+implementationBranch: feature/portfolio-design-showcase
+implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-design-showcase
+baseCommit: not-recorded
+lastObservedCommit: not-recorded
+integrationBranch: feature/works-portfolio
+verificationPath: not-created
+verificationCommit: not-recorded
+mergeCommit: not-recorded
+postMergeGate: not-run
+nextAction: wait until S4-B5A is integrated
+```
+
+Expected document slugs:
+
+```text
+docs/superpowers/specs/2026-07-14-portfolio-design-showcase-design.md
+docs/superpowers/plans/2026-07-14-portfolio-design-showcase.md
+docs/superpowers/plans/2026-07-14-portfolio-design-showcase-verification.md
+```
+
+### S4-B5C — History / Hero Experiments
+
+```text
+status: planned
+dependsOn: S4-B5B
+scopeSummary: implement both historical interface routes and the Hero playground with isolated CSS, approved variant switching, responsive behavior, and visual baselines
+specPath: not-created
+specCommit: not-recorded
+specApproval: not-approved
+planPath: not-created
+planCommit: not-recorded
+planApproval: not-approved
+implementationBranch: feature/portfolio-history
+implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-history
+baseCommit: not-recorded
+lastObservedCommit: not-recorded
+integrationBranch: feature/works-portfolio
+verificationPath: not-created
+verificationCommit: not-recorded
+mergeCommit: not-recorded
+postMergeGate: not-run
+nextAction: wait until S4-B5B is integrated
+```
+
+Expected document slugs:
+
+```text
+docs/superpowers/specs/2026-07-14-portfolio-history-design.md
+docs/superpowers/plans/2026-07-14-portfolio-history.md
+docs/superpowers/plans/2026-07-14-portfolio-history-verification.md
+```
+
+### S4-B6 — Stage Four Finalization
+
+```text
+status: planned
+dependsOn: S4-B5C
+scopeSummary: close route gaps, finish SEO and OG metadata, bring every inventory route to implemented + matched, execute the complete visual matrix, and pass the final Stage 4 gate
+specPath: not-created
+specCommit: not-recorded
+specApproval: not-approved
+planPath: not-created
+planCommit: not-recorded
+planApproval: not-approved
+implementationBranch: feature/portfolio-finalization
+implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-finalization
+baseCommit: not-recorded
+lastObservedCommit: not-recorded
+integrationBranch: feature/works-portfolio
+verificationPath: not-created
+verificationCommit: not-recorded
+mergeCommit: not-recorded
+postMergeGate: not-run
+nextAction: wait until S4-B5C is integrated
+```
+
+Expected document slugs:
+
+```text
+docs/superpowers/specs/2026-07-14-portfolio-finalization-design.md
+docs/superpowers/plans/2026-07-14-portfolio-finalization.md
+docs/superpowers/plans/2026-07-14-portfolio-finalization-verification.md
+```
+
+---
+
+## Managed Unit Command Map
+
+Before Tasks 3–7, load the current managed unit from the first `currentCursor` line in this Monitor:
+
+```powershell
+$monitorPath = 'docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md'
+$currentCursor = (((Get-Content $monitorPath | Select-String '^currentCursor:' | Select-Object -First 1).Line -split ':', 2)[1]).Trim()
+$managedUnits = @{
+  'S4-B3' = @{
+    slug = 's4-b3'
+    branch = 'feature/portfolio-articles'
+    worktree = 'E:\Projects\design-website\.worktrees\portfolio-articles'
+    spec = 'docs/superpowers/specs/2026-07-14-portfolio-articles-design.md'
+    plan = 'docs/superpowers/plans/2026-07-14-portfolio-articles.md'
+    verification = 'docs/superpowers/plans/2026-07-14-portfolio-articles-verification.md'
+  }
+  'S4-B4' = @{
+    slug = 's4-b4'
+    branch = 'feature/portfolio-dashboards'
+    worktree = 'E:\Projects\design-website\.worktrees\portfolio-dashboards'
+    spec = 'docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md'
+    plan = 'docs/superpowers/plans/2026-07-14-portfolio-dashboards.md'
+    verification = 'docs/superpowers/plans/2026-07-14-portfolio-dashboards-verification.md'
+  }
+  'S4-B5A' = @{
+    slug = 's4-b5a'
+    branch = 'feature/portfolio-knowledge-network'
+    worktree = 'E:\Projects\design-website\.worktrees\portfolio-knowledge-network'
+    spec = 'docs/superpowers/specs/2026-07-14-portfolio-knowledge-network-design.md'
+    plan = 'docs/superpowers/plans/2026-07-14-portfolio-knowledge-network.md'
+    verification = 'docs/superpowers/plans/2026-07-14-portfolio-knowledge-network-verification.md'
+  }
+  'S4-B5B' = @{
+    slug = 's4-b5b'
+    branch = 'feature/portfolio-design-showcase'
+    worktree = 'E:\Projects\design-website\.worktrees\portfolio-design-showcase'
+    spec = 'docs/superpowers/specs/2026-07-14-portfolio-design-showcase-design.md'
+    plan = 'docs/superpowers/plans/2026-07-14-portfolio-design-showcase.md'
+    verification = 'docs/superpowers/plans/2026-07-14-portfolio-design-showcase-verification.md'
+  }
+  'S4-B5C' = @{
+    slug = 's4-b5c'
+    branch = 'feature/portfolio-history'
+    worktree = 'E:\Projects\design-website\.worktrees\portfolio-history'
+    spec = 'docs/superpowers/specs/2026-07-14-portfolio-history-design.md'
+    plan = 'docs/superpowers/plans/2026-07-14-portfolio-history.md'
+    verification = 'docs/superpowers/plans/2026-07-14-portfolio-history-verification.md'
+  }
+  'S4-B6' = @{
+    slug = 's4-b6'
+    branch = 'feature/portfolio-finalization'
+    worktree = 'E:\Projects\design-website\.worktrees\portfolio-finalization'
+    spec = 'docs/superpowers/specs/2026-07-14-portfolio-finalization-design.md'
+    plan = 'docs/superpowers/plans/2026-07-14-portfolio-finalization.md'
+    verification = 'docs/superpowers/plans/2026-07-14-portfolio-finalization-verification.md'
+  }
+}
+$unit = $managedUnits[$currentCursor]
+if (-not $unit) { throw "Current cursor $currentCursor is not a managed execution unit" }
+```
+
+The map is authoritative for command values. Registry details and this map must be updated together if an approved child document uses a different filename.
+
+---
+
+## Reusable Monitor Cycle
+
+Run this cycle from the top whenever the Goal continues or a user asks the Monitor to advance.
+
+### Task 1: Audit the monitor and repository state
+
+**Files:**
+
+- Read: `CLAUDE.md`
+- Read: `AGENTS.md`
+- Read: `docs/superpowers/specs/2026-07-14-stage-four-portfolio-design.md`
+- Read: `docs/superpowers/specs/2026-07-14-stage-four-execution-roadmap-design.md`
+- Read/Modify only when state changes: `docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md`
+
+**Interfaces:**
+
+- Consumes the current Git graph, registry, child document paths, and worktree states.
+- Produces one evidence-backed current cursor and one permitted next action.
+
+- [ ] **Step 1: Verify the integration worktree and rules**
+
+Run from `E:\Projects\design-website\.worktrees\works-portfolio`:
+
+```powershell
+git status --short --branch
+git log -8 --oneline --decorate
+$claude = (Get-FileHash CLAUDE.md -Algorithm SHA256).Hash
+$agents = (Get-FileHash AGENTS.md -Algorithm SHA256).Hash
+if ($claude -ne $agents) { throw 'CLAUDE.md and AGENTS.md differ' }
+```
+
+Expected: the integration worktree is clean before any orchestration mutation and rules match. If it is dirty, identify ownership and stop rather than cleaning it.
+
+- [ ] **Step 2: Inspect all worktrees without modifying them**
+
+```powershell
+git worktree list --porcelain
+```
+
+Confirm that no registry row other than the declared current row is actively implementing Stage 4 product scope. Historical worktrees may remain present and must not be deleted.
+
+- [ ] **Step 3: Check registry invariants**
+
+Read the Registry Summary and Detailed Registry, then verify:
+
+```text
+at most one in-progress row
+no verified row is bypassed
+currentCursor is the first non-integrated prerequisite or managed unit
+nextManagedUnit is the first Monitor-managed unit after the cursor
+no Stage 5 row exists
+autoMergeMain remains false
+```
+
+If an invariant fails, repair only the Monitor document from existing evidence, run `git diff --check`, commit the correction, and stop the cycle for review.
+
+### Task 2: Reconcile the external S4-B2 prerequisite
+
+**Files:**
+
+- Observe only: `E:\Projects\design-website\.worktrees\portfolio-content-foundation`
+- Modify only after external evidence is integrated: `docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md`
+
+**Interfaces:**
+
+- Consumes the external branch head, expected Verification path, integration ancestry, and rule state.
+- Produces either an unchanged waiting state or an evidence-backed `S4-B2: integrated` registry update.
+
+- [ ] **Step 1: Observe the external branch**
+
+```powershell
+git -C "E:\Projects\design-website\.worktrees\portfolio-content-foundation" status --short --branch
+git -C "E:\Projects\design-website\.worktrees\portfolio-content-foundation" log -8 --oneline --decorate
+```
+
+Update `lastObservedCommit` only when recording a material state change. Do not commit no-op polling updates.
+
+- [ ] **Step 2: Check for final external evidence**
+
+```powershell
+$verification = 'docs/superpowers/plans/2026-07-14-portfolio-content-foundation-verification.md'
+git -C "E:\Projects\design-website\.worktrees\portfolio-content-foundation" cat-file -e "HEAD:$verification"
+```
+
+Expected while the batch is unfinished: the command reports that the path does not exist. This is a waiting condition, not permission to create the file in the external branch.
+
+- [ ] **Step 3: Confirm actual integration**
+
+Only after the external Session reports completion, run from the integration worktree:
+
+```powershell
+$verification = 'docs/superpowers/plans/2026-07-14-portfolio-content-foundation-verification.md'
+$verificationCommit = (git log -1 --format=%H feature/portfolio-content-foundation -- $verification).Trim()
+if (-not $verificationCommit) { throw 'S4-B2 verification commit is missing' }
+git merge-base --is-ancestor $verificationCommit feature/works-portfolio
+if ($LASTEXITCODE -ne 0) { throw 'S4-B2 verification is not integrated into feature/works-portfolio' }
+git cat-file -e "feature/works-portfolio:docs/superpowers/plans/2026-07-14-portfolio-content-foundation-verification.md"
+```
+
+Also confirm the integration branch contains the second-batch rule update and its full gate results.
+
+- [ ] **Step 4: Record S4-B2 integration**
+
+When and only when Step 3 passes:
+
+```text
+S4-B2 status: integrated
+verificationCommit: exact commit containing the external Verification
+mergeCommit: exact integration commit or accepted integrated child head
+postMergeGate: passed
+monitorState: planning-next-child
+currentCursor: S4-B3
+currentManagedUnit: none
+nextManagedUnit: S4-B3
+```
+
+Append an event record, then commit from the integration worktree:
+
+```powershell
+git diff --check
+git add docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md
+git commit -m "docs: register stage four content foundation integration"
+```
+
+If Step 3 does not pass, keep the Monitor waiting and end the cycle.
+
+### Task 3: Create and approve the current child documents
+
+**Files:**
+
+- Create only for the current row: its registered child Spec and Plan
+- Modify: `docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md`
+
+**Interfaces:**
+
+- Consumes the current integration code, inventory, parent Stage 4 spec, predecessor Verification, and the current row scope.
+- Produces an approved child Spec commit and approved executable Plan commit registered in the current row.
+
+- [ ] **Step 1: Confirm this is the only eligible row**
+
+The row must be the first non-integrated Monitor-managed unit and its dependency must be `integrated`. If another row is `in-progress` or `verified`, stop.
+
+- [ ] **Step 2: Create the child Spec through brainstorming**
+
+Read the live code and evidence, present the design, obtain user approval, write the exact registered Spec path, self-review it, and commit it.
+
+After approval, update the registry:
+
+```text
+specPath: exact committed path
+specCommit: exact commit
+specApproval: approved
+status: spec-approved
+nextAction: write and approve the child executable Plan
+```
+
+Commit the Monitor update separately:
+
+```powershell
+git diff --check
+git add docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md
+git commit -m "docs: register $($unit.slug) design approval"
+```
+
+- [ ] **Step 3: Create the child Plan through writing-plans**
+
+Use the approved Spec and current codebase to write a complete TDD Plan with exact files, interfaces, commands, expected results, task-level commits, full gate, and scope audit. Obtain explicit user approval before changing Monitor status.
+
+After approval, update:
+
+```text
+planPath: exact committed path
+planCommit: exact commit
+planApproval: approved
+status: plan-approved
+nextAction: run freshness and launch gate
+```
+
+Commit the Monitor update:
+
+```powershell
+git diff --check
+git add docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md
+git commit -m "docs: register $($unit.slug) execution approval"
+```
+
+If the user has not approved either document, stop. The Goal may resume after approval but may not self-approve.
+
+### Task 4: Run freshness checks and launch one child
+
+**Files:**
+
+- Read: current child Spec and Plan
+- Modify: `docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md`
+- Create: the current row's registered implementation worktree and branch
+
+**Interfaces:**
+
+- Consumes an approved child Plan and the latest integration branch.
+- Produces exactly one `in-progress` row and one implementation worktree based on the latest Monitor commit.
+
+- [ ] **Step 1: Check ancestry and live contracts**
+
+From the integration worktree:
+
+```powershell
+git status --short --branch
+git rev-parse HEAD
+npm.cmd run portfolio:inventory:check
+$claude = (Get-FileHash CLAUDE.md -Algorithm SHA256).Hash
+$agents = (Get-FileHash AGENTS.md -Algorithm SHA256).Hash
+if ($claude -ne $agents) { throw 'CLAUDE.md and AGENTS.md differ' }
+```
+
+Read the current route inventory, child Plan file list, Vite inputs, package scripts, and predecessor Verification. If material assumptions differ, set the row to `needs-refresh`, update `nextAction`, commit the Monitor change, and stop.
+
+- [ ] **Step 2: Verify no parallel managed work**
+
+Confirm no other row is `in-progress` or `verified`. Confirm the target branch is not checked out elsewhere:
+
+```powershell
+git worktree list --porcelain
+```
+
+If the target path or branch already exists, inspect it. Continue only if it is the intended clean worktree at the correct base; do not delete or recreate it automatically.
+
+- [ ] **Step 3: Record launch state before branching**
+
+Update the current row:
+
+```text
+status: in-progress
+baseCommit: current feature/works-portfolio HEAD
+lastObservedCommit: same base commit
+nextAction: execute the approved child Plan with Inline Execution
+```
+
+Update Monitor Status:
+
+```text
+monitorState: executing-child
+currentCursor: current unit id
+currentManagedUnit: current unit id
+nextManagedUnit: next queue id or none
+```
+
+Commit:
+
+```powershell
+git diff --check
+git add docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md
+git commit -m "docs: launch $($unit.slug) execution"
+```
+
+- [ ] **Step 4: Create the implementation branch and worktree**
+
+Use the command-map branch and worktree:
+
+```powershell
+git worktree add $unit.worktree -b $unit.branch feature/works-portfolio
+```
+
+Expected: the child starts from the Monitor launch commit and its worktree is clean.
+
+### Task 5: Execute the approved child Plan
+
+**Files:**
+
+- Defined exclusively by the registered child Plan
+
+**Interfaces:**
+
+- Consumes the child Spec, child Plan, latest integrated base, and Monitor scope constraints.
+- Produces task-level commits, tests, visual baselines, route-state changes, and a final Verification document.
+
+- [ ] **Step 1: Run Inline Execution**
+
+Use `superpowers:executing-plans`. Execute the child Plan in order. Do not copy child tasks into this Monitor or start work from any later row.
+
+- [ ] **Step 2: Enforce child task gates**
+
+For every child task:
+
+```text
+failing test
+minimum implementation
+related tests pass
+git diff --check
+scope review
+task-level commit
+```
+
+- [ ] **Step 3: Finish the child full gate**
+
+Run every command required by the child Plan, including its full Unit, E2E, visual, performance, inventory, build, rules, and scope checks. Write and commit the exact Verification document specified by that Plan.
+
+- [ ] **Step 4: Confirm the child worktree is clean**
+
+```powershell
+git status --short --branch
+```
+
+Expected: clean child worktree at the final verification commit. If not clean, stop and resolve only changes owned by the child Plan.
+
+### Task 6: Register verified child evidence
+
+**Files:**
+
+- Read: child Verification and Git history
+- Modify: `docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md`
+
+**Interfaces:**
+
+- Consumes a clean completed child branch with committed Verification.
+- Produces a `verified` Monitor row; it does not yet unlock the next row.
+
+- [ ] **Step 1: Inspect child evidence from the integration worktree**
+
+```powershell
+$child = (git rev-parse $unit.branch).Trim()
+git log -12 --oneline --decorate $unit.branch
+git status --short --branch
+git cat-file -e "${child}:$($unit.verification)"
+```
+
+Replace the registered values exactly. Read the Verification and confirm its commands, counts, visual review, build result, rule hash, and scope audit match the child Plan.
+
+- [ ] **Step 2: Update the row to verified**
+
+Record:
+
+```text
+status: verified
+lastObservedCommit: child final commit
+verificationPath: exact path
+verificationCommit: exact child commit containing Verification
+mergeCommit: not-recorded
+postMergeGate: not-run
+nextAction: merge verified child into feature/works-portfolio and run post-merge gate
+```
+
+Keep `currentManagedUnit` on the verified row. Do not advance `currentCursor`.
+
+- [ ] **Step 3: Commit the evidence registration**
+
+```powershell
+git diff --check
+git add docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md
+git commit -m "docs: register $($unit.slug) verification"
+```
+
+### Task 7: Auto-integrate the verified child
+
+**Files:**
+
+- Merge: registered child branch into `feature/works-portfolio`
+- Modify after successful gates: `docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md`
+
+**Interfaces:**
+
+- Consumes one `verified` row and clean integration／child worktrees.
+- Produces a non-fast-forward merge commit, full post-merge evidence, and an `integrated` row.
+
+- [ ] **Step 1: Recheck both worktrees**
+
+```powershell
+git status --short --branch
+git -C $unit.worktree status --short --branch
+```
+
+Both must be clean. Confirm the integration worktree is on `feature/works-portfolio` and the child path matches the verified row.
+
+- [ ] **Step 2: Merge with an explicit batch boundary**
+
+First determine whether a previous attempt already merged this verified child:
+
+```powershell
+$child = (git rev-parse $unit.branch).Trim()
+git merge-base --is-ancestor $child feature/works-portfolio
+$alreadyMerged = $LASTEXITCODE -eq 0
+```
+
+If `$alreadyMerged` is true, do not create another merge commit. Preserve the recorded `mergeCommit` and continue directly to the post-merge gate.
+
+Otherwise merge:
+
+```powershell
+git merge --no-ff $unit.branch -m "merge: integrate $($unit.slug)"
+$mergeCommit = (git rev-parse HEAD).Trim()
+```
+
+If Git reports a conflict:
+
+```powershell
+git merge --abort
+```
+
+Then update the Monitor `nextAction` to describe the conflict, commit that evidence if the integration worktree is clean, and stop for user direction.
+
+- [ ] **Step 3: Run the full post-merge gate**
+
+Run from `feature/works-portfolio`:
+
+```powershell
+npm.cmd run portfolio:inventory:check
+npm.cmd test
+npm.cmd run test:e2e
+npm.cmd run test:visual
+npm.cmd run build
+$claude = (Get-FileHash CLAUDE.md -Algorithm SHA256).Hash
+$agents = (Get-FileHash AGENTS.md -Algorithm SHA256).Hash
+if ($claude -ne $agents) { throw 'CLAUDE.md and AGENTS.md differ' }
+git diff --check
+git status --short
+```
+
+Also run the child Plan's explicit scope audit and inspect any visual baselines changed by the merge.
+
+If any command fails, keep the row `verified`, record the exact merge commit, set `postMergeGate: failed`, record the failing command, commit that Monitor evidence, and do not start the next row. A later cycle may rerun the gate after an in-scope integration fix; it must not create a second merge commit for the same child.
+
+- [ ] **Step 4: Mark the row integrated**
+
+After the full gate passes, record:
+
+```text
+status: integrated
+mergeCommit: exact non-fast-forward merge commit
+postMergeGate: passed
+nextAction: preserve evidence and evaluate the next queue row
+```
+
+Append an event record with exact test results and commit evidence.
+
+- [ ] **Step 5: Advance the cursor and commit**
+
+For `S4-B3` through `S4-B5C`:
+
+```text
+monitorState: planning-next-child
+currentCursor: next queue id
+currentManagedUnit: none
+nextManagedUnit: next queue id
+```
+
+For `S4-B6`, use the stage-completion task below.
+
+Commit:
+
+```powershell
+git diff --check
+git add docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md
+git commit -m "docs: advance stage four monitor past $($unit.slug)"
+```
+
+Return to Task 1. If the next row has no approved documents, Task 3 is the only permitted next action.
+
+### Task 8: Close Stage 4 after S4-B6
+
+**Files:**
+
+- Read: final Stage 4 Verification, inventory, rules, Git history
+- Modify: `docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md`
+
+**Interfaces:**
+
+- Consumes an integrated `S4-B6` and the complete evidence chain.
+- Produces the terminal Monitor state `stage-four-complete`.
+
+- [ ] **Step 1: Verify every row and route**
+
+Confirm:
+
+```text
+S4-B1 reference evidence exists
+S4-B2 through S4-B6 are integrated
+every inventory route is implemented + matched
+every registered Verification exists
+every managed row has mergeCommit and postMergeGate passed
+feature/works-portfolio is clean
+rules match
+```
+
+- [ ] **Step 2: Run the final Stage 4 gate again**
+
+```powershell
+npm.cmd run portfolio:inventory:check
+npm.cmd test
+npm.cmd run test:e2e
+npm.cmd run test:visual
+npm.cmd run build
+git diff --check
+git status --short --branch
+```
+
+Read the finalization Verification and confirm SEO, OG, route coverage, desktop/mobile matrix, Home regression, Canvas performance, and error/overflow gates are recorded.
+
+- [ ] **Step 3: Set the terminal state**
+
+Update:
+
+```text
+monitorState: stage-four-complete
+currentCursor: complete
+currentManagedUnit: none
+nextManagedUnit: none
+stageFiveRegistered: false
+autoMergeMain: false
+```
+
+Set `S4-B6` to `integrated`, preserve its exact evidence, and append the final event.
+
+- [ ] **Step 4: Commit and stop**
+
+```powershell
+git diff --check
+git add docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md
+git commit -m "docs: mark stage four execution complete"
+git status --short --branch
+```
+
+Report the final integration commit, complete test and visual results, and remaining risks. Do not create Stage 5 documents, merge `main`, or continue product work.
+
+---
+
+## Event Log
+
+| Date | Unit | Transition | Evidence | Result |
+|---|---|---|---|---|
+| 2026-07-14 | `S4-B1` | historical → `reference` | first-batch Spec, Plan, Verification, accepted commit `284d77a` | registered as completed reference |
+| 2026-07-14 | `S4-B2` | approved → `external-in-progress` | Spec `519937a`, Plan `c9eae87`, observed implementation head `e3c5f7a` | Monitor waiting for external Verification and integration |
+| 2026-07-14 | Stage 4 Monitor | created | Roadmap Design Spec and this Registry | cursor fixed at `S4-B2`; first managed unit is `S4-B3` |
+
+## Monitor Completion Gate
+
+This Monitor is operating correctly only while all of the following remain true:
+
+- the Registry Summary and Detailed Registry agree;
+- one strict queue order is preserved;
+- no future product implementation starts early;
+- `planned` rows with `not-created` documents remain non-executable;
+- user approval gates are preserved for each new child Spec and Plan;
+- only one managed child can be active;
+- verified children are integrated before the next child starts;
+- every integration has a full post-merge gate;
+- Stage 5 remains unregistered;
+- `main` remains outside automatic merge authority;
+- state changes are evidence-backed and committed.

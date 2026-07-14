@@ -172,6 +172,15 @@ spec-approved / plan-approved / blocked-by-dependency
 
 `in-progress` 不得通过修改 Monitor 文档伪装成 `verified`。必须先完成子 Plan 的验收和 Verification。
 
+第二批使用唯一的特殊转换：
+
+```text
+external-in-progress
+  → integrated
+```
+
+该转换只在外部 Verification 已经进入阶段四集成分支并通过集成检查后允许。`reference` 不再发生状态转换。
+
 ## 9. Registry 记录结构
 
 Execution Monitor 对每个单元记录：
