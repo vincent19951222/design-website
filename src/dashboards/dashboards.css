@@ -18,10 +18,11 @@ button { color: inherit; }
 .dashboard-masthead { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 40px; border-bottom: 2px solid #112a50; }
 .dashboard-back { min-height: 44px; display: inline-flex; align-items: center; color: inherit; font-weight: 700; }
 .dashboard-marker, .dashboard-eyebrow { font-family: "Fira Code Variable", monospace; letter-spacing: .08em; text-transform: uppercase; }
-.dashboard-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 420px); gap: 48px; align-items: end; padding: 56px clamp(24px, 6vw, 88px) 40px; }
-.dashboard-title { margin: 8px 0 16px; max-width: 12ch; font: 650 clamp(48px, 7vw, 96px)/.94 "Fraunces Variable", serif; }
-.dashboard-summary { max-width: 64ch; margin: 0; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.7; }
-.dashboard-cover { width: 100%; max-height: 300px; object-fit: cover; border: 3px solid #112a50; background: #fffdf8; }
+.dashboard-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 420px); grid-template-areas: "eyebrow cover" "title cover" "summary cover"; gap: 16px 48px; align-items: end; padding: 56px clamp(24px, 6vw, 88px) 40px; }
+.dashboard-hero > .dashboard-eyebrow { grid-area: eyebrow; }
+.dashboard-title { grid-area: title; margin: 8px 0 16px; max-width: 12ch; font: 650 clamp(48px, 7vw, 96px)/.94 "Fraunces Variable", serif; }
+.dashboard-summary { grid-area: summary; max-width: 64ch; margin: 0; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.7; }
+.dashboard-cover { grid-area: cover; width: 100%; max-height: 300px; object-fit: cover; border: 3px solid #112a50; background: #fffdf8; }
 .dashboard-main { width: min(1320px, calc(100% - 48px)); margin: 0 auto 96px; }
 .dashboard-tabs, .dashboard-filter-group, .dashboard-view-toggle { display: flex; flex-wrap: wrap; gap: 8px; }
 .dashboard-tab, .dashboard-filter, .dashboard-view-toggle button, .dashboard-accordion__button { min-height: 44px; border: 2px solid #112a50; background: #fffdf8; padding: 10px 16px; cursor: pointer; }
@@ -34,7 +35,7 @@ button { color: inherit; }
 @media (max-width: 720px) {
   .dashboard-masthead { min-height: 56px; padding: 0 18px; }
   .dashboard-marker { display: none; }
-  .dashboard-hero { grid-template-columns: 1fr; gap: 24px; padding: 36px 20px 28px; }
+  .dashboard-hero { grid-template-columns: 1fr; grid-template-areas: "eyebrow" "title" "summary" "cover"; gap: 24px; padding: 36px 20px 28px; }
   .dashboard-title { font-size: clamp(44px, 15vw, 64px); }
   .dashboard-cover { max-height: 220px; }
   .dashboard-main { width: calc(100% - 32px); margin-bottom: 64px; }

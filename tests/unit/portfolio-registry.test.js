@@ -63,12 +63,13 @@ describe('portfolio route registry', () => {
     });
   });
 
-  it('keeps Canvas and visually approved articles implemented', () => {
+  it('keeps Canvas, visually approved articles, and approved dashboards implemented', () => {
     const implemented = PORTFOLIO_ROUTES.filter(
       (route) => route.implementationStatus === 'implemented',
     );
     expect(implemented.map((route) => route.id)).toEqual([
       'domain-basics',
+      'learning-system',
       'deployment-notes',
       'live-sharing-notes',
       'creator-workflow-notes',
@@ -92,6 +93,11 @@ describe('portfolio route registry', () => {
     });
     expect(getPortfolioRoute('architecture-to-ai')).toMatchObject({
       dataModule: 'architecture-to-ai',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('learning-system')).toMatchObject({
+      dataModule: 'learning-system',
       implementationStatus: 'implemented',
       visualStatus: 'matched',
     });
