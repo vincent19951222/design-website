@@ -29,3 +29,37 @@ test('completes and restarts the Learning System workflow once', async ({ page }
   await expect(page.locator('[data-workflow-step][aria-current="step"]')).toHaveAttribute('data-workflow-step', 'capture');
   await expect(page.locator('[data-workflow-status]')).toHaveText('Step 1 of 4');
 });
+
+test('opens Local Tool Builder with tabs and all tools', async ({ page }) => {
+  await page.goto('/tools/local-tool-builder/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Local Tool Builder');
+  await expect(page.getByRole('tab', { name: 'Explore' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[data-tool-row]')).toHaveCount(4);
+  await expect(page.locator('[data-tool-result-count]')).toHaveText('4 tools');
+});
+
+test('filters and expands one Local Tool Builder row', async ({ page }) => {
+  await page.goto('/tools/local-tool-builder/');
+  await page.getByRole('button', { name: 'Research' }).click();
+  await expect(page.locator('[data-tool-row]')).toHaveCount(1);
+  await expect(page.locator('[data-tool-result-count]')).toHaveText('1 tool');
+  const row = page.locator('[data-tool-row="reading-synthesizer"]');
+  await row.locator('[data-accordion-id]').click();
+  await expect(row.locator('[data-tool-details]')).toBeVisible();
+  await row.locator('[data-accordion-id]').click();
+  await expect(row.locator('[data-tool-details]')).toHaveCount(0);
+});
+
+test('selects, configures, and previews a local tool deterministically', async ({ page }) => {
+  await page.goto('/tools/local-tool-builder/');
+  const row = page.locator('[data-tool-row="decision-log"]');
+  await row.locator('[data-accordion-id]').click();
+  await row.locator('[data-select-tool]').click();
+  await expect(page.getByRole('tab', { name: 'Configure' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('button', { name: 'Guided' }).click();
+  await page.getByRole('tab', { name: 'Preview' }).click();
+  await expect(page.locator('[data-preview-title]')).toHaveText('Decision Log · Guided');
+  await expect(page.locator('[data-preview-step]')).toHaveCount(5);
+  await page.getByRole('tab', { name: 'Explore' }).click();
+  await expect(page.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+});

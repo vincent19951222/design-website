@@ -6,6 +6,12 @@ import {
 } from '../../src/dashboards/pages/learning-system.js';
 import { validateDashboardPage } from '../../src/dashboards/dashboard-page.js';
 import { PORTFOLIO_ROUTES } from '../../src/portfolio/route-registry.js';
+import {
+  LOCAL_TOOL_BUILDER_PAGE,
+  createLocalToolBuilderState,
+  getToolPreview,
+  reduceLocalToolBuilder,
+} from '../../src/dashboards/pages/local-tool-builder.js';
 
 describe('Learning System page', () => {
   it('defines a valid default dashboard state', () => {
@@ -42,5 +48,42 @@ describe('Learning System page', () => {
       activeWorkflowStep: 'capture',
       completedStepIds: [],
     });
+  });
+});
+
+describe('Local Tool Builder page', () => {
+  it('defines a valid workbench default state', () => {
+    expect(validateDashboardPage(LOCAL_TOOL_BUILDER_PAGE, PORTFOLIO_ROUTES)).toEqual([]);
+    expect(createLocalToolBuilderState()).toEqual({
+      activeTab: 'explore',
+      activeCategory: 'all',
+      expandedToolId: null,
+      selectedToolId: 'brief-builder',
+      mode: 'compact',
+    });
+  });
+
+  it('filters tools and folds a hidden expanded row', () => {
+    let state = { ...createLocalToolBuilderState(), expandedToolId: 'brief-builder' };
+    state = reduceLocalToolBuilder(state, { type: 'SET_CATEGORY', categoryId: 'research' });
+    expect(state.activeCategory).toBe('research');
+    expect(state.expandedToolId).toBeNull();
+  });
+
+  it('toggles one tool and selects it for configuration', () => {
+    let state = createLocalToolBuilderState();
+    state = reduceLocalToolBuilder(state, { type: 'TOGGLE_TOOL', toolId: 'decision-log' });
+    expect(state.expandedToolId).toBe('decision-log');
+    state = reduceLocalToolBuilder(state, { type: 'SELECT_TOOL', toolId: 'decision-log' });
+    expect(state).toMatchObject({ selectedToolId: 'decision-log', activeTab: 'configure' });
+  });
+
+  it('returns deterministic compact and guided previews', () => {
+    expect(getToolPreview('brief-builder', 'compact')).toEqual([
+      'Name the user and outcome.',
+      'List three constraints.',
+      'Write the first review question.',
+    ]);
+    expect(getToolPreview('brief-builder', 'guided')).toHaveLength(5);
   });
 });
