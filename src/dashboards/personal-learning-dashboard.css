@@ -1,1 +1,25 @@
-/* Page-specific rules are added with the page implementation task. */
+.personal-dashboard { display: grid; gap: 28px; }
+.personal-dashboard__panel { border-top: 3px solid #112a50; padding-top: 24px; }
+.personal-dashboard__controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 20px; align-items: end; }
+.personal-dashboard__count { font-family: "Fira Code Variable", monospace; }
+.personal-dashboard__projects { border: 2px solid #112a50; }
+.personal-dashboard__projects[data-view-mode="grid"] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.personal-dashboard__project { min-width: 0; padding: 22px; background: #fffdf8; border: 1px solid #112a50; }
+.personal-dashboard__projects[data-view-mode="list"] .personal-dashboard__project { display: grid; grid-template-columns: 150px minmax(180px, .7fr) minmax(260px, 1fr) 160px; gap: 18px; align-items: start; }
+.personal-dashboard__project h3, .personal-dashboard__project p { margin-top: 0; }
+.personal-dashboard__next { font-weight: 700; }
+.personal-dashboard__updated { font-family: "Fira Code Variable", monospace; }
+.personal-dashboard__notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid #112a50; }
+.personal-dashboard__notes article { padding: 24px; background: #fffdf8; }
+.personal-dashboard__notes article + article { border-left: 2px solid #112a50; }
+.personal-dashboard__review { max-width: 820px; display: grid; gap: 14px; }
+.dashboard-empty button { min-height: 44px; border: 2px solid #112a50; background: #f1c84a; padding: 10px 16px; }
+@media (max-width: 900px) {
+  .personal-dashboard__controls { grid-template-columns: 1fr; }
+  .personal-dashboard__projects[data-view-mode="grid"] { grid-template-columns: 1fr 1fr; }
+  .personal-dashboard__projects[data-view-mode="list"] .personal-dashboard__project { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 720px) {
+  .personal-dashboard__projects[data-view-mode="grid"], .personal-dashboard__projects[data-view-mode="list"] .personal-dashboard__project, .personal-dashboard__notes { grid-template-columns: 1fr; }
+  .personal-dashboard__notes article + article { border-left: 0; border-top: 2px solid #112a50; }
+}

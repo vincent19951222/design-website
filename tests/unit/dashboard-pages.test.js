@@ -12,6 +12,13 @@ import {
   getToolPreview,
   reduceLocalToolBuilder,
 } from '../../src/dashboards/pages/local-tool-builder.js';
+import {
+  PERSONAL_LEARNING_DASHBOARD_PAGE,
+  createPersonalLearningState,
+  getVisibleProjects,
+  reducePersonalLearning,
+} from '../../src/dashboards/pages/personal-learning-dashboard.js';
+import { getDashboardPage } from '../../src/dashboards/pages/index.js';
 
 describe('Learning System page', () => {
   it('defines a valid default dashboard state', () => {
@@ -85,5 +92,43 @@ describe('Local Tool Builder page', () => {
       'Write the first review question.',
     ]);
     expect(getToolPreview('brief-builder', 'guided')).toHaveLength(5);
+  });
+});
+
+describe('Personal Learning Dashboard page', () => {
+  it('defines a valid projects-first default state', () => {
+    expect(validateDashboardPage(PERSONAL_LEARNING_DASHBOARD_PAGE, PORTFOLIO_ROUTES)).toEqual([]);
+    expect(createPersonalLearningState()).toEqual({
+      activeTab: 'projects',
+      statusFilter: 'all',
+      topicFilter: 'all',
+      viewMode: 'grid',
+    });
+    expect(getVisibleProjects(createPersonalLearningState())).toHaveLength(6);
+    expect(['learning-system', 'local-tool-builder', 'personal-learning-dashboard']
+      .map((routeId) => getDashboardPage(routeId)?.page.routeId))
+      .toEqual(['learning-system', 'local-tool-builder', 'personal-learning-dashboard']);
+    expect(getDashboardPage('missing')).toBeNull();
+  });
+
+  it('combines status and topic filters and clears them', () => {
+    let state = createPersonalLearningState();
+    state = reducePersonalLearning(state, { type: 'SET_STATUS', status: 'paused' });
+    state = reducePersonalLearning(state, { type: 'SET_TOPIC', topic: 'engineering' });
+    expect(getVisibleProjects(state)).toEqual([]);
+    state = reducePersonalLearning(state, { type: 'CLEAR_FILTERS' });
+    expect(getVisibleProjects(state)).toHaveLength(6);
+  });
+
+  it('preserves filters and view mode across tab changes', () => {
+    let state = createPersonalLearningState();
+    state = reducePersonalLearning(state, { type: 'SET_STATUS', status: 'active' });
+    state = reducePersonalLearning(state, { type: 'SET_VIEW_MODE', mode: 'list' });
+    state = reducePersonalLearning(state, { type: 'SET_TAB', tabId: 'notes' });
+    expect(state).toMatchObject({
+      activeTab: 'notes',
+      statusFilter: 'active',
+      viewMode: 'list',
+    });
   });
 });

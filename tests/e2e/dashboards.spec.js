@@ -63,3 +63,35 @@ test('selects, configures, and previews a local tool deterministically', async (
   await page.getByRole('tab', { name: 'Explore' }).click();
   await expect(page.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('opens Personal Learning Dashboard with six project cards', async ({ page }) => {
+  await page.goto('/dashboards/personal-learning/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Personal Learning Dashboard');
+  await expect(page.getByRole('tab', { name: 'Projects' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[data-project-item]')).toHaveCount(6);
+  await expect(page.locator('[data-project-count]')).toHaveText('6 projects');
+});
+
+test('combines Personal Dashboard filters and preserves them in list view', async ({ page }) => {
+  await page.goto('/dashboards/personal-learning/');
+  await page.getByRole('button', { name: 'Active', exact: true }).click();
+  await page.getByRole('button', { name: 'Writing', exact: true }).click();
+  await expect(page.locator('[data-project-item]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'List' }).click();
+  await expect(page.locator('[data-project-list][data-view-mode="list"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Active', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Writing', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('shows and clears a recoverable empty state', async ({ page }) => {
+  await page.goto('/dashboards/personal-learning/');
+  await page.getByRole('button', { name: 'Paused', exact: true }).click();
+  await page.getByRole('button', { name: 'Engineering', exact: true }).click();
+  await expect(page.locator('[data-project-empty]')).toBeVisible();
+  await page.locator('[data-clear-project-filters]').click();
+  await expect(page.locator('[data-project-item]')).toHaveCount(6);
+  await page.getByRole('tab', { name: 'Notes' }).click();
+  await expect(page.locator('[role="tabpanel"]')).toContainText('Design notes');
+  await page.getByRole('tab', { name: 'Projects' }).click();
+  await expect(page.getByRole('button', { name: 'Grid' })).toHaveAttribute('aria-pressed', 'true');
+});

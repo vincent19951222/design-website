@@ -15,6 +15,7 @@ export default defineConfig({
         architectureToAi: fileURLToPath(new URL('./tutorials/architecture-to-ai/index.html', import.meta.url)),
         learningSystem: fileURLToPath(new URL('./dashboards/learning-system/index.html', import.meta.url)),
         localToolBuilder: fileURLToPath(new URL('./tools/local-tool-builder/index.html', import.meta.url)),
+        personalLearningDashboard: fileURLToPath(new URL('./dashboards/personal-learning/index.html', import.meta.url)),
       },
     },
   },
