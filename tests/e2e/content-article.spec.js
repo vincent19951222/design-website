@@ -224,3 +224,28 @@ test('navigates Creator Workflow sections without horizontal overflow', async ({
   expect(overflow.body).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
+
+test('opens Architecture to AI as the visual series endpoint', async ({ page }) => {
+  await page.goto('/tutorials/architecture-to-ai/');
+  await expect(page.getByTestId('content-page')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Architecture to AI');
+  await expect(page.locator('[data-content-section]')).toHaveCount(4);
+  await expect(page.locator('[data-content-block="gallery"]')).toHaveCount(1);
+  await expect(page.locator('[data-content-block="code"]')).toHaveCount(1);
+  await expect(page.locator('[data-article-previous]')).toHaveAttribute('href', '/tutorials/creator-workflow-notes/');
+  await expect(page.locator('[data-article-next]')).toContainText('End of series');
+  await expect(page.locator('[data-article-next]')).not.toHaveAttribute('href');
+});
+
+test('opens an Architecture comparison image and restores focus', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/tutorials/architecture-to-ai/');
+  const trigger = page.locator('[data-content-block="gallery"] [data-content-image]').first();
+  await trigger.click();
+  await expect(page.locator('[data-content-viewer]')).toHaveAttribute('open', '');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  expect(errors).toEqual([]);
+});

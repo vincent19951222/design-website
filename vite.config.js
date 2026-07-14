@@ -12,6 +12,7 @@ export default defineConfig({
         deploymentNotes: fileURLToPath(new URL('./tutorials/deployment-notes/index.html', import.meta.url)),
         liveSharingNotes: fileURLToPath(new URL('./tutorials/live-sharing-notes/index.html', import.meta.url)),
         creatorWorkflowNotes: fileURLToPath(new URL('./tutorials/creator-workflow-notes/index.html', import.meta.url)),
+        architectureToAi: fileURLToPath(new URL('./tutorials/architecture-to-ai/index.html', import.meta.url)),
       },
     },
   },

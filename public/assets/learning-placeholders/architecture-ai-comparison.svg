@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">AI direction comparison</title><desc id="desc">Four abstract architectural studies shown in a controlled comparison grid.</desc>
+  <rect width="1200" height="720" fill="#112a50"/>
+  <g fill="#fffdf8"><rect x="70" y="70" width="500" height="270" rx="20"/><rect x="630" y="70" width="500" height="270" rx="20"/><rect x="70" y="380" width="500" height="270" rx="20"/><rect x="630" y="380" width="500" height="270" rx="20"/></g>
+  <g fill="#f1c84a"><path d="M140 280l120-150 110 90 120-110v170z"/><path d="M700 280V150h120v55h120v75z"/><path d="M140 590V460h350v130z"/><path d="M700 590l90-140 90 90 90-120 90 170z"/></g>
+  <g fill="#112a50" font-family="ui-monospace,monospace" font-size="24" font-weight="700"><text x="95" y="110">A / SHADE</text><text x="655" y="110">B / FRAME</text><text x="95" y="420">C / COURT</text><text x="655" y="420">D / RIDGE</text></g>
+</svg>
