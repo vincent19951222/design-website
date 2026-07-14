@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Deployment pipeline</title><desc id="desc">Build, publish, verify, and rollback stages connected in sequence.</desc>
+  <rect width="1200" height="720" fill="#f5edda"/>
+  <path d="M250 360h160m140 0h160m140 0h110" stroke="#f1c84a" stroke-width="14" stroke-linecap="round"/>
+  <g fill="#fffdf8" stroke="#112a50" stroke-width="4"><rect x="70" y="250" width="220" height="220" rx="28"/><rect x="360" y="250" width="220" height="220" rx="28"/><rect x="650" y="250" width="220" height="220" rx="28"/><rect x="940" y="250" width="190" height="220" rx="28"/></g>
+  <g fill="#112a50" font-family="ui-monospace,monospace" font-size="30" font-weight="700" text-anchor="middle"><text x="180" y="370">BUILD</text><text x="470" y="370">PUBLISH</text><text x="760" y="370">VERIFY</text><text x="1035" y="370">BACK</text></g>
+</svg>

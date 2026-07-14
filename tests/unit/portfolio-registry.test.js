@@ -63,17 +63,36 @@ describe('portfolio route registry', () => {
     });
   });
 
-  it('keeps only Canvas and the approved baseline article implemented', () => {
+  it('keeps Canvas and visually approved articles implemented', () => {
     const implemented = PORTFOLIO_ROUTES.filter(
       (route) => route.implementationStatus === 'implemented',
     );
     expect(implemented.map((route) => route.id)).toEqual([
       'domain-basics',
+      'deployment-notes',
+      'live-sharing-notes',
+      'creator-workflow-notes',
+      'architecture-to-ai',
       'infinite-canvas',
     ]);
-    expect(getPortfolioRoute('domain-basics')).toMatchObject({
-      localRoute: '/tutorials/domain-basics/',
-      dataModule: 'domain-basics',
+    expect(getPortfolioRoute('deployment-notes')).toMatchObject({
+      dataModule: 'deployment-notes',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('live-sharing-notes')).toMatchObject({
+      dataModule: 'live-sharing-notes',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('creator-workflow-notes')).toMatchObject({
+      dataModule: 'creator-workflow-notes',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('architecture-to-ai')).toMatchObject({
+      dataModule: 'architecture-to-ai',
+      implementationStatus: 'implemented',
       visualStatus: 'matched',
     });
   });
@@ -84,6 +103,23 @@ describe('portfolio route registry', () => {
     expect(getPortfolioRoute('missing')).toBeNull();
     expect(Object.isFrozen(route)).toBe(true);
     expect(Object.isFrozen(route.primaryInteractions)).toBe(true);
+  });
+
+  it('gives every implemented article a matched visual and data module', () => {
+    const articles = PORTFOLIO_ROUTES.filter(
+      (route) => route.pageType === 'article' && route.implementationStatus === 'implemented',
+    );
+    expect(articles.map((route) => route.id)).toEqual([
+      'domain-basics',
+      'deployment-notes',
+      'live-sharing-notes',
+      'creator-workflow-notes',
+      'architecture-to-ai',
+    ]);
+    articles.forEach((route) => {
+      expect(route.dataModule).toBe(route.id);
+      expect(route.visualStatus).toBe('matched');
+    });
   });
 
   it('renders a stable generated inventory', () => {

@@ -42,15 +42,14 @@ describe('Works portfolio data', () => {
     });
   });
 
-  it('turns unfinished internal items into honest placeholders', () => {
+  it('activates Deployment Notes after visual approval', () => {
     expect(resolveWorksItem(
       { id: 'deployment', title: 'Deployment Notes', icon: 'DN', kind: 'internal', routeId: 'deployment-notes' },
       PORTFOLIO_ROUTES,
     )).toMatchObject({
-      interactive: false,
-      href: null,
-      kind: 'placeholder',
-      statusLabel: '整理中',
+      interactive: true,
+      href: '/tutorials/deployment-notes/',
+      kind: 'internal',
     });
   });
 
@@ -65,6 +64,17 @@ describe('Works portfolio data', () => {
     });
   });
 
+  it('activates Architecture to AI after visual approval', () => {
+    expect(resolveWorksItem(
+      { id: 'architecture-ai', title: 'Architecture to AI', icon: 'AI', kind: 'internal', routeId: 'architecture-to-ai' },
+      PORTFOLIO_ROUTES,
+    )).toMatchObject({
+      interactive: true,
+      href: '/tutorials/architecture-to-ai/',
+      kind: 'internal',
+    });
+  });
+
   it('keeps external and explicit placeholder semantics separate', () => {
     expect(resolveWorksItem(
       { id: 'reference', title: 'Learning Reference', icon: '↗', kind: 'external', href: 'https://developer.mozilla.org/', target: '_blank' },
@@ -74,5 +84,13 @@ describe('Works portfolio data', () => {
       { id: 'future', title: 'Studio Experiments', icon: 'SE', kind: 'placeholder', statusLabel: '整理中' },
       PORTFOLIO_ROUTES,
     )).toMatchObject({ interactive: false, href: null, kind: 'placeholder' });
+  });
+
+  it('keeps series-only articles out of the Works item list', () => {
+    const routeIds = WORKS_DIMENSIONS.flatMap((dimension) => dimension.items)
+      .map((item) => item.routeId)
+      .filter(Boolean);
+    expect(routeIds).not.toContain('live-sharing-notes');
+    expect(routeIds).not.toContain('creator-workflow-notes');
   });
 });

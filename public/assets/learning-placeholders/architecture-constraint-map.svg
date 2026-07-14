@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture constraint map</title><desc id="desc">Light, access, structure, and use zones arranged on a generic floor plate.</desc>
+  <rect width="1200" height="720" fill="#f5edda"/><rect x="130" y="100" width="940" height="520" rx="18" fill="#fffdf8" stroke="#112a50" stroke-width="8"/>
+  <path d="M470 100v520M780 100v520M130 360h940" stroke="#112a50" stroke-width="5"/>
+  <path d="M160 160h260v140H160z" fill="#f1c84a"/><path d="M810 400h230v170H810z" fill="#9dc7d8"/><circle cx="625" cy="360" r="105" fill="#d9c7ea"/>
+  <g fill="#112a50" font-family="ui-monospace,monospace" font-size="27" font-weight="700"><text x="210" y="240">LIGHT</text><text x="855" y="490">ACCESS</text><text x="560" y="370">USE</text><text x="505" y="165">STRUCTURE</text></g>
+</svg>

@@ -89,7 +89,7 @@
   .content-masthead, .content-article { width: min(100% - 28px, 1120px); }
   .content-masthead__marker { display: none; }
   .content-header { padding-block: 62px 58px; }
-  .content-title { font-size: clamp(3.2rem, 17vw, 5rem); }
+  .content-title { font-size: clamp(3rem, 16vw, 5rem); }
   .content-cover { margin-top: 38px; }
   .content-gallery, .content-pagination { grid-template-columns: 1fr; }
   .content-pagination__item--next { text-align: left; align-items: flex-start; }

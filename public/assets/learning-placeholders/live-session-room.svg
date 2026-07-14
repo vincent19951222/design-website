@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Participation map</title><desc id="desc">A host connected to chat, questions, reactions, and private notes.</desc>
+  <rect width="1200" height="720" fill="#112a50"/>
+  <g stroke="#f1c84a" stroke-width="8" fill="none"><path d="M600 360L260 180M600 360l340-180M600 360L260 540M600 360l340 180"/></g>
+  <g fill="#fffdf8" stroke="#f1c84a" stroke-width="5"><circle cx="600" cy="360" r="105"/><circle cx="260" cy="180" r="75"/><circle cx="940" cy="180" r="75"/><circle cx="260" cy="540" r="75"/><circle cx="940" cy="540" r="75"/></g>
+  <g fill="#112a50" font-family="ui-monospace,monospace" font-size="25" font-weight="700" text-anchor="middle"><text x="600" y="370">HOST</text><text x="260" y="188">CHAT</text><text x="940" y="188">ASK</text><text x="260" y="548">REACT</text><text x="940" y="548">NOTE</text></g>
+</svg>

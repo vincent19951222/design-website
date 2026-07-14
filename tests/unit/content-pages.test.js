@@ -43,3 +43,22 @@ it('registers Domain Basics with every approved block type', () => {
   ]));
   expect(getContentPage('missing')).toBeNull();
 });
+
+const ARTICLE_SERIES = [
+  { id: 'domain-basics', previous: null, next: 'deployment-notes' },
+  { id: 'deployment-notes', previous: 'domain-basics', next: 'live-sharing-notes' },
+  { id: 'live-sharing-notes', previous: 'deployment-notes', next: 'creator-workflow-notes' },
+  { id: 'creator-workflow-notes', previous: 'live-sharing-notes', next: 'architecture-to-ai' },
+  { id: 'architecture-to-ai', previous: 'creator-workflow-notes', next: null },
+];
+
+it('defines the complete five-page article series', () => {
+  for (const expected of ARTICLE_SERIES) {
+    const page = getContentPage(expected.id);
+    expect(page, expected.id + ' should be registered').not.toBeNull();
+    expect(page).toMatchObject({ routeId: expected.id, previousRoute: expected.previous, nextRoute: expected.next });
+    expect(validateContentPage(page, PORTFOLIO_ROUTES)).toEqual([]);
+    expect(page.sections.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(page.sections.flatMap((section) => section.blocks.map((block) => block.type))).size).toBeGreaterThanOrEqual(5);
+  }
+});
