@@ -73,6 +73,7 @@ describe('portfolio route registry', () => {
       'deployment-notes',
       'live-sharing-notes',
       'creator-workflow-notes',
+      'local-tool-builder',
       'architecture-to-ai',
       'infinite-canvas',
     ]);
@@ -98,6 +99,11 @@ describe('portfolio route registry', () => {
     });
     expect(getPortfolioRoute('learning-system')).toMatchObject({
       dataModule: 'learning-system',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    expect(getPortfolioRoute('local-tool-builder')).toMatchObject({
+      dataModule: 'local-tool-builder',
       implementationStatus: 'implemented',
       visualStatus: 'matched',
     });

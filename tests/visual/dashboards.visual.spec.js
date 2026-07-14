@@ -50,3 +50,31 @@ test('Learning System workflow at 390x844', async ({ page }) => {
   await page.locator('[data-workflow-step="practice"]').click();
   await expect(page).toHaveScreenshot('learning-system-workflow-390x844.png', { animations: 'disabled', maxDiffPixels: 100 });
 });
+
+test('Local Tool Builder default at 1440x900', async ({ page }) => {
+  await openDashboard(page, 'local-tool-builder', { width: 1440, height: 900 });
+  await expect(page).toHaveScreenshot('local-tool-builder-default-1440x900.png', { animations: 'disabled', maxDiffPixels: 100 });
+});
+test('Local Tool Builder filtered at 1440x900', async ({ page }) => {
+  await openDashboard(page, 'local-tool-builder', { width: 1440, height: 900 });
+  await page.getByRole('button', { name: 'Planning' }).click();
+  await page.locator('[data-tool-row="decision-log"] [data-accordion-id]').click();
+  await expect(page).toHaveScreenshot('local-tool-builder-filtered-1440x900.png', { animations: 'disabled', maxDiffPixels: 100 });
+});
+test('Local Tool Builder default at 1280x720', async ({ page }) => {
+  await openDashboard(page, 'local-tool-builder', { width: 1280, height: 720 });
+  await expect(page).toHaveScreenshot('local-tool-builder-default-1280x720.png', { animations: 'disabled', maxDiffPixels: 100 });
+});
+test('Local Tool Builder default at 390x844', async ({ page }) => {
+  await openDashboard(page, 'local-tool-builder', { width: 390, height: 844 });
+  await expect(page).toHaveScreenshot('local-tool-builder-default-390x844.png', { animations: 'disabled', maxDiffPixels: 100 });
+});
+test('Local Tool Builder preview at 390x844', async ({ page }) => {
+  await openDashboard(page, 'local-tool-builder', { width: 390, height: 844 });
+  const row = page.locator('[data-tool-row="brief-builder"]');
+  await row.locator('[data-accordion-id]').click();
+  await row.locator('[data-select-tool]').click();
+  await page.getByRole('button', { name: 'Guided' }).click();
+  await page.getByRole('tab', { name: 'Preview' }).click();
+  await expect(page).toHaveScreenshot('local-tool-builder-preview-390x844.png', { animations: 'disabled', maxDiffPixels: 100 });
+});
