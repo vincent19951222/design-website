@@ -12,7 +12,7 @@
 
 - Execute only after the Stage 4 Monitor records S4-B3 as integrated with postMergeGate passed and advances currentCursor to S4-B4.
 - Create feature/portfolio-dashboards at E:\Projects\design-website\.worktrees\portfolio-dashboards from the then-current feature/works-portfolio launch commit.
-- Use docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md at refreshed commit 1a47931 as the batch authority.
+- Use docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md at refreshed commit 2cad791 as the batch authority.
 - Keep docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md unchanged inside the child branch; the integration Monitor owns status transitions.
 - If the S4-B3 post-merge interfaces or gate counts differ from the approved B3 Plan assumptions, stop and refresh this Plan before product changes.
 - Implement and visually approve in this order: Learning System, Local Tool Builder, Personal Learning Dashboard.
@@ -66,7 +66,7 @@ Expected approved B3 baseline: 22 Unit files / 145 Unit tests, 166 E2E, one Canv
 ---
 
 
-### Task 1: Re-audit the three public Dashboard references
+### Task 1: Record public reference drift and the approved local interpretation
 
 **Files:**
 
@@ -75,7 +75,7 @@ Expected approved B3 baseline: 22 Unit files / 145 Unit tests, 166 E2E, one Canv
 **Interfaces:**
 
 - Consumes the current public routes and the approved S4-B4 Spec.
-- Produces a committed evidence record confirming all three pages still fit the approved dashboard/tool-demo scope.
+- Produces a committed evidence record that distinguishes the current public page types from the approved three-route local Dashboard product contract.
 
 - [ ] **Step 1: Capture structural evidence**
 
@@ -87,7 +87,7 @@ https://hiesther.me/tutorials/Build-Your-Own-Tool/
 https://hiesther.me/tutorials/personal-dashboard/
 ~~~
 
-For each route record HTTP result, header and navigation structure, column count, principal controls, default state, one changed state, mobile rearrangement, touch-target pattern, content density, and whether the approved local interpretation remains valid. Store temporary screenshots only under:
+For each route record HTTP result, header and navigation structure, column count, actual control counts, mobile rearrangement, content density, and whether the approved local interpretation remains valid. Record default and changed states only when the public page actually exposes controls; for narrative pages record heading count, document height, image/text rhythm, whitespace, and mobile reading order. Store temporary screenshots only under:
 
 ~~~text
 .superpowers/reference/stage-four-dashboards/
@@ -111,28 +111,30 @@ Create docs/learning/dashboard-reference-audit.md with these headings and litera
 ## Learning System
 
 - Source and HTTP result
+- Current public page type and control counts
 - Desktop composition
 - Mobile composition
-- Visible system views
-- Guided workflow behavior
+- Narrative hierarchy, document height, and image/text rhythm
+- Visual cues retained for the local Dashboard interpretation
 - Information density
-- Approved local interpretation
+- Approved local system views and guided workflow contract
 - Scope conclusion
 
 ## Local Tool Builder
 
 - Source and HTTP result
+- Current public page type and control counts
 - Desktop composition
 - Mobile composition
-- Tabs and filters
-- Expansion behavior
-- Preview behavior
-- Approved local interpretation
+- Narrative hierarchy, document height, and image/text rhythm
+- Visual cues retained for the local Tool Demo interpretation
+- Approved local tabs, filters, expansion, and preview contract
 - Scope conclusion
 
 ## Personal Learning Dashboard
 
 - Source and HTTP result
+- Current public page type and control counts
 - Desktop composition
 - Mobile composition
 - Tabs and filters
@@ -143,13 +145,15 @@ Create docs/learning/dashboard-reference-audit.md with these headings and litera
 
 ## Batch conclusion
 
-- All three routes remain dashboard/tool-demo pages
+- Learning System and Local Tool Builder are currently narrative public pages; Personal Learning Dashboard remains interactive
+- All three local inventory routes deliberately retain the approved dashboard pageType and interaction contracts
+- Public pages provide factual visual and information-structure references, not local route taxonomy
 - No network, authentication, persistence, editor, graph, or drag-and-drop scope is required
 - Shared shell plus page-specific composition remains valid
-- No Spec refresh is required
+- Refreshed Spec 2cad791 explicitly authorizes the approved local three-Dashboard interpretation
 ~~~
 
-Replace every label-only bullet with observed evidence. If any Batch conclusion is false, stop and have the Monitor mark S4-B4 needs-refresh.
+Replace every label-only bullet with observed evidence. The accepted audit baseline is: Learning System HTTP 200, 18 headings, 0 buttons/links/inputs/tabs, heights about 6,359px and 7,922px; Local Tool Builder HTTP 200, 21 headings, 0 buttons/links/inputs/tabs, heights about 7,857px and 6,845px; Personal Learning Dashboard HTTP 200 with 50 buttons, 17 links, and 18 inputs; all three have zero horizontal overflow at both viewports. If the live evidence materially differs from this refreshed baseline or invalidates the approved local interaction contract, stop and have the Monitor mark S4-B4 needs-refresh. Do not stop merely because the first two public pages are narrative; that known drift is the reason for refreshed Spec 2cad791.
 
 - [ ] **Step 3: Review and commit**
 
@@ -2755,6 +2759,13 @@ Create docs/superpowers/plans/2026-07-14-portfolio-dashboards-verification.md:
 | Local Tool Builder | /tools/local-tool-builder/ | local-tool-builder | implemented | matched |
 | Personal Learning Dashboard | /dashboards/personal-learning/ | personal-learning-dashboard | implemented | matched |
 
+## Reference audit result
+
+- Public Learning System: narrative page, 18 headings, zero interactive controls at audit time
+- Public Local Tool Builder: narrative page, 21 headings, zero interactive controls at audit time
+- Public Personal Learning Dashboard: interactive page with buttons, links, and inputs
+- Approved interpretation: all three local routes intentionally remain interactive Dashboard／Tool Demo portfolio pages; public references provide visual and information-structure cues only
+
 ## Interaction result
 
 - Learning System: Today／Projects／Review tabs and Capture／Connect／Practice／Reflect workflow passed
@@ -2795,6 +2806,7 @@ Create docs/superpowers/plans/2026-07-14-portfolio-dashboards-verification.md:
 
 ## Remaining risks
 
+- Public Learning System and Local Tool Builder are narrative pages rather than interactive Dashboard sources; the local interactions are an intentional approved portfolio interpretation
 - Public reference layouts may evolve after the recorded audit date
 - In-memory state intentionally resets on refresh
 - Visual approval remains tied to bundled Windows Chromium and committed fonts
@@ -2829,7 +2841,7 @@ Expected: placeholder scan has no matches, worktree is clean, and final child HE
 ## Completion Checklist
 
 - [ ] S4-B3 was integrated and the S4-B4 launch gate passed.
-- [ ] Three public references were re-audited without committing source assets.
+- [ ] Three public references were re-audited without committing source assets, and the approved narrative-reference versus local-interaction distinction was recorded.
 - [ ] Shared validation, state helpers, shell, controls, keyboard behavior, and CSS are implemented.
 - [ ] Learning System, Local Tool Builder, and Personal Learning Dashboard are implemented + matched.
 - [ ] Three Works items are real same-site links.
