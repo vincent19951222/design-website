@@ -18,7 +18,7 @@
 ## 2. 队列与实施基线
 
 - 阶段四集成分支：feature/works-portfolio。
-- 当前集成提交：`8a38099`。
+- 本次参考漂移刷新基线：`a30b9a7`。
 - Stage 4 Monitor 当前游标：S4-B4。
 - S4-B4 依赖 S4-B3。
 - S4-B3 已通过 Verification、非快进合并和 post-merge gate，并以 `integrated` 状态解除 S4-B4 启动依赖。
@@ -39,6 +39,9 @@
 - 页面不请求网络、不依赖 API、不模拟登录和云同步。
 - Mock 内容采用原创、通用、English-first Learning Portfolio 数据。
 - 参考公开页面的信息密度、区块比例、控制层级和移动重排，不复制 Esther 的个人经历、文字、图片或品牌资产。
+- 2026-07-14 双视口复核确认：公开 Learning System 与 Local Tool Builder 已变为长篇叙事页面，Personal Learning Dashboard 仍为交互式看板；该事实必须原样记录，不能把不存在的公开交互写入审计证据。
+- 公开页面不是本地 route taxonomy 或交互需求的权威来源。三条本地 route 继续保留已批准的 dashboard pageType 和交互合同；前两条公开长文仅提供排版节奏、信息密度、留白、图文比例和移动阅读顺序参考。
+- Learning System 的 system views／guided workflow、Local Tool Builder 的 tabs／filters／expand panels，以及 Personal Learning Dashboard 的 tabs／filters／view switch 仍以本规格和 route inventory 为产品权威，不复制公开页面内容或品牌资产。
 - 实施和视觉批准顺序固定为 Learning System → Local Tool Builder → Personal Learning Dashboard。
 - 前一页达到 implemented + matched 后，才开始下一页的视觉精修。
 
@@ -97,20 +100,27 @@ https://hiesther.me/tutorials/personal-dashboard/
 - HTTP 结果。
 - 1440×900 和 390×844 的结构。
 - 页面最大宽度、主要列数和重排方式。
-- 导航、tabs、filters、accordion、view switch 的可见语义。
+- 当前公开页面类型，以及实际存在的导航、tabs、filters、accordion、view switch；不存在的控件必须明确记录为零，不能虚构 changed state。
 - 首屏信息密度、卡片／列表比例和主要留白。
-- 核心状态变化前后。
+- 对真实交互页记录核心状态变化前后；对叙事页记录标题层级、阅读长度、图文节奏和移动阅读顺序。
 - 是否出现本规格未覆盖的复杂业务交互。
 
 记录写入 docs/learning/dashboard-reference-audit.md。临时截图只能放在 Git 忽略目录 .superpowers/reference/stage-four-dashboards/。
 
-如果公开页面不再属于 dashboard/tool-demo、需要实时服务、复杂编辑器、图谱、拖拽编排或新页面类型：
+本次刷新接受以下已验证漂移，不再把它本身视为停止条件：
+
+- Learning System：HTTP 200；1440×900／390×844 页面高度约 6,359px／7,922px；18 个标题；0 buttons、links、inputs 或 tabs。
+- Local Tool Builder：HTTP 200；1440×900／390×844 页面高度约 7,857px／6,845px；21 个标题；0 buttons、links、inputs 或 tabs。
+- Personal Learning Dashboard：HTTP 200；仍有 50 buttons、17 links 和 18 inputs，可作为真实交互密度参考。
+- 三条公开页面在两个审计视口均无横向溢出。
+
+只有当后续公开变化或本地实现事实要求实时服务、复杂编辑器、图谱、拖拽编排、新页面类型、修改前序 Article renderer，或无法在既有批准范围内实现三条本地交互合同时：
 
 - 停止实施。
 - 由 Monitor 将 S4-B4 标记为 needs-refresh。
 - 更新并重新批准 Spec／Plan。
 
-本批不为 Dashboard 增加运行时 reference loader；公开参考只用于审计和视觉匹配。
+本批不为 Dashboard 增加运行时 reference loader；公开参考只用于事实审计、视觉方向和信息结构启发，不决定本地产品分类，也不覆盖本规格的交互合同。
 
 ## 7. 架构
 
