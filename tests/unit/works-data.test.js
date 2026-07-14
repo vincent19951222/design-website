@@ -85,4 +85,12 @@ describe('Works portfolio data', () => {
       PORTFOLIO_ROUTES,
     )).toMatchObject({ interactive: false, href: null, kind: 'placeholder' });
   });
+
+  it('keeps series-only articles out of the Works item list', () => {
+    const routeIds = WORKS_DIMENSIONS.flatMap((dimension) => dimension.items)
+      .map((item) => item.routeId)
+      .filter(Boolean);
+    expect(routeIds).not.toContain('live-sharing-notes');
+    expect(routeIds).not.toContain('creator-workflow-notes');
+  });
 });

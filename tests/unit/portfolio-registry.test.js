@@ -105,6 +105,23 @@ describe('portfolio route registry', () => {
     expect(Object.isFrozen(route.primaryInteractions)).toBe(true);
   });
 
+  it('gives every implemented article a matched visual and data module', () => {
+    const articles = PORTFOLIO_ROUTES.filter(
+      (route) => route.pageType === 'article' && route.implementationStatus === 'implemented',
+    );
+    expect(articles.map((route) => route.id)).toEqual([
+      'domain-basics',
+      'deployment-notes',
+      'live-sharing-notes',
+      'creator-workflow-notes',
+      'architecture-to-ai',
+    ]);
+    articles.forEach((route) => {
+      expect(route.dataModule).toBe(route.id);
+      expect(route.visualStatus).toBe('matched');
+    });
+  });
+
   it('renders a stable generated inventory', () => {
     const markdown = renderRouteInventory(PORTFOLIO_INVENTORY_META, PORTFOLIO_ROUTES);
     expect(markdown).toContain('# Internal Portfolio Route Inventory');
