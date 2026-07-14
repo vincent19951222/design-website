@@ -18,6 +18,7 @@
 - Reuse the existing ten content blocks. If the reference audit proves a required structure cannot be represented, stop and mark the Monitor needs-refresh; do not add a block silently.
 - Commit only original generic Mock content and project-owned SVG assets. Do not copy Esther's personal text, images, experiences, Logo, or brand assets.
 - Do not modify src/content/content-shell.js, content-blocks.js, content-navigation.js, content-interactions.js, src/home/**, src/canvas/**, or src/styles/canvas.css unless a demonstrated blocker first causes the Spec and Plan to be refreshed and re-approved.
+- Approved refresh exception: modify only the mobile `.content-title` declaration in src/content/content.css, changing `clamp(3.2rem, 17vw, 5rem)` to `clamp(3rem, 16vw, 5rem)` after the Architecture 390×844 overflow test reproduces the 6px failure. Do not add route-specific selectors or change any other shared style.
 - Do not implement Dashboard, tool-app, knowledge-network, design-showcase, history, Hero, Stage 5 Router, iframe integration, CMS, backend, authentication, or persistence features.
 - Every product task starts with a failing test, adds the minimum implementation, runs related tests, reviews the diff, and creates a task-level commit.
 - Primary viewports are 1440×900, 1280×720, and 390×844; visible primary controls remain at least about 44px; document and body horizontal overflow remain zero.
@@ -1494,6 +1495,7 @@ Expected: all five Article routes are implemented + matched and the article-seri
 
 **Files:**
 
+- Modify: src/content/content.css
 - Modify: tests/unit/portfolio-registry.test.js
 - Modify: tests/unit/works-data.test.js
 - Modify: tests/e2e/content-article.spec.js
@@ -1503,6 +1505,7 @@ Expected: all five Article routes are implemented + matched and the article-seri
 - Verify: src/portfolio/route-registry.js
 - Verify: vite.config.js
 - Regenerate: docs/learning/internal-route-inventory.md
+- Replace: the five Article `top-390x844` and five Article `toc-open-390x844` visual baselines under tests/visual/content.visual.spec.js-snapshots/
 
 **Interfaces:**
 
@@ -1645,12 +1648,14 @@ for (const route of NEW_ARTICLE_ROUTES) {
       await expect(page.locator('[data-article-next]')).toContainText('End of series');
       await expect(page.locator('[data-article-next]')).not.toHaveAttribute('href');
     }
-    expect(await page.locator('script').count()).toBe(1);
+    expect(await page.locator('script').evaluateAll((scripts) => scripts.some(
+      (script) => script.textContent.includes('alert(1)'),
+    ))).toBe(false);
   });
 }
 ~~~
 
-This proves each route can read allowed fields while route identity, navigation ownership, and script injection remain outside override control. Existing Unit tests continue to cover missing file, HTTP failure, invalid JSON, invalid structure, production, and absent query fallback.
+This proves each route can read allowed fields while route identity, navigation ownership, and script injection remain outside override control. Do not assert the total script count: Vite development pages include runtime scripts. Existing Unit tests continue to cover missing file, HTTP failure, invalid JSON, invalid structure, production, and absent query fallback.
 
 - [ ] **Step 4: Add the four-route responsive and accessibility matrix**
 
@@ -1704,7 +1709,44 @@ for (const article of ARTICLE_RESPONSIVE_CASES) {
 }
 ~~~
 
-- [ ] **Step 5: Verify Works links and the eight-entry build**
+- [ ] **Step 5: Fix the reproduced mobile title overflow and refresh affected baselines**
+
+First isolate the failing contract added in Step 4:
+
+~~~powershell
+npx.cmd playwright test tests/e2e/content-article.spec.js --grep "keeps architecture-to-ai usable at 390x844" --workers=1
+~~~
+
+Expected before the fix: FAIL with document horizontal overflow `6`, while body overflow remains non-positive.
+
+Change only the mobile title declaration in src/content/content.css:
+
+~~~css
+@media (max-width: 560px) {
+  .content-title { font-size: clamp(3rem, 16vw, 5rem); }
+}
+~~~
+
+The existing media-query body remains unchanged; replace only the declaration value. Do not add a route-specific selector, insert a zero-width title character, or change the title data.
+
+Run the isolated contract again:
+
+~~~powershell
+npx.cmd playwright test tests/e2e/content-article.spec.js --grep "keeps architecture-to-ai usable at 390x844" --workers=1
+~~~
+
+Expected after the fix: PASS with document and body overflow at or below zero.
+
+Refresh and verify every Article mobile top and open-TOC baseline because the shared rule affects all five pages:
+
+~~~powershell
+npx.cmd playwright test tests/visual/content.visual.spec.js --grep "top at 390x844|open mobile TOC at 390x844" --update-snapshots --workers=1
+npx.cmd playwright test tests/visual/content.visual.spec.js --grep "top at 390x844|open mobile TOC at 390x844" --workers=1
+~~~
+
+Expected: 10 visual cases pass. Inspect all 10 PNGs at native size and confirm exact titles remain legible, natural word wrapping is preserved, the TOC does not overlap the hero, images stay inside the viewport, and no clipping or horizontal scroll appears.
+
+- [ ] **Step 6: Verify Works links and the eight-entry build**
 
 The Works E2E link-semantics test must assert:
 
@@ -1739,13 +1781,13 @@ if ($missing) { throw "Missing build entries: $($missing -join ', ')" }
 
 Expected: the four listed Unit files pass; content/Works E2E passes including 12 new responsive cases and four reference cases; inventory is synchronized; all eight output entries exist.
 
-- [ ] **Step 6: Review and commit**
+- [ ] **Step 7: Review and commit**
 
 ~~~powershell
 git diff --check
 git diff --stat
-git diff -- tests/unit/portfolio-registry.test.js tests/unit/works-data.test.js tests/e2e/content-article.spec.js tests/e2e/works.spec.js docs/learning/internal-route-inventory.md
-git add tests/unit/portfolio-registry.test.js tests/unit/works-data.test.js tests/e2e/content-article.spec.js tests/e2e/works.spec.js docs/learning/internal-route-inventory.md
+git diff -- src/content/content.css tests/unit/portfolio-registry.test.js tests/unit/works-data.test.js tests/e2e/content-article.spec.js tests/e2e/works.spec.js docs/learning/internal-route-inventory.md
+git add src/content/content.css tests/unit/portfolio-registry.test.js tests/unit/works-data.test.js tests/e2e/content-article.spec.js tests/e2e/works.spec.js docs/learning/internal-route-inventory.md tests/visual/content.visual.spec.js-snapshots
 git commit -m "test: complete portfolio article series"
 ~~~
 
@@ -1775,7 +1817,7 @@ git diff --name-only $base HEAD
 git diff --check $base HEAD
 ~~~
 
-Expected: exactly five Article routes are implemented + matched; changed paths are limited to approved Article data/assets/entries, registry/build registration, tests, generated inventory, audit, Verification, and synchronized rules. No Home, Canvas, shared content renderer, Dashboard, network, design-showcase, history, or Stage 5 file appears.
+Expected: exactly five Article routes are implemented + matched; changed paths are limited to approved Article data/assets/entries, registry/build registration, tests, generated inventory, audit, Verification, synchronized rules, and the approved one-line mobile `.content-title` change in src/content/content.css. No Home, Canvas, shared content renderer/Blocks/navigation/interactions, other shared style, Dashboard, network, design-showcase, history, or Stage 5 file appears.
 
 - [ ] **Step 2: Run the full Unit gate**
 
@@ -1860,6 +1902,7 @@ Create docs/superpowers/plans/2026-07-14-portfolio-articles-verification.md with
 - Integration target: feature/works-portfolio
 - Product result: five Article routes implemented + matched
 - Excluded scope remained unchanged: Dashboard, network, design showcase, history, Stage 5, OS Home, Infinite Canvas
+- Approved shared-style exception: mobile `.content-title` changed from `clamp(3.2rem, 17vw, 5rem)` to `clamp(3rem, 16vw, 5rem)`; no renderer, Block, navigation, interaction, or route-specific CSS change
 
 ## Route result
 
@@ -1886,6 +1929,7 @@ Create docs/superpowers/plans/2026-07-14-portfolio-articles-verification.md with
 ## Visual evidence
 
 - 20 new Article baselines approved
+- All 10 Article mobile top/open-TOC baselines reapproved after the shared title-scale correction
 - Domain Basics, Deployment Notes, Live Sharing Notes, and Creator Workflow bottom-navigation baselines reapproved as their Next route became active
 - Four Works baselines reapproved after Deployment Notes and Architecture to AI became active
 
@@ -1944,4 +1988,4 @@ Expected: placeholder scan has no matches, the worktree is clean, and the final 
 - [ ] Twenty new visual baselines and every affected old baseline were reviewed.
 - [ ] Inventory, 144 Unit, 166 E2E, one Canvas performance test, 63 visual tests, and eight-entry build passed.
 - [ ] Verification and synchronized project rules were committed.
-- [ ] Monitor, main, later Stage 4 batches, Stage 5, Home, Canvas, and shared content infrastructure remain untouched.
+- [ ] Monitor, main, later Stage 4 batches, Stage 5, Home, Canvas, shared renderer, Blocks, navigation, and interactions remain untouched; shared CSS differs only by the approved mobile title declaration.
