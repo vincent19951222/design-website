@@ -25,7 +25,8 @@
 - OS Home Stage 3 batches one through five are complete; do not begin new OS Home scope without a separately approved specification and plan.
 - Stage 4 first batch is complete: route inventory, portfolio registry, Works index, `/works.html`, the minimal `/#works` bridge, and the existing OS navigation intent are implemented and verified.
 - Stage 4 second batch is complete: the shared static article foundation, safe content blocks, development-only local reference fallback, and the Domain Basics baseline article are implemented and verified.
-- The next unimplemented Stage 4 scope is the remaining long-form article routes; do not begin them without a separately approved third-batch specification and executable plan.
+- Stage 4 third batch is complete: all five long-form Article routes, their shared navigation chain, reference coverage, responsive matrix, assets, and visual baselines are implemented and verified.
+- The next unimplemented Stage 4 scope is the App / Dashboard page group; do not begin it without a separately approved fourth-batch specification and executable plan.
 - Do not create article, dashboard, knowledge-network, design-showcase, history, or local reference-loader modules outside their approved Stage 4 batches.
 - Do not implement the full phase-five router, CMS features, backend services, authentication, or new OS Home and Infinite Canvas capabilities during Stage 4.
 - Stage 4 uses committed generic mock content and may load optional local reference overrides only from a Git-ignored development directory.
