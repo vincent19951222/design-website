@@ -54,7 +54,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 |---:|---|---|---|---|---|---|---|---|
 | 1 | `S4-B1` | none | `reference` | approved | approved | `feature/works-portfolio-foundation` | recorded | preserve as reference |
 | 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
-| 3 | `S4-B3` | `S4-B2` | `planned` | not-created | not-created | `feature/portfolio-articles` | not-recorded | after B2 integration, create and approve child Spec |
+| 3 | `S4-B3` | `S4-B2` | `spec-approved` | approved | not-created | `feature/portfolio-articles` | not-recorded | write and approve the child executable Plan |
 | 4 | `S4-B4` | `S4-B3` | `planned` | not-created | not-created | `feature/portfolio-dashboards` | not-recorded | wait for queue cursor |
 | 5 | `S4-B5A` | `S4-B4` | `planned` | not-created | not-created | `feature/portfolio-knowledge-network` | not-recorded | wait for queue cursor |
 | 6 | `S4-B5B` | `S4-B5A` | `planned` | not-created | not-created | `feature/portfolio-design-showcase` | not-recorded | wait for queue cursor |
@@ -118,12 +118,12 @@ Post-merge E2E note: the first parallel run produced one pre-existing sticker Re
 ### S4-B3 — All Article Pages
 
 ```text
-status: planned
+status: spec-approved
 dependsOn: S4-B2
 scopeSummary: implement every remaining article route from the current inventory using the approved content foundation; each route reaches implemented + matched
-specPath: not-created
-specCommit: not-recorded
-specApproval: not-approved
+specPath: docs/superpowers/specs/2026-07-14-portfolio-articles-design.md
+specCommit: 633e436
+specApproval: approved
 planPath: not-created
 planCommit: not-recorded
 planApproval: not-approved
@@ -136,7 +136,7 @@ verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: after S4-B2 integration, create and obtain approval for the article-batch Spec
+nextAction: write and approve docs/superpowers/plans/2026-07-14-portfolio-articles.md
 ```
 
 Expected document slugs when this row becomes current:
@@ -918,6 +918,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-14 | `S4-B2` | approved → `external-in-progress` | Spec `519937a`, Plan `c9eae87`, observed implementation head `e3c5f7a` | Monitor waiting for external Verification and integration |
 | 2026-07-14 | Stage 4 Monitor | created | Roadmap Design Spec and this Registry | cursor fixed at `S4-B2`; first managed unit is `S4-B3` |
 | 2026-07-14 | `S4-B2` | `external-in-progress` → `integrated` | Verification `dcd59d6`, merge `b0e9c2a`; inventory passed; 141 Unit; 140 E2E + 1 performance; 43 visual; build passed | cursor advanced to `S4-B3` planning |
+| 2026-07-14 | `S4-B3` | `planned` → `spec-approved` | Article rollout Spec `633e436`, user approval | executable Plan is the only permitted next action |
 
 ## Monitor Completion Gate
 
