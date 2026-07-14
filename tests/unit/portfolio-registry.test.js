@@ -134,7 +134,7 @@ describe('portfolio route registry', () => {
     expect(markdown).toContain('- article:');
   });
 
-  it('requires a data module for started article routes', () => {
+  it('requires a data module for started article and dashboard routes', () => {
     const domain = getPortfolioRoute('domain-basics');
     expect(domain).toMatchObject({
       pageType: 'article',
@@ -147,6 +147,14 @@ describe('portfolio route registry', () => {
     ));
     expect(validatePortfolioRoutes(invalid)).toContain(
       'route[0].started article must define dataModule',
+    );
+    const invalidDashboard = PORTFOLIO_ROUTES.map((route) => (
+      route.id === 'learning-system'
+        ? { ...route, implementationStatus: 'in-progress', dataModule: null }
+        : route
+    ));
+    expect(validatePortfolioRoutes(invalidDashboard)).toContain(
+      'route[1].started dashboard must define dataModule',
     );
   });
 

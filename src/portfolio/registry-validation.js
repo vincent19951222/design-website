@@ -62,11 +62,11 @@ export function validatePortfolioRoutes(routes) {
       errors.push(`${prefix}.dataModule must use lowercase kebab-case or be null`);
     }
     if (
-      route.pageType === 'article'
+      ['article', 'dashboard'].includes(route.pageType)
       && route.implementationStatus !== 'not-started'
       && !route.dataModule
     ) {
-      errors.push(`${prefix}.started article must define dataModule`);
+      errors.push(`${prefix}.started ${route.pageType} must define dataModule`);
     }
     ['primaryInteractions', 'requiredAssets', 'referenceScreenshots'].forEach((field) => {
       if (!Array.isArray(route[field])) errors.push(`${prefix}.${field} must be an array`);
