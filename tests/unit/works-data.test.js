@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { PORTFOLIO_ROUTES } from '../../src/portfolio/route-registry.js';
+import {
+  WORKFLOW_COLUMNS,
+  WORKS_DIMENSIONS,
+  resolveWorksItem,
+  validateWorksDimensions,
+} from '../../src/works/works-data.js';
+
+describe('Works portfolio data', () => {
+  it('defines the approved three-step workflow', () => {
+    expect(WORKFLOW_COLUMNS.map((column) => column.label)).toEqual([
+      'OBSERVE',
+      'BUILD',
+      'REFLECT',
+    ]);
+  });
+
+  it('defines exactly four unique portfolio dimensions', () => {
+    expect(WORKS_DIMENSIONS).toHaveLength(4);
+    expect(WORKS_DIMENSIONS.map((dimension) => dimension.number)).toEqual([
+      '01', '02', '03', '04',
+    ]);
+    expect(new Set(WORKS_DIMENSIONS.map((dimension) => dimension.id)).size).toBe(4);
+    WORKS_DIMENSIONS.forEach((dimension) => {
+      expect(dimension.items.length).toBeGreaterThanOrEqual(2);
+    });
+  });
+
+  it('references only registered internal routes', () => {
+    expect(validateWorksDimensions(WORKS_DIMENSIONS, PORTFOLIO_ROUTES)).toEqual([]);
+  });
+
+  it('turns implemented internal items into same-site links', () => {
+    expect(resolveWorksItem(
+      { id: 'canvas', title: 'Infinite Canvas Lab', icon: '∞', kind: 'internal', routeId: 'infinite-canvas' },
+      PORTFOLIO_ROUTES,
+    )).toMatchObject({
+      interactive: true,
+      href: '/infinite-canvas.html',
+      kind: 'internal',
+    });
+  });
+
+  it('turns unfinished internal items into honest placeholders', () => {
+    expect(resolveWorksItem(
+      { id: 'domain', title: 'Domain Basics', icon: 'DB', kind: 'internal', routeId: 'domain-basics' },
+      PORTFOLIO_ROUTES,
+    )).toMatchObject({
+      interactive: false,
+      href: null,
+      kind: 'placeholder',
+      statusLabel: '整理中',
+    });
+  });
+
+  it('keeps external and explicit placeholder semantics separate', () => {
+    expect(resolveWorksItem(
+      { id: 'reference', title: 'Learning Reference', icon: '↗', kind: 'external', href: 'https://developer.mozilla.org/', target: '_blank' },
+      PORTFOLIO_ROUTES,
+    )).toMatchObject({ interactive: true, target: '_blank', rel: 'noopener noreferrer' });
+    expect(resolveWorksItem(
+      { id: 'future', title: 'Studio Experiments', icon: 'SE', kind: 'placeholder', statusLabel: '整理中' },
+      PORTFOLIO_ROUTES,
+    )).toMatchObject({ interactive: false, href: null, kind: 'placeholder' });
+  });
+});
