@@ -18,13 +18,14 @@
 ## 2. 队列与实施基线
 
 - 阶段四集成分支：feature/works-portfolio。
-- Stage 4 Monitor 当前游标：S4-B3。
+- 当前集成提交：`8a38099`。
+- Stage 4 Monitor 当前游标：S4-B4。
 - S4-B4 依赖 S4-B3。
-- 本规格和 Plan 可以提前完成并登记，但实施分支、worktree 和产品代码只能在 S4-B3 verified、integrated 且 post-merge gate 通过后创建。
+- S4-B3 已通过 Verification、非快进合并和 post-merge gate，并以 `integrated` 状态解除 S4-B4 启动依赖。
 - 建议实施分支：feature/portfolio-dashboards。
 - 建议实施 worktree：E:\Projects\design-website\.worktrees\portfolio-dashboards。
 - 实施必须从当时最新的 feature/works-portfolio 创建，不能从本规格提交静默开始。
-- S4-B3 预期集成基线为 22 个 Unit 文件／144 项 Unit、166 项 E2E、1 项 Canvas 性能、63 项视觉回归和八入口构建；实际 launch gate 必须以 Monitor 记录的 S4-B3 post-merge 证据为准。
+- S4-B3 实际集成基线为 22 个 Unit 文件／145 项 Unit、166 项 E2E、1 项 Canvas 性能、63 项视觉回归和八入口构建；证据来自 Monitor 登记的 merge `60bf608` 与 passing post-merge gate。
 
 如果 S4-B3 集成后的 route registry、Works 数据、构建入口、测试计数或共享视觉合同与本规格假设不一致，先执行 freshness refresh，不直接实施。
 
