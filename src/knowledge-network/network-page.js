@@ -1,4 +1,13 @@
 import { assertNetworkData } from './network-data.js';
+import { createNetworkGraph } from './network-graph.js';
+import { createNetworkList } from './network-list.js';
+import {
+  NETWORK_ACTIONS,
+  createNetworkState,
+  reduceNetworkState,
+  selectActiveConcept,
+  selectVisibleConcepts,
+} from './network-state.js';
 
 function node(documentRef, tag, className, text) {
   const element = documentRef.createElement(tag);
@@ -58,10 +67,13 @@ export function createNetworkErrorPage(root, message = 'The knowledge network co
   };
 }
 
-export function createNetworkPage(root, { data }) {
+export function createNetworkPage(root, { data, windowRef = root.ownerDocument.defaultView }) {
   assertNetworkData(data);
   const documentRef = root.ownerDocument;
   documentRef.body.classList.add('knowledge-network-document');
+  const media = windowRef.matchMedia?.('(max-width: 720px)');
+  let state = createNetworkState(media?.matches ? 'mobile' : 'desktop');
+  let renderer = null;
 
   const skip = node(documentRef, 'a', 'network-skip', 'Skip to knowledge network');
   skip.href = '#knowledge-network-experience';
@@ -79,15 +91,96 @@ export function createNetworkPage(root, { data }) {
   experience.id = 'knowledge-network-experience';
   experience.tabIndex = -1;
   experience.dataset.networkExperience = '';
-  experience.setAttribute('aria-label', 'Knowledge network experience');
+  const alternative = node(documentRef, 'ul', 'network-alternative-list');
+  alternative.setAttribute('aria-label', 'Concept relationship summary');
   const live = node(documentRef, 'p', 'network-live');
   live.setAttribute('aria-live', 'polite');
   live.setAttribute('aria-atomic', 'true');
-  main.append(hero, filter, experience, node(documentRef, 'p', 'network-source-note', 'Original generic learning content. No external runtime data.'), live);
+  main.append(hero, filter, experience, alternative, node(documentRef, 'p', 'network-source-note', 'Original generic learning content. No external runtime data.'), live);
   root.replaceChildren(skip, masthead, main);
 
+  const getState = () => state;
+
+  function announce(action, previous) {
+    if (action.type === NETWORK_ACTIONS.FILTER_CATEGORY) {
+      const count = selectVisibleConcepts(data, state).length;
+      const label = action.categoryId === 'all' ? 'All' : data.categories.find((item) => item.id === action.categoryId)?.label;
+      live.textContent = `${label} filter, ${count} concepts.${previous.activeConceptId && !state.activeConceptId ? ' Selection cleared.' : ''}`;
+    } else if ([NETWORK_ACTIONS.SELECT_CONCEPT, NETWORK_ACTIONS.TOGGLE_CONCEPT].includes(action.type)) {
+      const active = selectActiveConcept(data, state);
+      live.textContent = active ? `${active.label} selected, ${active.resourceIds.length} resources.` : 'Concept details collapsed.';
+    } else if (action.type === NETWORK_ACTIONS.CLEAR_SELECTION) live.textContent = 'Selection cleared.';
+    else if (action.type === NETWORK_ACTIONS.RESET_VIEW) live.textContent = 'View reset.';
+  }
+
+  function renderAlternative() {
+    alternative.replaceChildren();
+    data.concepts.forEach((concept) => {
+      const neighbors = data.edges
+        .filter((edge) => edge.sourceId === concept.id || edge.targetId === concept.id)
+        .map((edge) => edge.sourceId === concept.id ? edge.targetId : edge.sourceId)
+        .map((id) => data.concepts.find((item) => item.id === id)?.label)
+        .filter(Boolean)
+        .join(', ');
+      alternative.append(node(documentRef, 'li', '', `${concept.label}: ${neighbors}`));
+    });
+  }
+
+  function dispatch(action) {
+    const previous = state;
+    state = reduceNetworkState(state, action, data);
+    filter.querySelectorAll('input').forEach((input) => { input.checked = input.value === state.categoryId; });
+    renderer?.render();
+    announce(action, previous);
+  }
+
+  function mountRenderer() {
+    renderer?.destroy();
+    const listOptions = { documentRef, data, getState, dispatch };
+    if (state.viewportMode === 'mobile' || typeof documentRef.createElementNS !== 'function') {
+      renderer = createNetworkList(listOptions);
+      experience.dataset.networkRenderer = 'list';
+    } else {
+      try {
+        renderer = createNetworkGraph({ ...listOptions, windowRef });
+        experience.dataset.networkRenderer = 'graph';
+      } catch {
+        renderer = createNetworkList(listOptions);
+        experience.dataset.networkRenderer = 'list-fallback';
+        live.textContent = 'Interactive graph unavailable. Showing the accessible concept list.';
+      }
+    }
+    experience.replaceChildren(renderer.element);
+    renderer.render();
+  }
+
+  function onFilter(event) {
+    if (event.target.matches('input[name="network-category"]')) {
+      dispatch({ type: NETWORK_ACTIONS.FILTER_CATEGORY, categoryId: event.target.value });
+    }
+  }
+
+  function onModeChange(event) {
+    dispatch({ type: NETWORK_ACTIONS.SET_VIEWPORT_MODE, viewportMode: event.matches ? 'mobile' : 'desktop' });
+    mountRenderer();
+  }
+
+  filter.addEventListener('change', onFilter);
+  if (media?.addEventListener) media.addEventListener('change', onModeChange);
+  else media?.addListener?.(onModeChange);
+  renderAlternative();
+  mountRenderer();
+
   return {
-    destroy() { root.replaceChildren(); documentRef.body.classList.remove('knowledge-network-document'); },
-    getSnapshot: () => ({ status: 'shell', routeId: data.id }),
+    dispatch,
+    destroy() {
+      renderer?.destroy();
+      filter.removeEventListener('change', onFilter);
+      if (media?.removeEventListener) media.removeEventListener('change', onModeChange);
+      else media?.removeListener?.(onModeChange);
+      root.replaceChildren();
+      documentRef.body.classList.remove('knowledge-network-document');
+    },
+    getSnapshot: () => ({ status: 'ready', routeId: data.id, ...state }),
   };
 }
