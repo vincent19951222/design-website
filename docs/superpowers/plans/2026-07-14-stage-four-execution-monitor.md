@@ -54,7 +54,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 |---:|---|---|---|---|---|---|---|---|
 | 1 | `S4-B1` | none | `reference` | approved | approved | `feature/works-portfolio-foundation` | recorded | preserve as reference |
 | 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
-| 3 | `S4-B3` | `S4-B2` | `in-progress` | approved | approved | `feature/portfolio-articles` | not-recorded | execute the approved child Plan with Inline Execution |
+| 3 | `S4-B3` | `S4-B2` | `in-progress` | approved | approved | `feature/portfolio-articles` | not-recorded | resume Task 10 under the refreshed Spec and Plan in a new independent execution context |
 | 4 | `S4-B4` | `S4-B3` | `plan-approved` | approved | approved | `feature/portfolio-dashboards` | not-recorded | wait for S4-B3 integration, then run freshness and launch gate |
 | 5 | `S4-B5A` | `S4-B4` | `plan-approved` | approved | approved | `feature/portfolio-knowledge-network` | not-recorded | wait for S4-B4 integration, then run freshness and launch gate |
 | 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | wait for S4-B5A integration, then run freshness and launch gate |
@@ -122,21 +122,21 @@ status: in-progress
 dependsOn: S4-B2
 scopeSummary: implement every remaining article route from the current inventory using the approved content foundation; each route reaches implemented + matched
 specPath: docs/superpowers/specs/2026-07-14-portfolio-articles-design.md
-specCommit: 633e436
+specCommit: ec28a2f
 specApproval: approved
 planPath: docs/superpowers/plans/2026-07-14-portfolio-articles.md
-planCommit: cdf234d
+planCommit: 85123d8
 planApproval: approved
 implementationBranch: feature/portfolio-articles
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-articles
 baseCommit: 8c326c8
-lastObservedCommit: 8c326c8
+lastObservedCommit: 9da5b10
 integrationBranch: feature/works-portfolio
 verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: execute the approved child Plan with Inline Execution
+nextAction: sync the refreshed Spec and Plan, then resume S4-B3 Task 10 with Inline Execution in a new independent execution context
 ```
 
 Expected document slugs when this row becomes current:
@@ -926,6 +926,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-14 | `S4-B5C` | `planned` → `plan-approved` | History/Hero Spec `26c4a17`, executable Plan `f7ae8b5`, user approval | remains non-executable until S4-B5B is integrated; then freshness and launch gate apply |
 | 2026-07-14 | `S4-B6` | `planned` → `plan-approved` | Finalization Spec `9db21d7`, executable Plan `c2ad1d6`, user approval | remains non-executable until S4-B5C is integrated; then freshness and launch gate apply |
 | 2026-07-14 | `S4-B3` | `plan-approved` → `in-progress` | freshness passed at integration head `8c326c8`; inventory and rule hash passed; no product-code drift since Plan `cdf234d` | launch recorded; Inline Execution is the only permitted next action |
+| 2026-07-14 | `S4-B3` | `in-progress` → refreshed `in-progress` | reproduced Architecture 390×844 document overflow of 6px; user approved refreshed Spec `ec28a2f` and Plan `85123d8`; observed child head `9da5b10` | resume Task 10 with the route-agnostic mobile title fix; no cursor advance |
 
 ## Monitor Completion Gate
 
