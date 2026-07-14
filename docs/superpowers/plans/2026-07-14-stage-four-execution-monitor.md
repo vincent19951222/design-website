@@ -55,7 +55,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 1 | `S4-B1` | none | `reference` | approved | approved | `feature/works-portfolio-foundation` | recorded | preserve as reference |
 | 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
 | 3 | `S4-B3` | `S4-B2` | `integrated` | approved | approved | `feature/portfolio-articles` | recorded | preserve evidence and evaluate S4-B4 |
-| 4 | `S4-B4` | `S4-B3` | `plan-approved` | approved | approved | `feature/portfolio-dashboards` | not-recorded | run freshness and launch gate |
+| 4 | `S4-B4` | `S4-B3` | `needs-refresh` | refreshed-awaiting-approval | refreshed-awaiting-approval | `feature/portfolio-dashboards` | not-recorded | obtain user approval for refreshed Spec and Plan |
 | 5 | `S4-B5A` | `S4-B4` | `plan-approved` | approved | approved | `feature/portfolio-knowledge-network` | not-recorded | wait for S4-B4 integration, then run freshness and launch gate |
 | 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | wait for S4-B5A integration, then run freshness and launch gate |
 | 7 | `S4-B5C` | `S4-B5B` | `plan-approved` | approved | approved | `feature/portfolio-history` | not-recorded | wait for S4-B5B integration, then run freshness and launch gate |
@@ -150,15 +150,15 @@ docs/superpowers/plans/2026-07-14-portfolio-articles-verification.md
 ### S4-B4 — App / Dashboard Pages
 
 ```text
-status: plan-approved
+status: needs-refresh
 dependsOn: S4-B3
 scopeSummary: implement dashboard and tool-demo routes with their approved tabs, filters, expansion, view switching, mobile rearrangement, and visual acceptance
 specPath: docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md
-specCommit: 20d6b91
-specApproval: approved
+specCommit: 1a47931
+specApproval: awaiting-user-approval
 planPath: docs/superpowers/plans/2026-07-14-portfolio-dashboards.md
-planCommit: 88bd2fe
-planApproval: approved
+planCommit: ed718f1
+planApproval: awaiting-user-approval
 implementationBranch: feature/portfolio-dashboards
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-dashboards
 baseCommit: not-recorded
@@ -168,7 +168,7 @@ verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: run freshness and launch gate
+nextAction: obtain user approval for refreshed Spec 1a47931 and Plan ed718f1, then return to plan-approved and rerun launch gate
 ```
 
 Expected document slugs:
@@ -929,6 +929,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-14 | `S4-B3` | `in-progress` → refreshed `in-progress` | reproduced Architecture 390×844 document overflow of 6px; user approved refreshed Spec `ec28a2f` and Plan `85123d8`; observed child head `9da5b10` | resume Task 10 with the route-agnostic mobile title fix; no cursor advance |
 | 2026-07-14 | `S4-B3` | refreshed `in-progress` → `verified` | child Verification `6a0f29e`; inventory passed; 22 files / 145 Unit; final 166 E2E + 1 Canvas performance; 63 visual; eight-entry build; rules hash matched; child worktree clean | Controller audit passed; merge and post-merge gate are the only permitted next actions |
 | 2026-07-14 | `S4-B3` | `verified` → `integrated` | merge `60bf608`; post-merge inventory passed; 22 files / 145 Unit; 166 E2E + Canvas performance 8020.4ms; 63 visual; eight-entry build; rules, scope, diff, and clean gates passed | cursor advanced to S4-B4 planning |
+| 2026-07-14 | `S4-B4` | `plan-approved` → `needs-refresh` | freshness found B3 actual baseline 22 files / 145 Unit versus approved 144 expectation; other 166 E2E, 1 performance, 63 visual, and eight-entry assumptions matched; refreshed Spec `1a47931` and Plan `ed718f1` | user approval required before launch; no branch or worktree created |
 
 ## Monitor Completion Gate
 
