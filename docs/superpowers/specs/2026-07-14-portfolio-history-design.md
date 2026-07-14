@@ -211,7 +211,7 @@ HERO_VARIANTS = [
 
 ## 9. 共享历史页外壳
 
-`renderHistoryShell({ root, routeId, title, description, renderContent })`：
+`renderHistoryShell({ root, routeId, renderContent })`：
 
 - 在 `#app` 内创建唯一 `.history-page` 根节点。
 - 根节点附加 `history-page--<routeId>` 对应的批准短 class，而不是直接拼接任意输入。
