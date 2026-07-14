@@ -123,7 +123,7 @@
 
 .workflow-column {
   display: grid;
-  grid-template-rows: auto 4px auto 1fr;
+  grid-template-rows: auto auto auto 1fr;
   align-content: start;
 }
 

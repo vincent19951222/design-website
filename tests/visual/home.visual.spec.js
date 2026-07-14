@@ -397,3 +397,52 @@ test('home Goodbye on 390x844', async ({ page }) => {
     maxDiffPixels: 100,
   });
 });
+
+async function openVisualWorks(page, viewport) {
+  await page.setViewportSize(viewport);
+  await page.goto('/works.html');
+  const fonts = await page.evaluate(async () => {
+    const expected = [
+      ['Caveat', '500 16px "Caveat Variable"', 'Practice'],
+      ['Fira Code', '500 16px "Fira Code Variable"', 'PORTFOLIO'],
+      ['Fraunces', '600 16px "Fraunces Variable"', 'Learning'],
+      ['Noto Sans SC', '500 16px "Noto Sans SC Variable"', '学习'],
+    ];
+    await Promise.all(expected.map(([, spec, sample]) => document.fonts.load(spec, sample)));
+    await document.fonts.ready;
+    return expected.map(([name, spec, sample]) => ({
+      name,
+      loaded: document.fonts.check(spec, sample),
+    }));
+  });
+  fonts.forEach((font) => expect(font.loaded, `${font.name} should load`).toBe(true));
+}
+
+test('Works portfolio at 1440x900', async ({ page }) => {
+  await openVisualWorks(page, { width: 1440, height: 900 });
+  await expect(page).toHaveScreenshot('works-1440x900.png', {
+    animations: 'disabled', maxDiffPixels: 100,
+  });
+});
+
+test('Works portfolio at 1280x720', async ({ page }) => {
+  await openVisualWorks(page, { width: 1280, height: 720 });
+  await expect(page).toHaveScreenshot('works-1280x720.png', {
+    animations: 'disabled', maxDiffPixels: 100,
+  });
+});
+
+test('Works portfolio at 390x844', async ({ page }) => {
+  await openVisualWorks(page, { width: 390, height: 844 });
+  await expect(page).toHaveScreenshot('works-390x844.png', {
+    animations: 'disabled', fullPage: true, maxDiffPixels: 100,
+  });
+});
+
+test('Works implemented item focus state at 1440x900', async ({ page }) => {
+  await openVisualWorks(page, { width: 1440, height: 900 });
+  await page.locator('[data-work-item="infinite-canvas"]').focus();
+  await expect(page).toHaveScreenshot('works-item-focus-1440x900.png', {
+    animations: 'disabled', maxDiffPixels: 100,
+  });
+});

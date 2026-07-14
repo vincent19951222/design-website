@@ -72,3 +72,49 @@ test('ignores repeated #works synchronization without remounting', async ({ page
   });
   expect(sameController).toBe(true);
 });
+
+for (const viewport of [
+  { name: '1440x900', width: 1440, height: 900 },
+  { name: '1280x720', width: 1280, height: 720 },
+  { name: '390x844', width: 390, height: 844 },
+]) {
+  test(`keeps the complete Works index usable at ${viewport.name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/works.html');
+    await expect(page.locator('[data-workflow-column]')).toHaveCount(3);
+    await expect(page.locator('[data-works-dimension]')).toHaveCount(4);
+    const overflow = await page.evaluate(() => ({
+      document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      body: document.body.scrollWidth - document.body.clientWidth,
+    }));
+    expect(overflow.document).toBeLessThanOrEqual(0);
+    expect(overflow.body).toBeLessThanOrEqual(0);
+  });
+}
+
+test('uses one workflow column and one card column on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/works.html');
+  const workflowColumns = await page.locator('[data-workflow-column]').evaluateAll((elements) =>
+    elements.map((element) => Math.round(element.getBoundingClientRect().left)));
+  expect(new Set(workflowColumns).size).toBe(1);
+  const dimensionColumns = await page.locator('[data-works-dimension]').evaluateAll((elements) =>
+    elements.map((element) => Math.round(element.getBoundingClientRect().left)));
+  expect(new Set(dimensionColumns).size).toBe(1);
+  const smallestTarget = await page.locator('a[data-work-item]').evaluateAll((elements) =>
+    Math.min(...elements.map((element) => element.getBoundingClientRect().height)));
+  expect(smallestTarget).toBeGreaterThanOrEqual(44);
+});
+
+test('reports zero page and console errors on standalone and embedded Works', async ({ page }) => {
+  const pageErrors = [];
+  const consoleErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  await page.goto('/works.html');
+  await page.goto('/#works');
+  expect(pageErrors).toEqual([]);
+  expect(consoleErrors).toEqual([]);
+});
