@@ -94,6 +94,7 @@ src/home/window-resources.js
 vite.config.js
 package.json
 tests/unit/window-resources.test.js
+tests/e2e/entries.spec.js
 tests/e2e/home-windows.spec.js
 tests/visual/home.visual.spec.js
 ```
