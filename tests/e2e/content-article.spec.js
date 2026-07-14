@@ -193,3 +193,33 @@ test('uses the Live Sharing mobile TOC without runtime errors', async ({ page })
   await expect(toc).not.toHaveAttribute('open', '');
   expect(errors).toEqual([]);
 });
+
+test('opens Creator Workflow Notes with a reusable publishing loop', async ({ page }) => {
+  await page.goto('/tutorials/creator-workflow-notes/');
+  await expect(page.getByTestId('content-page')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Creator Workflow Notes');
+  await expect(page.locator('[data-content-section]')).toHaveCount(4);
+  await expect(page.locator('[data-content-block="gallery"]')).toHaveCount(1);
+  await expect(page.locator('[data-content-block="demo"]')).toHaveCount(1);
+  await expect(page.locator('.content-demo__link')).toHaveAttribute('href', '/infinite-canvas.html');
+  await expect(page.locator('[data-article-previous]')).toHaveAttribute('href', '/tutorials/live-sharing-notes/');
+  await expect(page.locator('[data-article-next]')).toContainText('Architecture to AI');
+  await expect(page.locator('[data-article-next]')).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('navigates Creator Workflow sections without horizontal overflow', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/tutorials/creator-workflow-notes/');
+  await page.locator('[data-content-toc] summary').click();
+  await page.locator('[data-toc-link="reflect-and-reuse"]').click();
+  const overflow = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    body: document.body.scrollWidth - document.body.clientWidth,
+  }));
+  expect(overflow.document).toBeLessThanOrEqual(0);
+  expect(overflow.body).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});

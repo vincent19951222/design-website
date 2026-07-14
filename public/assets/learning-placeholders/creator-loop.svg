@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Creator workflow loop</title><desc id="desc">Capture, shape, publish, and reflect arranged as a circular workflow.</desc><rect width="1200" height="720" fill="#fff8e8"/>
+  <circle cx="600" cy="360" r="230" fill="none" stroke="#112a50" stroke-width="10" stroke-dasharray="320 60"/>
+  <g fill="#f1c84a" stroke="#112a50" stroke-width="5"><circle cx="600" cy="130" r="72"/><circle cx="830" cy="360" r="72"/><circle cx="600" cy="590" r="72"/><circle cx="370" cy="360" r="72"/></g>
+  <g fill="#112a50" font-family="ui-monospace,monospace" font-size="25" font-weight="700" text-anchor="middle"><text x="600" y="138">CAPTURE</text><text x="830" y="368">SHAPE</text><text x="600" y="598">PUBLISH</text><text x="370" y="368">REFLECT</text></g>
+</svg>

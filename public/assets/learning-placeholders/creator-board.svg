@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Editorial learning board</title><desc id="desc">Signals, a central idea, examples, and a published version arranged in columns.</desc><rect width="1200" height="720" fill="#112a50"/>
+  <g fill="#fffdf8"><rect x="70" y="90" width="245" height="540" rx="26"/><rect x="350" y="90" width="245" height="540" rx="26"/><rect x="630" y="90" width="245" height="540" rx="26"/><rect x="910" y="90" width="220" height="540" rx="26"/></g>
+  <g fill="#f1c84a"><rect x="110" y="190" width="165" height="90" rx="14"/><rect x="390" y="250" width="165" height="120" rx="14"/><rect x="670" y="170" width="165" height="150" rx="14"/><rect x="950" y="225" width="140" height="210" rx="14"/></g>
+  <g fill="#112a50" font-family="ui-monospace,monospace" font-size="24" font-weight="700" text-anchor="middle"><text x="192" y="145">SIGNAL</text><text x="472" y="145">IDEA</text><text x="752" y="145">EXAMPLE</text><text x="1020" y="145">VERSION</text></g>
+</svg>
