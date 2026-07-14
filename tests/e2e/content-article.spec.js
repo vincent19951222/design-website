@@ -76,3 +76,69 @@ test('keeps the reading flow usable with reduced motion', async ({ page }) => {
   await page.locator('[data-toc-link="connect-the-records"]').click();
   await expect(page).toHaveURL(/#connect-the-records$/);
 });
+
+for (const viewport of [
+  { name: '1440x900', width: 1440, height: 900 },
+  { name: '1280x720', width: 1280, height: 720 },
+  { name: '390x844', width: 390, height: 844 },
+]) {
+  test(`keeps Domain Basics usable at ${viewport.name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/tutorials/domain-basics/');
+    await expect(page.locator('[data-content-section]')).toHaveCount(4);
+    const overflow = await page.evaluate(() => ({
+      document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      body: document.body.scrollWidth - document.body.clientWidth,
+    }));
+    expect(overflow.document).toBeLessThanOrEqual(0);
+    expect(overflow.body).toBeLessThanOrEqual(0);
+    const targetHeights = await page.locator('[data-back-to-works], summary, [data-toc-link], [data-copy-code], [data-content-image], [data-close-viewer], .content-link-list a, .content-demo__link, .content-pagination__item[href]').evaluateAll((elements) =>
+      elements.filter((element) => element.offsetParent !== null).map((element) => element.getBoundingClientRect().height));
+    expect(Math.min(...targetHeights)).toBeGreaterThanOrEqual(44);
+  });
+}
+
+test('uses a valid development reference override', async ({ page }) => {
+  await page.route('**/reference-local/portfolio.json', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ pages: { 'domain-basics': {
+      title: 'Private Local Reference',
+      sections: [{ id: 'local-section', title: 'Local Section', blocks: [{ type: 'paragraph', text: 'Local-only copy.' }] }],
+    } } }),
+  }));
+  await page.goto('/tutorials/domain-basics/?reference=1');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Private Local Reference');
+  await expect(page.locator('[data-content-section]')).toHaveCount(1);
+});
+
+test('silently falls back when the local reference is missing or invalid', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/tutorials/domain-basics/?reference=1');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Domain Basics');
+  expect(errors).toEqual([]);
+});
+
+test('shows project-owned image fallbacks without breaking the article', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/tutorials/domain-basics/');
+  await page.locator('.content-cover img').evaluate((img) => img.dispatchEvent(new Event('error')));
+  await expect(page.locator('.content-image-fallback').first()).toBeVisible();
+  await expect(page.locator('[data-content-section]')).toHaveCount(4);
+  expect(errors).toEqual([]);
+});
+
+test('returns to Works and exposes zero runtime errors', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/tutorials/domain-basics/');
+  await page.locator('[data-back-to-works]').click();
+  await expect(page).toHaveURL(/\/#works$/);
+  await expect(page.getByTestId('works-page')).toBeVisible();
+  expect(errors).toEqual([]);
+});
