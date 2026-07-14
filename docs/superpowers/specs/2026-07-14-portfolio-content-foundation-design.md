@@ -115,6 +115,7 @@ tutorials/domain-basics/index.html
 
 src/content/
   main.js                     # 读取入口 route id，加载 Mock／reference，挂载页面
+  content-page.js             # 校验文章数据、Section id 和前后篇引用
   content-shell.js            # 创建共享页面外壳和错误降级外壳
   content-blocks.js           # 校验并安全渲染结构化 blocks
   content-navigation.js       # 文章序列、前后篇、目录和当前 Section
@@ -129,6 +130,7 @@ src/portfolio/
 
 public/assets/learning-placeholders/
   domain-map.svg              # 项目自有通用文章插图
+  domain-checklist.svg        # 项目自有通用验证插图
 
 docs/learning/
   reference-content-example.json
@@ -152,6 +154,7 @@ tests/visual/
 ```text
 .gitignore
 vite.config.js
+scripts/write-route-inventory.mjs
 src/portfolio/route-registry.js
 src/portfolio/registry-validation.js
 tests/unit/portfolio-registry.test.js
