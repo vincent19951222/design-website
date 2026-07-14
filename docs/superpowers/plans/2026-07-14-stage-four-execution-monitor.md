@@ -32,9 +32,9 @@
 ## Monitor Status
 
 ```text
-monitorState: executing-child
-currentCursor: S4-B5A
-currentManagedUnit: S4-B5A
+monitorState: planning-next-child
+currentCursor: S4-B5B
+currentManagedUnit: none
 nextManagedUnit: S4-B5B
 integrationBranch: feature/works-portfolio
 integrationWorktree: E:\Projects\design-website\.worktrees\works-portfolio
@@ -56,7 +56,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
 | 3 | `S4-B3` | `S4-B2` | `integrated` | approved | approved | `feature/portfolio-articles` | recorded | preserve evidence and evaluate S4-B4 |
 | 4 | `S4-B4` | `S4-B3` | `integrated` | approved | approved | `feature/portfolio-dashboards` | recorded | preserve evidence and evaluate S4-B5A |
-| 5 | `S4-B5A` | `S4-B4` | `verified` | approved | approved | `feature/portfolio-knowledge-network` | recorded | merge verified child into feature/works-portfolio and run post-merge gate |
+| 5 | `S4-B5A` | `S4-B4` | `integrated` | approved | approved | `feature/portfolio-knowledge-network` | recorded | preserve evidence and evaluate S4-B5B |
 | 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | wait for S4-B5A integration, then run freshness and launch gate |
 | 7 | `S4-B5C` | `S4-B5B` | `plan-approved` | approved | approved | `feature/portfolio-history` | not-recorded | wait for S4-B5B integration, then run freshness and launch gate |
 | 8 | `S4-B6` | `S4-B5C` | `plan-approved` | approved | approved | `feature/portfolio-finalization` | not-recorded | wait for S4-B5C integration, then run freshness and launch gate |
@@ -182,7 +182,7 @@ docs/superpowers/plans/2026-07-14-portfolio-dashboards-verification.md
 ### S4-B5A — Knowledge Network
 
 ```text
-status: verified
+status: integrated
 dependsOn: S4-B4
 scopeSummary: implement the registered knowledge-network route with DOM + SVG nodes and edges, selection, category filtering, basic pan or drag, and a mobile alternative view
 specPath: docs/superpowers/specs/2026-07-14-portfolio-knowledge-network-design.md
@@ -198,9 +198,9 @@ lastObservedCommit: 2659007a12e9eed74ed3ae7dbb187fc57d633965
 integrationBranch: feature/works-portfolio
 verificationPath: docs/superpowers/plans/2026-07-14-portfolio-knowledge-network-verification.md
 verificationCommit: 2659007a12e9eed74ed3ae7dbb187fc57d633965
-mergeCommit: not-recorded
-postMergeGate: not-run
-nextAction: merge verified child into feature/works-portfolio and run the full post-merge gate
+mergeCommit: d52b65ddfd8ff6784bf6e12c1b776a8203f5d5e6
+postMergeGate: passed — inventory; 28 files / 186 Unit; 206 E2E + 1 Canvas performance at 8498.6ms with childList 0 and long task 0ms; 84 visual; twelve-entry build; rules, scope, ancestry, visual review, diff, and clean gates passed
+nextAction: preserve evidence and evaluate S4-B5B
 ```
 
 Expected document slugs:
@@ -945,6 +945,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-15 | `S4-B5A` | corrected `needs-refresh` → `plan-approved` | user approved the corrected literal base evidence recorded in Monitor commit `4501cc8`; Spec `490fc6a` and Plan `14bda3b` remain approved and unchanged | rerun freshness and launch gate, recording only Git-returned full commit IDs |
 | 2026-07-15 | `S4-B5A` | corrected `plan-approved` → `in-progress` | freshness passed at integration head `f4ed2beba0a42e31d39dc648aa6f7e518fe1ea6f`; only Monitor evidence changed since launch `6d92234`; inventory, rule mirror, product-directory absence, child ancestry, clean worktree, and serial invariants passed | launch recorded with Git-returned full base ID; fast-forward the child and execute only S4-B5A |
 | 2026-07-15 | `S4-B5A` | corrected `in-progress` → `verified` | child Verification `2659007`; inventory passed; 28 files / 186 Unit; final 206 E2E; final Canvas performance 8812.2ms with childList 0 and long task 0ms; 84 visual; twelve-entry build; rules hash `2B93358FF1B05B7B7E53D73A9700B31967FD716DAE8C85B9BF7C902BCB174991`; six Network and two Works baselines reviewed; scope, diff, Monitor-zero-diff, ancestry, and child clean gates passed | Controller audit passed; non-fast-forward merge and post-merge gate are the only permitted next actions |
+| 2026-07-15 | `S4-B5A` | `verified` → `integrated` | non-fast-forward merge `d52b65d` with second parent `2659007`; post-merge inventory passed; 28 files / 186 Unit; 206 E2E; Canvas performance 8498.6ms with childList 0 and long task 0ms; 84 visual; twelve-entry build; integration rule hash `3BF72C98BFF2FF529D06F4C815BDC746A8D3C9353F5A3D5289F866F45D0F3139`; scope, ancestry, visual review, diff, and clean gates passed | cursor advanced to S4-B5B planning |
 
 ## Monitor Completion Gate
 
