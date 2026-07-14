@@ -44,11 +44,23 @@ test('uses honest internal, external, and placeholder link semantics', async ({ 
     .toHaveAttribute('href', '/tools/local-tool-builder/');
   await expect(page.locator('[data-work-item="learning-dashboard"]'))
     .toHaveAttribute('href', '/dashboards/personal-learning/');
+  await expect(page.locator('[data-work-item="knowledge-network"]'))
+    .toHaveAttribute('href', '/knowledge-library-network.html');
   await expect(page.locator('[data-work-item="future-notes"]')).not.toHaveAttribute('href');
   await expect(page.locator('[data-work-item="future-notes"]')).toContainText('整理中');
   await page.locator('[data-work-item="domain-basics"]').click();
   await expect(page).toHaveURL(/\/tutorials\/domain-basics\/$/);
   await expect(page.getByTestId('content-page')).toBeVisible();
+});
+
+test('opens the implemented knowledge network from Works and returns', async ({ page }) => {
+  await page.goto('/works.html');
+  await page.locator('[data-work-item="knowledge-network"]').click();
+  await expect(page).toHaveURL(/\/knowledge-library-network\.html$/);
+  await expect(page.locator('[data-network-experience]')).toBeVisible();
+  await page.locator('[data-back-to-works]').click();
+  await expect(page).toHaveURL(/\/#works$/);
+  await expect(page.getByTestId('works-page')).toBeVisible();
 });
 
 test('mounts the same Works module at /#works', async ({ page }) => {

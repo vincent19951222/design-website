@@ -73,6 +73,7 @@ describe('portfolio route registry', () => {
       'deployment-notes',
       'live-sharing-notes',
       'creator-workflow-notes',
+      'knowledge-library-network',
       'local-tool-builder',
       'personal-learning-dashboard',
       'architecture-to-ai',
@@ -173,6 +174,23 @@ describe('portfolio route registry', () => {
     ));
     expect(validatePortfolioRoutes(invalidDashboard)).toContain(
       'route[1].started dashboard must define dataModule',
+    );
+  });
+
+  it('requires data modules for started article and network routes', () => {
+    const network = getPortfolioRoute('knowledge-library-network');
+    expect(network).toMatchObject({
+      pageType: 'network',
+      dataModule: 'knowledge-library-network',
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    });
+    const invalid = PORTFOLIO_ROUTES.map((route) => (
+      route.id === 'knowledge-library-network' ? { ...route, dataModule: null } : route
+    ));
+    const index = PORTFOLIO_ROUTES.findIndex((route) => route.id === 'knowledge-library-network');
+    expect(validatePortfolioRoutes(invalid)).toContain(
+      `route[${index}].started network must define dataModule`,
     );
   });
 

@@ -16,6 +16,7 @@ export default defineConfig({
         learningSystem: fileURLToPath(new URL('./dashboards/learning-system/index.html', import.meta.url)),
         localToolBuilder: fileURLToPath(new URL('./tools/local-tool-builder/index.html', import.meta.url)),
         personalLearningDashboard: fileURLToPath(new URL('./dashboards/personal-learning/index.html', import.meta.url)),
+        knowledgeLibraryNetwork: fileURLToPath(new URL('./knowledge-library-network.html', import.meta.url)),
       },
     },
   },
