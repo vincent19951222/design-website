@@ -10,6 +10,7 @@ export default defineConfig({
         infiniteCanvas: fileURLToPath(new URL('./infinite-canvas.html', import.meta.url)),
         domainBasics: fileURLToPath(new URL('./tutorials/domain-basics/index.html', import.meta.url)),
         deploymentNotes: fileURLToPath(new URL('./tutorials/deployment-notes/index.html', import.meta.url)),
+        liveSharingNotes: fileURLToPath(new URL('./tutorials/live-sharing-notes/index.html', import.meta.url)),
       },
     },
   },

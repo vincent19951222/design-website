@@ -166,3 +166,29 @@ test('copies Deployment code and returns to Works without errors', async ({ page
   await expect(page).toHaveURL(/\/#works$/);
   expect(errors).toEqual([]);
 });
+
+test('opens Live Sharing Notes with its session structure', async ({ page }) => {
+  await page.goto('/tutorials/live-sharing-notes/');
+  await expect(page.getByTestId('content-page')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Live Sharing Notes');
+  await expect(page.locator('[data-content-section]')).toHaveCount(4);
+  await expect(page.locator('[data-content-block="quote"]')).toHaveCount(1);
+  await expect(page.locator('[data-content-block="gallery"]')).toHaveCount(1);
+  await expect(page.locator('[data-article-previous]')).toHaveAttribute('href', '/tutorials/deployment-notes/');
+  await expect(page.locator('[data-article-next]')).toContainText('Creator Workflow Notes');
+  await expect(page.locator('[data-article-next]')).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('uses the Live Sharing mobile TOC without runtime errors', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/tutorials/live-sharing-notes/');
+  const toc = page.locator('[data-content-toc]');
+  await toc.locator('summary').click();
+  await toc.locator('[data-toc-link="keep-the-room-involved"]').click();
+  await expect(page).toHaveURL(/#keep-the-room-involved$/);
+  await expect(toc).not.toHaveAttribute('open', '');
+  expect(errors).toEqual([]);
+});
