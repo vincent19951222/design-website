@@ -17,7 +17,7 @@
 ## 2. 实施基线
 
 - 阶段四集成分支：`feature/works-portfolio`。
-- 当前集成提交：`ea734df`。
+- 当前集成提交：`2f628ea`（S4-B3 launch commit）；实施分支记录的产品基线为 `8c326c8`。
 - 第二批 Verification：`dcd59d6`。
 - 第二批集成提交：`b0e9c2a`。
 - 当前 Monitor 游标：`S4-B3`。
@@ -43,6 +43,8 @@ worktree: E:\Projects\design-website\.worktrees\portfolio-articles
 - 内容继续采用原创、通用、English-first Learning Portfolio Mock 文案。
 - 标题层级、段落长度、图片比例和页面密度参考公开页面，但不复制 Esther 的个人文字、经历、图片或品牌资产。
 - 实施顺序为 Deployment → Live Sharing → Creator Workflow → Architecture to AI。
+- 2026-07-14 执行刷新批准一个共享样式例外：当完整响应式矩阵证明精确文章标题在 `390×844` 产生横向溢出时，可只修改 `src/content/content.css` 的移动标题字号规则；不得修改标题数据、共享 renderer、Block、导航或交互实现。
+- 该修复必须保持 route-agnostic，不得增加 Architecture 专用 selector；批准实现为把 `@media (max-width: 560px)` 下 `.content-title` 从 `clamp(3.2rem, 17vw, 5rem)` 调整为 `clamp(3rem, 16vw, 5rem)`。
 - 每篇达到 `implemented + matched` 后，才开始下一篇的视觉精修。
 
 ## 4. 本批范围
@@ -109,7 +111,7 @@ nested HTML entry
 - route／build 注册。
 - 页面级测试和视觉基线。
 
-共享基础设施保持单一来源。
+共享基础设施保持单一来源。移动长标题使用同一条 route-agnostic `.content-title` 规则；不通过页面数据插入零宽字符，也不创建逐 route CSS。
 
 ## 7. 文件职责
 
@@ -143,6 +145,7 @@ docs/learning/article-reference-audit.md
 ```text
 src/content/pages/index.js
 src/content/pages/domain-basics.js
+src/content/content.css
 src/portfolio/route-registry.js
 vite.config.js
 tests/unit/content-pages.test.js
@@ -157,7 +160,7 @@ CLAUDE.md
 AGENTS.md
 ```
 
-不修改 `src/content/content-shell.js`、`content-blocks.js`、`content-navigation.js`、`content-interactions.js`、`src/home/**` 或 `src/canvas/**`，除非先发现并记录阻塞性的基准缺陷。
+除上方已批准的 `src/content/content.css` 单行移动字号修复外，不修改 `src/content/content-shell.js`、`content-blocks.js`、`content-navigation.js`、`content-interactions.js`、`src/home/**` 或 `src/canvas/**`。该例外不授权其他共享样式重构。
 
 ## 8. 参考审计合同
 
@@ -420,6 +423,7 @@ Architecture to AI
 - 目录当前 Section 使用 `aria-current`。
 - Copy 结果使用 polite live region。
 - reduced-motion 不影响内容可达。
+- 移动标题规则固定为 `clamp(3rem, 16vw, 5rem)`，以保持原始标题文本不变并让最长单词在 `390×844` 内零溢出。
 
 ## 19. Reference Override
 
@@ -532,9 +536,11 @@ architecture-to-ai-toc-open-390x844.png
 - 四篇数据使用现有 Blocks 和共享 Shell。
 - 每篇桌面、移动、交互、错误和 overflow 验收通过。
 - 20 张新文章基线和必要旧基线经过审查。
+- 共享移动标题规则变化后，五篇 Article 的 `top-390x844` 与 `toc-open-390x844` 共 10 张移动基线重新生成并按原生尺寸审查。
 - Works、Home 和 Canvas 无回归。
 - inventory、Unit、E2E、Canvas 性能、视觉和八入口 build 全部通过。
 - 没有修改后续页面类型或阶段五功能。
+- 共享基础设施差异仅限 `src/content/content.css` 中已批准的移动 `.content-title` 字号调整；renderer、Blocks、导航和交互保持不变。
 - Verification 已提交。
 - `CLAUDE.md` 与 `AGENTS.md` 一致。
 - implementation worktree 干净。
