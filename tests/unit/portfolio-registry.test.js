@@ -63,17 +63,18 @@ describe('portfolio route registry', () => {
     });
   });
 
-  it('keeps only Canvas and the approved baseline article implemented', () => {
+  it('keeps Canvas and visually approved articles implemented', () => {
     const implemented = PORTFOLIO_ROUTES.filter(
       (route) => route.implementationStatus === 'implemented',
     );
     expect(implemented.map((route) => route.id)).toEqual([
       'domain-basics',
+      'deployment-notes',
       'infinite-canvas',
     ]);
-    expect(getPortfolioRoute('domain-basics')).toMatchObject({
-      localRoute: '/tutorials/domain-basics/',
-      dataModule: 'domain-basics',
+    expect(getPortfolioRoute('deployment-notes')).toMatchObject({
+      dataModule: 'deployment-notes',
+      implementationStatus: 'implemented',
       visualStatus: 'matched',
     });
   });

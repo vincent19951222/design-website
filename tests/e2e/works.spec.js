@@ -34,6 +34,8 @@ test('uses honest internal, external, and placeholder link semantics', async ({ 
     .toHaveAttribute('rel', 'noopener noreferrer');
   await expect(page.locator('[data-work-item="domain-basics"]'))
     .toHaveAttribute('href', '/tutorials/domain-basics/');
+  await expect(page.locator('[data-work-item="deployment"]'))
+    .toHaveAttribute('href', '/tutorials/deployment-notes/');
   await expect(page.locator('[data-work-item="future-notes"]')).not.toHaveAttribute('href');
   await expect(page.locator('[data-work-item="future-notes"]')).toContainText('整理中');
   await page.locator('[data-work-item="domain-basics"]').click();

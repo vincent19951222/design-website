@@ -9,13 +9,13 @@ test('opens Domain Basics as a real static article', async ({ page }) => {
   await expect(page.locator('[data-back-to-works]')).toHaveAttribute('href', '/#works');
 });
 
-test('keeps unfinished previous and next article boundaries honest', async ({ page }) => {
+test('connects Domain Basics to the approved Deployment article', async ({ page }) => {
   await page.goto('/tutorials/domain-basics/');
   await expect(page.locator('[data-article-previous]')).toContainText('Start of series');
   await expect(page.locator('[data-article-previous]')).not.toHaveAttribute('href');
   await expect(page.locator('[data-article-next]')).toContainText('Deployment Notes');
-  await expect(page.locator('[data-article-next]')).not.toHaveAttribute('href');
-  await expect(page.locator('[data-article-next]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[data-article-next]')).toHaveAttribute('href', '/tutorials/deployment-notes/');
+  await expect(page.locator('[data-article-next]')).not.toHaveAttribute('aria-disabled');
 });
 
 test('keeps article internal and external link semantics explicit', async ({ page }) => {

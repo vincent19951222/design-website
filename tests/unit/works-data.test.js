@@ -42,15 +42,14 @@ describe('Works portfolio data', () => {
     });
   });
 
-  it('turns unfinished internal items into honest placeholders', () => {
+  it('activates Deployment Notes after visual approval', () => {
     expect(resolveWorksItem(
       { id: 'deployment', title: 'Deployment Notes', icon: 'DN', kind: 'internal', routeId: 'deployment-notes' },
       PORTFOLIO_ROUTES,
     )).toMatchObject({
-      interactive: false,
-      href: null,
-      kind: 'placeholder',
-      statusLabel: '整理中',
+      interactive: true,
+      href: '/tutorials/deployment-notes/',
+      kind: 'internal',
     });
   });
 
