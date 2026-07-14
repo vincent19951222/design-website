@@ -95,6 +95,27 @@ describe('portfolio route registry', () => {
     expect(markdown).toContain('## Page Type Summary');
     expect(markdown).toContain('- article:');
   });
+
+  it('requires a data module for started article routes', () => {
+    const domain = getPortfolioRoute('domain-basics');
+    expect(domain).toMatchObject({
+      pageType: 'article',
+      dataModule: 'domain-basics',
+      implementationStatus: 'in-progress',
+      visualStatus: 'no-baseline',
+    });
+    const invalid = PORTFOLIO_ROUTES.map((route) => (
+      route.id === 'domain-basics' ? { ...route, dataModule: null } : route
+    ));
+    expect(validatePortfolioRoutes(invalid)).toContain(
+      'route[0].started article must define dataModule',
+    );
+  });
+
+  it('includes data modules in the generated inventory', () => {
+    const markdown = renderRouteInventory(PORTFOLIO_INVENTORY_META, PORTFOLIO_ROUTES);
+    expect(markdown).toContain('| id | sourceRoute | sourceEntry | pageType | localRoute | dataModule |');
+  });
 });
 
 describe('portfolio route validation', () => {

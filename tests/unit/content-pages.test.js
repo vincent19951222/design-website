@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { validateContentPage } from '../../src/content/content-page.js';
+import { PORTFOLIO_ROUTES } from '../../src/portfolio/route-registry.js';
+
+const validPage = {
+  routeId: 'domain-basics',
+  eyebrow: 'NOTES / 01',
+  title: 'Domain Basics',
+  summary: 'A practical map for connecting a domain.',
+  cover: { src: '/assets/learning-placeholders/domain-map.svg', alt: 'Domain map', caption: 'A generic learning diagram.' },
+  sections: [
+    { id: 'map-the-parts', title: 'Map the moving parts', blocks: [{ type: 'paragraph', text: 'Start with the pieces.' }] },
+  ],
+  previousRoute: null,
+  nextRoute: 'deployment-notes',
+};
+
+describe('content page contract', () => {
+  it('accepts a registered article with unique section ids', () => {
+    expect(validateContentPage(validPage, PORTFOLIO_ROUTES)).toEqual([]);
+  });
+
+  it('rejects unknown routes, duplicate sections, and non-article neighbors', () => {
+    expect(validateContentPage({ ...validPage, routeId: 'missing' }, PORTFOLIO_ROUTES))
+      .toContain('routeId must reference a registered article route');
+    expect(validateContentPage({
+      ...validPage,
+      sections: [validPage.sections[0], validPage.sections[0]],
+    }, PORTFOLIO_ROUTES)).toContain('duplicate section id: map-the-parts');
+    expect(validateContentPage({ ...validPage, nextRoute: 'infinite-canvas' }, PORTFOLIO_ROUTES))
+      .toContain('nextRoute must reference an article route or be null');
+  });
+});
