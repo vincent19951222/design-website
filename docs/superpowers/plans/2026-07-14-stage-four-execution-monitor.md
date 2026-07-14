@@ -56,7 +56,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 2 | `S4-B2` | `S4-B1` | `integrated` | approved | approved | `feature/portfolio-content-foundation` | recorded | preserve completed evidence |
 | 3 | `S4-B3` | `S4-B2` | `integrated` | approved | approved | `feature/portfolio-articles` | recorded | preserve evidence and evaluate S4-B4 |
 | 4 | `S4-B4` | `S4-B3` | `integrated` | approved | approved | `feature/portfolio-dashboards` | recorded | preserve evidence and evaluate S4-B5A |
-| 5 | `S4-B5A` | `S4-B4` | `needs-refresh` | approved | approved | `feature/portfolio-knowledge-network` | not-recorded | review corrected launch-base evidence, then relaunch the clean child worktree |
+| 5 | `S4-B5A` | `S4-B4` | `plan-approved` | approved | approved | `feature/portfolio-knowledge-network` | not-recorded | rerun freshness and launch gate using corrected base evidence |
 | 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | wait for S4-B5A integration, then run freshness and launch gate |
 | 7 | `S4-B5C` | `S4-B5B` | `plan-approved` | approved | approved | `feature/portfolio-history` | not-recorded | wait for S4-B5B integration, then run freshness and launch gate |
 | 8 | `S4-B6` | `S4-B5C` | `plan-approved` | approved | approved | `feature/portfolio-finalization` | not-recorded | wait for S4-B5C integration, then run freshness and launch gate |
@@ -182,7 +182,7 @@ docs/superpowers/plans/2026-07-14-portfolio-dashboards-verification.md
 ### S4-B5A — Knowledge Network
 
 ```text
-status: needs-refresh
+status: plan-approved
 dependsOn: S4-B4
 scopeSummary: implement the registered knowledge-network route with DOM + SVG nodes and edges, selection, category filtering, basic pan or drag, and a mobile alternative view
 specPath: docs/superpowers/specs/2026-07-14-portfolio-knowledge-network-design.md
@@ -200,7 +200,7 @@ verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: review the corrected literal baseCommit evidence, then relaunch the existing clean child worktree without changing Spec or Plan
+nextAction: rerun freshness and launch gate using corrected base evidence, then fast-forward the existing clean child worktree
 ```
 
 Expected document slugs:
@@ -942,6 +942,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-15 | `S4-B5A` | refreshed `needs-refresh` → `plan-approved` | user explicitly approved refreshed Plan `14bda3b`; Spec `490fc6a` and all product scope, file boundaries, TDD tasks, visual matrix, gate totals, and excluded scope remain unchanged | rerun freshness and launch gate; reuse only the registered clean child branch/worktree and fast-forward it to the new launch commit |
 | 2026-07-15 | `S4-B5A` | refreshed `plan-approved` → `in-progress` | freshness passed at integration head `c9fa510`; only refreshed Plan and Monitor documents changed since the prior launch; inventory, B4 ancestry, rule mirror, route/Works/Vite contracts, clean child state, product-directory absence, and strict serial invariants passed; old launch `39aff76` is an ancestor of the integration branch | launch recorded; fast-forward the registered child branch/worktree and execute only refreshed S4-B5A |
 | 2026-07-15 | `S4-B5A` | `in-progress` → corrected `needs-refresh` | refreshed Plan gate correctly rejected Monitor base `c9fa510f293129dc1f2e648c31bd4d0ed075e56d`, which does not exist; Git proves launch `6d92234` has exactly one parent, the real approval commit `c9fa5103a162bd91c308c561b0c56a67497f1958`, and the launch diff contains only the Monitor; Controller corrected the literal base evidence | child stopped before inherited baseline, reference audit, product changes, or commits; worktree clean; review corrected Monitor evidence before relaunch |
+| 2026-07-15 | `S4-B5A` | corrected `needs-refresh` → `plan-approved` | user approved the corrected literal base evidence recorded in Monitor commit `4501cc8`; Spec `490fc6a` and Plan `14bda3b` remain approved and unchanged | rerun freshness and launch gate, recording only Git-returned full commit IDs |
 
 ## Monitor Completion Gate
 
