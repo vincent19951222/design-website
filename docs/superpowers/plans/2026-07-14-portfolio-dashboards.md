@@ -12,7 +12,7 @@
 
 - Execute only after the Stage 4 Monitor records S4-B3 as integrated with postMergeGate passed and advances currentCursor to S4-B4.
 - Create feature/portfolio-dashboards at E:\Projects\design-website\.worktrees\portfolio-dashboards from the then-current feature/works-portfolio launch commit.
-- Use docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md at commit 20d6b91 as the batch authority.
+- Use docs/superpowers/specs/2026-07-14-portfolio-dashboards-design.md at refreshed commit 1a47931 as the batch authority.
 - Keep docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md unchanged inside the child branch; the integration Monitor owns status transitions.
 - If the S4-B3 post-merge interfaces or gate counts differ from the approved B3 Plan assumptions, stop and refresh this Plan before product changes.
 - Implement and visually approve in this order: Learning System, Local Tool Builder, Personal Learning Dashboard.
@@ -55,13 +55,13 @@ Expected: branch is feature/portfolio-dashboards, worktree is clean, S4-B3 is in
 npm.cmd install --package-lock=false
 npm.cmd run portfolio:inventory:check
 npm.cmd test
-npx.cmd playwright test tests/e2e --grep-invert @performance --workers=4
+npx.cmd playwright test tests/e2e --grep-invert "@performance" --workers=4
 npx.cmd playwright test tests/e2e/performance.spec.js --workers=1
 npm.cmd run test:visual
 npm.cmd run build
 ~~~
 
-Expected approved B3 baseline: 22 Unit files / 144 Unit tests, 166 E2E, one Canvas performance test, 63 visual tests, and eight HTML entries. If the Monitor records different literal passing counts, replace the count expectations in this Plan and recommit the refreshed Plan before Task 1; do not change product code.
+Expected approved B3 baseline: 22 Unit files / 145 Unit tests, 166 E2E, one Canvas performance test, 63 visual tests, and eight HTML entries. These literals match Monitor merge `60bf608` and its passing post-merge gate.
 
 ---
 
@@ -2653,7 +2653,7 @@ git add tests/e2e/dashboards.spec.js tests/e2e/entries.spec.js docs/learning/int
 git commit -m "test: complete portfolio dashboard matrix"
 ~~~
 
-Expected: 25 Unit files / 166 Unit tests are reachable, 23 new Dashboard-related E2E tests pass, and all eleven HTML entries exist.
+Expected: 25 Unit files / 167 Unit tests are reachable, 23 new Dashboard-related E2E tests pass, and all eleven HTML entries exist.
 
 - [ ] **Step 5: Run the complete Unit gate**
 
@@ -2661,12 +2661,12 @@ Expected: 25 Unit files / 166 Unit tests are reachable, 23 new Dashboard-related
 npm.cmd test
 ~~~
 
-Expected: 25 Unit files and 166 Unit tests pass.
+Expected: 25 Unit files and 167 Unit tests pass.
 
 - [ ] **Step 6: Run the complete E2E and Canvas performance gates**
 
 ~~~powershell
-npx.cmd playwright test tests/e2e --grep-invert @performance --workers=4
+npx.cmd playwright test tests/e2e --grep-invert "@performance" --workers=4
 npx.cmd playwright test tests/e2e/performance.spec.js --workers=1
 ~~~
 
@@ -2766,7 +2766,7 @@ Create docs/superpowers/plans/2026-07-14-portfolio-dashboards-verification.md:
 ## Verification results
 
 - Route inventory drift check: passed
-- Unit: 25 files / 166 tests passed
+- Unit: 25 files / 167 tests passed
 - E2E: 189 tests passed
 - Infinite Canvas performance: 1 test passed
 - Visual regression: 78 tests passed
@@ -2835,6 +2835,6 @@ Expected: placeholder scan has no matches, worktree is clean, and final child HE
 - [ ] Three Works items are real same-site links.
 - [ ] Three routes support direct load, Back, tabs, approved page interactions, keyboard use, reduced motion, and zero-error responsive operation.
 - [ ] Fifteen new visual baselines and four affected Works baselines were reviewed.
-- [ ] Inventory, 166 Unit, 189 E2E, one Canvas performance test, 78 visual tests, and eleven-entry build passed.
+- [ ] Inventory, 167 Unit, 189 E2E, one Canvas performance test, 78 visual tests, and eleven-entry build passed.
 - [ ] Verification and synchronized project rules were committed.
 - [ ] Monitor, main, later Stage 4 batches, Stage 5, Home, Canvas, Article renderer, and reference loader remain untouched.
