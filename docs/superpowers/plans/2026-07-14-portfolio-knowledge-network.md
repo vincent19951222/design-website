@@ -117,9 +117,20 @@ if ($block -notmatch 'specApproval: approved') { throw 'S4-B5A Spec is not appro
 if ($block -notmatch 'planApproval: approved') { throw 'S4-B5A Plan is not approved' }
 if ($block -notmatch 'baseCommit: ([0-9a-f]{7,40})') { throw 'S4-B5A baseCommit is missing' }
 $expectedBase = $Matches[1]
-$actualBase = (git merge-base HEAD feature/works-portfolio).Trim()
+$launchCommit = (git rev-parse HEAD).Trim()
+$integrationHead = (git rev-parse feature/works-portfolio).Trim()
+if ($launchCommit -ne $integrationHead) {
+  throw "Child launch $launchCommit does not match integration launch $integrationHead"
+}
+$launchParents = @(((git show -s --format='%P' $launchCommit).Trim() -split ' ') | Where-Object { $_ })
+if ($launchParents.Count -ne 1) { throw 'Monitor launch commit must have exactly one parent' }
+$actualBase = $launchParents[0]
 if (-not $actualBase.StartsWith($expectedBase) -and -not $expectedBase.StartsWith($actualBase)) {
   throw "Child base $actualBase does not match Monitor base $expectedBase"
+}
+$launchChanges = @(git diff --name-only $actualBase $launchCommit)
+if ($launchChanges.Count -ne 1 -or $launchChanges[0] -ne $monitor) {
+  throw 'Launch commit contains changes outside the Stage 4 Monitor'
 }
 
 $b4 = [regex]::Match($monitorText, '(?s)### S4-B4.*?(?=### S4-B5A)').Value
@@ -132,7 +143,7 @@ $agents = (Get-FileHash AGENTS.md -Algorithm SHA256).Hash
 if ($claude -ne $agents) { throw 'CLAUDE.md and AGENTS.md differ' }
 ```
 
-Expected: the child worktree is clean, the current branch is `feature/portfolio-knowledge-network`, the Monitor row is approved and `in-progress`, B4 is integrated, the base commit matches, and the rule hashes match.
+Expected: the child worktree is clean, the current branch is `feature/portfolio-knowledge-network`, the Monitor row is approved and `in-progress`, B4 is integrated, the child HEAD matches the integration launch commit, the launch commit's sole parent matches the recorded base, the launch diff contains only the Monitor, and the rule hashes match.
 
 - [ ] **Step 2: Run and record the inherited baseline gate**
 
