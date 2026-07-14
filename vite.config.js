@@ -13,6 +13,7 @@ export default defineConfig({
         liveSharingNotes: fileURLToPath(new URL('./tutorials/live-sharing-notes/index.html', import.meta.url)),
         creatorWorkflowNotes: fileURLToPath(new URL('./tutorials/creator-workflow-notes/index.html', import.meta.url)),
         architectureToAi: fileURLToPath(new URL('./tutorials/architecture-to-ai/index.html', import.meta.url)),
+        learningSystem: fileURLToPath(new URL('./dashboards/learning-system/index.html', import.meta.url)),
       },
     },
   },
