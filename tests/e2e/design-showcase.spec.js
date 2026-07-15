@@ -21,7 +21,7 @@ for (const [title, path, routeId] of routes) {
 
 test('keeps child navigation and browser Back as real page navigation', async ({ page }) => {
   await page.goto('/design-system/');
-  await page.getByRole('link', { name: 'Components' }).click();
+  await page.getByRole('link', { name: 'Components', exact: true }).click();
   await expect(page).toHaveURL(/\/design-system\/components-preview\.html$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/design-system\/$/);
@@ -93,3 +93,10 @@ test('does not reset component settings on category changes or refresh persisten
   await expect(stage).toHaveAttribute('data-preview-theme', 'paper');
   await expect(stage).toHaveAttribute('data-preview-size', 'comfortable');
 });
+test('filters ReadMe cards and previews default, hover, and focus states', async ({ page }) => {
+  await page.goto('/design-system/readme-cards.html'); await expect(page.locator('[data-readme-card]')).toHaveCount(6);
+  await page.locator('[data-control-group="category"] [data-control-value="guide"]').click(); await expect(page.locator('[data-readme-card]')).toHaveCount(2); await expect(page.locator('[data-readme-card]').first()).toHaveAttribute('data-card-id','field-guide');
+  await page.locator('[data-control-group="state"] [data-control-value="focus"]').click(); await expect(page.locator('[data-readme-card]').first()).toHaveAttribute('data-preview-state','focus'); await expect(page.locator('[data-readme-card]').nth(1)).toHaveAttribute('data-preview-state','default'); await expect(page.locator('[aria-live="polite"]')).toContainText('2 cards, focus preview');
+  await page.locator('[data-control-group="category"] [data-control-value="all"]').click(); await expect(page.locator('[data-readme-card]')).toHaveCount(6); await expect(page.locator('[data-readme-card]').first()).toHaveAttribute('data-preview-state','focus');
+});
+test('keeps real keyboard focus visible above simulated card state', async ({ page }) => { await page.goto('/design-system/readme-cards.html'); await page.locator('[data-control-group="state"] [data-control-value="hover"]').click(); const action=page.locator('[data-readme-card]').nth(1).getByRole('link'); await action.focus(); await expect(action).toBeFocused(); expect(await action.evaluate((element)=>getComputedStyle(element).outlineStyle)).not.toBe('none'); });

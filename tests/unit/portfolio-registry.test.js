@@ -78,6 +78,7 @@ describe('portfolio route registry', () => {
       'personal-learning-dashboard',
       'architecture-to-ai',
       'learning-design-system',
+      'readme-cards',
       'components-preview',
       'infinite-canvas',
     ]);
@@ -198,7 +199,7 @@ describe('portfolio route registry', () => {
 
   it('requires matching data modules for started design showcase routes', () => {
     const started = PORTFOLIO_ROUTES.filter((route) => route.pageType === 'design-showcase' && route.implementationStatus !== 'not-started');
-    expect(started.map((route) => route.id).sort()).toEqual(['components-preview', 'learning-design-system']);
+    expect(started.map((route) => route.id).sort()).toEqual(['components-preview', 'learning-design-system', 'readme-cards']);
     started.forEach((route) => expect(route.dataModule).toBe(route.id));
     expect(getPortfolioRoute('learning-design-system')).toMatchObject({ implementationStatus: 'implemented', visualStatus: 'matched' });
   });

@@ -1,4 +1,6 @@
 import { README_CATEGORIES, README_STATES } from '../design-tokens.js';
+import { createSegmentedControl } from '../showcase-controls.js';
+import { filterReadmeCards } from '../showcase-state.js';
 import { GROUP_NAV } from './learning-design-system.js';
 export const cards = Object.freeze([
   Object.freeze({ id: 'quick-start', category: 'starter', eyebrow: 'START HERE', title: 'Quick Start', summary: 'Turn one learning question into a small testable practice.', meta: '5 min read', actionLabel: 'Open guide', accent: 'yellow' }),
@@ -15,4 +17,4 @@ export function reducer(state, action) {
   if (action.type === 'select-preview-state' && README_STATES.includes(action.value)) return { ...state, previewState: action.value };
   return state;
 }
-export function renderContent() { return null; }
+export function renderContent(root,{documentRef,state,announce}) { root.className='showcase-content readme-cards-page'; const controls=documentRef.createElement('div');controls.className='readme-cards__controls';controls.append(createSegmentedControl(documentRef,{name:'category',label:'Category',values:README_CATEGORIES,activeValue:state.activeCategory}),createSegmentedControl(documentRef,{name:'state',label:'Preview state',values:README_STATES,activeValue:state.previewState})); const grid=documentRef.createElement('section');grid.className='readme-cards__grid'; const visible=filterReadmeCards(cards,state.activeCategory);visible.forEach((card,index)=>{const article=documentRef.createElement('article');article.className=`readme-card readme-card--${card.accent}`;article.dataset.readmeCard='';article.dataset.cardId=card.id;article.dataset.cardCategory=card.category;article.dataset.previewState=index===0?state.previewState:'default'; const eyebrow=documentRef.createElement('small');eyebrow.textContent=card.eyebrow;const title=documentRef.createElement('h2');title.textContent=card.title;const summary=documentRef.createElement('p');summary.textContent=card.summary;const footer=documentRef.createElement('footer');const meta=documentRef.createElement('span');meta.textContent=card.meta;const action=documentRef.createElement('a');action.href='/design-system/';action.textContent=card.actionLabel;footer.append(meta,action);article.append(eyebrow,title,summary,footer);grid.append(article);});root.append(controls,grid);announce(`${visible.length} cards, ${state.previewState} preview`);return()=>{};}
