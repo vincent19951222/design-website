@@ -130,4 +130,16 @@ describe('Works portfolio data', () => {
     });
     expect(visualExperiments.items.some(({ id }) => id === 'components')).toBe(false);
   });
+
+  it('activates all three approved history experiments', () => {
+    const visual = WORKS_DIMENSIONS.find(({ id }) => id === 'visual-experiments');
+    const resolved = visual.items
+      .filter(({ routeId }) => ['interface-archive-v1', 'interface-archive-v2', 'hero-type-playground'].includes(routeId))
+      .map((item) => resolveWorksItem(item, PORTFOLIO_ROUTES));
+    expect(resolved).toEqual(expect.arrayContaining([
+      expect.objectContaining({ routeId: 'interface-archive-v1', href: '/interface-archive-v1.html', interactive: true }),
+      expect.objectContaining({ routeId: 'interface-archive-v2', href: '/interface-archive-v2.html', interactive: true }),
+      expect.objectContaining({ routeId: 'hero-type-playground', href: '/hero-type-playground.html', interactive: true }),
+    ]));
+  });
 });

@@ -81,6 +81,9 @@ describe('portfolio route registry', () => {
       'readme-cards',
       'design-skill-story',
       'components-preview',
+      'interface-archive-v1',
+      'interface-archive-v2',
+      'hero-type-playground',
       'infinite-canvas',
     ]);
     expect(getPortfolioRoute('deployment-notes')).toMatchObject({
@@ -208,6 +211,20 @@ describe('portfolio route registry', () => {
   it('includes data modules in the generated inventory', () => {
     const markdown = renderRouteInventory(PORTFOLIO_INVENTORY_META, PORTFOLIO_ROUTES);
     expect(markdown).toContain('| id | sourceRoute | sourceEntry | pageType | localRoute | dataModule |');
+  });
+
+  it('marks every history route implemented and visually matched', () => {
+    const historyRoutes = PORTFOLIO_ROUTES.filter(({ pageType }) => pageType === 'history');
+    expect(historyRoutes.map(({ id }) => id)).toEqual([
+      'interface-archive-v1',
+      'interface-archive-v2',
+      'hero-type-playground',
+    ]);
+    historyRoutes.forEach((route) => expect(route).toMatchObject({
+      dataModule: null,
+      implementationStatus: 'implemented',
+      visualStatus: 'matched',
+    }));
   });
 });
 

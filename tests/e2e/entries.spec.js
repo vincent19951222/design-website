@@ -54,3 +54,15 @@ for (const [title, path] of [
     await expect(page.getByTestId('design-showcase-page')).toBeVisible();
   });
 }
+
+for (const entry of [
+  { path: '/interface-archive-v1.html', title: 'Interface Archive V1 — Learning Portfolio' },
+  { path: '/interface-archive-v2.html', title: 'Interface Archive V2 — Learning Portfolio' },
+  { path: '/hero-type-playground.html', title: 'Hero Type Playground — Learning Portfolio' },
+]) {
+  test(`serves ${entry.path} as a standalone history entry`, async ({ page }) => {
+    await page.goto(entry.path);
+    await expect(page).toHaveTitle(entry.title);
+    await expect(page.getByTestId('history-page')).toBeVisible();
+  });
+}
