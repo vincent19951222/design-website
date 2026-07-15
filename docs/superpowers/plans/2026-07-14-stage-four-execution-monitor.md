@@ -58,7 +58,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 4 | `S4-B4` | `S4-B3` | `integrated` | approved | approved | `feature/portfolio-dashboards` | recorded | preserve evidence and evaluate S4-B5A |
 | 5 | `S4-B5A` | `S4-B4` | `integrated` | approved | approved | `feature/portfolio-knowledge-network` | recorded | preserve evidence and evaluate S4-B5B |
 | 6 | `S4-B5B` | `S4-B5A` | `integrated` | approved | approved | `feature/portfolio-design-showcase` | recorded | preserve evidence and evaluate S4-B5C |
-| 7 | `S4-B5C` | `S4-B5B` | `in-progress` | approved | approved | `feature/portfolio-history` | not-recorded | import only the approved refreshed documents into the clean child, execute Task 8A, then resume Task 9 |
+| 7 | `S4-B5C` | `S4-B5B` | `verified` | approved | approved | `feature/portfolio-history` | recorded | merge verified child into `feature/works-portfolio` and run the post-merge gate |
 | 8 | `S4-B6` | `S4-B5C` | `plan-approved` | approved | approved | `feature/portfolio-finalization` | not-recorded | wait for S4-B5C integration, then run freshness and launch gate |
 
 ## Detailed Registry
@@ -246,7 +246,7 @@ docs/superpowers/plans/2026-07-14-portfolio-design-showcase-verification.md
 ### S4-B5C — History / Hero Experiments
 
 ```text
-status: in-progress
+status: verified
 dependsOn: S4-B5B
 scopeSummary: implement both historical interface routes and the Hero playground with isolated CSS, approved variant switching, responsive behavior, nine new History baselines, and the two required Works baseline refreshes
 specPath: docs/superpowers/specs/2026-07-14-portfolio-history-design.md
@@ -258,13 +258,13 @@ planApproval: approved
 implementationBranch: feature/portfolio-history
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-history
 baseCommit: abc783d40728d43ff1c25a3fe9ba335351d5478f
-lastObservedCommit: eed6af6a256f5a735d864d11d13ba0ae220e257d
+lastObservedCommit: 690cb3c074e3cb5a782e274642c36779240a5c93
 integrationBranch: feature/works-portfolio
-verificationPath: not-created
-verificationCommit: not-recorded
+verificationPath: docs/superpowers/plans/2026-07-14-portfolio-history-verification.md
+verificationCommit: 690cb3c074e3cb5a782e274642c36779240a5c93
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: cherry-pick only approved Spec dd989e7 and Plan 22eb0ab into the clean child at eed6af6, execute Task 8A with Inline Execution, then resume Task 9
+nextAction: merge verified child into feature/works-portfolio with a non-fast-forward merge commit, then run the complete post-merge gate
 ```
 
 Expected document slugs:
@@ -968,6 +968,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-15 | `S4-B5C` | refreshed `needs-refresh` documents ready | refreshed Spec `dd989e7a59b6293a12c2ae2aae5e1629c9e61f86` authorizes only the two named Works snapshots and forbids Home visual logic, threshold, coverage, product, or other baseline changes; refreshed Plan `22eb0ab9596fbc00aad018f43ce99b9dc1bf2fa3` preserves completed Tasks 1–8 at `eed6af6`, adds a conflict-stopping two-document cherry-pick resume gate and Task 8A with exact 4,231-pixel reproduction, two-file update, visual review, 2/2 focused gate, 111/111 complete Visual, and task-level commit; Task 9 remains otherwise unchanged | pause for explicit approval of Spec `dd989e7` and Plan `22eb0ab`; no child cherry-pick, baseline update, Verification, integration, or S4-B6 work is permitted before approval |
 | 2026-07-15 | `S4-B5C` | refreshed `needs-refresh` → `plan-approved` | user explicitly approved refreshed Spec `dd989e7` and Plan `22eb0ab`; the two-file Works baseline boundary, completed Task 1–8 history, resume topology, Task 8A, 111-Visual target, product exclusions, and Task 9 handoff are authoritative | run the resume freshness and launch gate; no child cherry-pick or baseline update is permitted before the Monitor records a new in-progress launch |
 | 2026-07-15 | `S4-B5C` | refreshed `plan-approved` → resumed `in-progress` | resume freshness passed at integration head `a084a496fead235a533859880f83c3eef65b5524`; inventory and rule mirror passed; Spec `dd989e7` and Plan `22eb0ab` each changed only their registered document; B5B merge ancestry and strict serial registry invariants passed; child remained clean at completed Task 8 head `eed6af6a256f5a735d864d11d13ba0ae220e257d`; launch `017a49b` descended from recorded base `abc783d` with only the Monitor diff, and implementation commits from launch to child contained no forbidden predecessor product paths | resume launch recorded; import only the two approved documents into the child, execute Task 8A, and continue Task 9 without rerunning Tasks 1–8 |
+| 2026-07-15 | `S4-B5C` | resumed `in-progress` → `verified` | child Verification `690cb3c074e3cb5a782e274642c36779240a5c93`; inventory passed; final committed-HEAD gate passed 32 files / 211 Unit, 261 E2E, Canvas performance 8939.2ms with childList 0 and long task 0ms, 111 visual, and nineteen-entry build; rule hash `C71C4DE5BA75361DAD713D23F563F1B4999A8BE4C42654D44BD7E416F13DED47`; nine History and two refreshed Works snapshots reviewed; Task 8A changed only the two approved PNGs; forbidden path/capability/personal-content scans returned zero; launch-to-child scope, Verification content, ancestry, and clean-worktree gates passed | Controller audit passed; non-fast-forward merge and post-merge gate are the only permitted next actions |
 
 ## Monitor Completion Gate
 
