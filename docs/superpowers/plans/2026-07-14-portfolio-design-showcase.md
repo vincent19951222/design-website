@@ -11,8 +11,8 @@
 ## Global Constraints
 
 - Execute only after the Stage 4 Monitor records `S4-B5A` as `integrated` with `postMergeGate: passed` and advances `currentCursor` to `S4-B5B`.
-- The launch base must contain inherited preflight stabilization commit `5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78`, whose only changed path is `tests/visual/home.visual.spec.js`; it changes no product code, visual baseline, or test coverage.
-- Reuse the registered clean `feature/portfolio-design-showcase` worktree at `E:\Projects\design-website\.worktrees\portfolio-design-showcase` by fast-forwarding it from old launch `877e204d3db2ff515f25feb3cd87aa1752dde479` to the refreshed Monitor launch commit. Do not delete, recreate, merge into, or rebase the child.
+- The launch base must contain inherited preflight stabilization commits `5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78` and `bd900aaba17d1e85cf97d42dcc86303a624e9ff0`; both change only `tests/visual/home.visual.spec.js` and change no product code, visual baseline, threshold, or test coverage.
+- Reuse the registered clean `feature/portfolio-design-showcase` worktree at `E:\Projects\design-website\.worktrees\portfolio-design-showcase` by fast-forwarding it from old launch `2448f50eb50ea9a67bf8dbc5d07797675847f06c` to the refreshed Monitor launch commit. Do not delete, recreate, merge into, or rebase the child.
 - If the `S4-B5A` post-merge interfaces, route inventory, build inputs, test commands, rule hashes, or gate counts differ materially from this Plan, stop and refresh the Spec and Plan before product changes.
 - Implement exactly four route IDs: `learning-design-system`, `components-preview`, `readme-cards`, and `design-skill-story`.
 - Keep all Showcase Token and CSS changes scoped to `src/design-showcase/**`; do not refactor or retheme Home, Works, Article, Dashboard, Knowledge Network, or Infinite Canvas.
@@ -120,16 +120,24 @@ Run from `E:\Projects\design-website\.worktrees\portfolio-design-showcase`:
 git status --short --branch
 git branch --show-current
 $monitor = '..\works-portfolio\docs\superpowers\plans\2026-07-14-stage-four-execution-monitor.md'
-$stabilization = '5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78'
+$clockStabilization = '5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78'
+$exitStabilization = 'bd900aaba17d1e85cf97d42dcc86303a624e9ff0'
 Select-String -Path $monitor -Pattern '^currentCursor: S4-B5B$'
 Select-String -Path $monitor -Pattern '^currentManagedUnit: S4-B5B$'
 Select-String -Path $monitor -Pattern '### S4-B5A|status: integrated|postMergeGate: passed'
-git merge-base --is-ancestor $stabilization HEAD
-if ($LASTEXITCODE -ne 0) { throw 'Inherited Home visual stabilization is missing from the launch base' }
-$stabilizedPaths = @(git diff-tree --no-commit-id --name-only -r $stabilization)
+git merge-base --is-ancestor $clockStabilization HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Inherited Home visual clock stabilization is missing from the launch base' }
+git merge-base --is-ancestor $exitStabilization HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Inherited Home exit visual stabilization is missing from the launch base' }
+$stabilizedPaths = @(@(
+    git diff-tree --no-commit-id --name-only -r $clockStabilization
+    git diff-tree --no-commit-id --name-only -r $exitStabilization
+  ) | Sort-Object -Unique)
 if ($stabilizedPaths.Count -ne 1 -or $stabilizedPaths[0] -ne 'tests/visual/home.visual.spec.js') { throw 'Unexpected inherited stabilization scope' }
 $clockContract = @(rg -n "clock\.install\(\{ time: visualTime \}\)|pauseAt\(visualTime\.getTime\(\) \+ 60000\)|setSystemTime\(visualTime\)|fastForward\(100\)" tests/visual/home.visual.spec.js)
 if ($clockContract.Count -ne 4) { throw 'Inherited Home visual clock contract differs from the approved refresh' }
+$exitContract = @(rg -n "expect\.poll\(\(\) => page\.evaluate\(\(\) => Boolean\(window\.__homeApp\)\)\)|seekExit\(0\.25\)|page\.waitForTimeout\(100\)" tests/visual/home.visual.spec.js)
+if ($exitContract.Count -ne 3) { throw 'Inherited Home exit visual contract differs from the approved refresh' }
 git merge-base --is-ancestor feature/works-portfolio HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Implementation branch is not based on feature/works-portfolio' }
 $claude = (Get-FileHash CLAUDE.md -Algorithm SHA256).Hash
@@ -137,7 +145,7 @@ $agents = (Get-FileHash AGENTS.md -Algorithm SHA256).Hash
 if ($claude -ne $agents) { throw 'CLAUDE.md and AGENTS.md differ' }
 ```
 
-Expected: branch is `feature/portfolio-design-showcase`, worktree is clean, `S4-B5A` is integrated, Monitor launch state owns `S4-B5B`, stabilization commit `5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78` and all four clock-contract lines are present, the child is based on the refreshed integration launch, and rule hashes match. If any condition fails, stop without product changes.
+Expected: branch is `feature/portfolio-design-showcase`, worktree is clean, `S4-B5A` is integrated, Monitor launch state owns `S4-B5B`, both stabilization commits and their single-file / four-line clock / three-line exit contracts are present, the child is based on the refreshed integration launch, and rule hashes match. If any condition fails, stop without product changes.
 
 - [ ] **Step 2: Verify the live Stage 4 baseline**
 
@@ -1963,7 +1971,7 @@ Create `docs/superpowers/plans/2026-07-14-portfolio-design-showcase-verification
 
 ## Automated Gates
 
-- Inherited Home visual stabilization: record launch-base commit `5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78`, confirm its single changed path and four-line clock contract, and confirm no inherited baseline changed.
+- Inherited Home visual stabilization: record launch-base commits `5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78` and `bd900aaba17d1e85cf97d42dcc86303a624e9ff0`, confirm their single changed path plus four-line clock and three-line exit contracts, and confirm no inherited baseline or threshold changed.
 - Inventory: record the literal command and passing result.
 - Unit: record the literal command, file count, and test count.
 - E2E: record the literal non-performance count and passing result.
@@ -1990,7 +1998,7 @@ Create `docs/superpowers/plans/2026-07-14-portfolio-design-showcase-verification
 
 ## Scope Confirmation
 
-- The inherited Home visual clock stabilization remained unchanged from launch; it is integration-base evidence, not S4-B5B child product scope.
+- The inherited Home visual clock and 25% exit synchronizations remained unchanged from launch; they are integration-base evidence, not S4-B5B child product scope.
 - No Home, Canvas, Article, Dashboard, Knowledge Network, History, Hero playground, reference-loader, Stage 5 router, or global Token refactor was implemented.
 - No persistence, network API, editor, export, download, drag, or scroll-driven animation was added.
 - S4-B5C and S4-B6 remain unimplemented.
@@ -2038,7 +2046,7 @@ Do not edit the Monitor or merge the branch from this Plan.
 ## Final Completion Checklist
 
 - [ ] `S4-B5A` integration and freshness gate were verified before implementation.
-- [ ] The refreshed launch base contains `5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78`; its only changed path and four-line clock contract were verified before reference audit or product work.
+- [ ] The refreshed launch base contains `5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78` and `bd900aaba17d1e85cf97d42dcc86303a624e9ff0`; their single changed path, four-line clock contract, and three-line exit contract were verified before reference audit or product work.
 - [ ] The public reference audit was committed without reference screenshots.
 - [ ] Four Showcase routes are `implemented + matched` with matching `dataModule` values.
 - [ ] Four thin HTML entries load the shared Showcase runtime and appear in the sixteen-entry build.
