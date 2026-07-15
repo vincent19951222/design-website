@@ -57,7 +57,7 @@
 2. **完整恢复公开五方向长页（不采用）**：复制同时展示的五段信息架构以及滚动、翻转和打字能力。该方案会扩大产品、测试和视觉范围，并偏离已批准的 route registry 交互声明。
 3. **完全忽略公开 Hero 参考（不采用）**：只使用规格中的原创 fallback。该方案会丢失已经完成的事实审计价值。
 
-用户已明确批准方案 1。公开页只提供视觉关系和信息结构证据，不改变本地四变体数据合同、variant switch 交互、九张视觉基线或 19-entry 构建目标。
+用户已明确批准方案 1。公开页只提供视觉关系和信息结构证据，不改变本地四变体数据合同、variant switch 交互、九张新增 History 视觉基线或 19-entry 构建目标。三个 history route 激活后，允许同步刷新下文明确列出的两张既有 Works 基线；该同步不扩大产品能力或 History 页面视觉矩阵。
 
 ## 4. 范围
 
@@ -72,6 +72,7 @@
 - 返回 Works 和三个 history 页面之间的组内导航。
 - route registry、Works、Vite inputs 和生成 inventory 更新。
 - Unit、E2E、visual、build、inventory 和全量回归。
+- 审查并刷新两张因三个 history 条目从 placeholder 变为真实链接而必然变化的既有 Works baseline；不得更新其他既有 baseline。
 - `CLAUDE.md` 的 5C 完成状态更新及 `AGENTS.md` 同步。
 - 独立 Verification 文档和提交。
 - 对现有 `/infinite-canvas.html` 入口做回归验证，但不修改 Canvas 产品代码。
@@ -186,6 +187,9 @@ tests/e2e/
 tests/visual/
   history-pages.visual.spec.js
   history-pages.visual.spec.js-snapshots/
+  home.visual.spec.js-snapshots/
+    works-390x844-chromium-win32.png
+    works-item-focus-1440x900-chromium-win32.png
 
 docs/learning/
   history-reference-audit.md
@@ -398,6 +402,15 @@ hero-type-playground
 
 Works 不需要改 renderer 或数据结构。Registry 状态变为 implemented 后，现有 `resolveWorksItem` 应让三个 Visual Experiments 条目自动从 placeholder 变为真实链接。测试必须证明 href 正确。
 
+这一状态变化会把既有 Works 视觉中的三个条目从灰色 placeholder 和 `筹备中` 文案变为正常链接样式和 `Open` 文案。只允许审查并更新以下两个现有 Windows Chromium snapshot：
+
+```text
+tests/visual/home.visual.spec.js-snapshots/works-390x844-chromium-win32.png
+tests/visual/home.visual.spec.js-snapshots/works-item-focus-1440x900-chromium-win32.png
+```
+
+不得修改 `tests/visual/home.visual.spec.js`、截图阈值、测试覆盖、Works 产品代码或其他基线。候选图必须证明差异只落在 `Interface Archive V1`、`Interface Archive V2` 和 `Hero Type Playground` 三行的图标、文字色及 `筹备中` → `Open` 状态；任何其他像素区域的实质变化都必须停止并重新评估。
+
 ## 14. 响应式与可访问性合同
 
 三个页面均需满足：
@@ -462,6 +475,8 @@ hero-playground-editorial-390x844.png
 
 截图前必须等待 Caveat、Fira Code、Fraunces 和 Noto Sans SC 完成加载，关闭动画，并验证必要资源可用。每张基线需人工检查内容截断、对齐、对比、focus 污染、overflow 和参考关系，不能只以 snapshot test 通过代替审查。
 
+此外，按第 13 节的严格边界刷新两张既有 Works baseline。刷新后必须先单 worker 复跑两个 Works visual 用例，再运行完整 Visual；预期总数为 111/111。九张 History baseline 仍是本批唯一新增的 snapshot 文件。
+
 ## 16. 错误与降级
 
 - 未知 routeId：渲染项目自有 unavailable 状态和返回 Works，不显示空白页。
@@ -495,7 +510,7 @@ hero-playground-editorial-390x844.png
 - Hero 页面不包含公开参考的五段长页、页内方案锚点、滚动缩放、翻转卡片或终端打字能力。
 - 没有自由编辑、持久化、URL 状态、通用 renderer 或 Stage 5 Router。
 - 三个页面在 1440×900、1280×720 和 390×844 无横向 overflow。
-- 九张视觉基线通过并完成人工审查。
+- 九张新增 History 视觉基线通过并完成人工审查；两张明确授权的既有 Works baseline 只反映三个 history 链接激活并通过复核。
 - 三个 registry route 为 `implemented + matched`，inventory 无漂移。
 - Works 的三个 history 条目成为真实链接。
 - Home、Works、Article、Dashboard、Knowledge Network、Design Showcase 和 Infinite Canvas 全量回归通过。
