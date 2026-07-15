@@ -28,7 +28,8 @@
 - Stage 4 fourth batch is complete: Learning System, Local Tool Builder, and Personal Learning Dashboard are implemented with shared accessible controls, page-specific state, responsive layouts, Works links, and matched visual baselines.
 - Stage 4 B5A Knowledge Network is complete: the original deterministic concept graph, accessible mobile concept list, Works link, metadata, responsive behavior, and matched visual baselines are implemented and verified.
 - Stage 4 fifth batch B is complete: Learning Design System, Components Preview, ReadMe Cards, and Design Skill Story are implemented with a shared scoped Showcase shell, approved switches, responsive layouts, corrected Works entry, and matched visual baselines.
-- The next unimplemented Stage 4 scope is S4-B5C History / Hero Experiments; do not begin it without its separately approved specification and executable plan.
+- Stage 4 fifth batch C is complete: both interface archive routes and the accessible four-variant Hero Type Playground are implemented and visually matched.
+- The next unimplemented Stage 4 scope is finalization; do not begin it without the approved S4-B6 specification and executable plan.
 - Do not create article, dashboard, knowledge-network, design-showcase, history, or local reference-loader modules outside their approved Stage 4 batches.
 - Do not implement the full phase-five router, CMS features, backend services, authentication, or new OS Home and Infinite Canvas capabilities during Stage 4.
 - Stage 4 uses committed generic mock content and may load optional local reference overrides only from a Git-ignored development directory.
