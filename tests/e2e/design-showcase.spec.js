@@ -52,3 +52,44 @@ test('presents the Design System overview as a field guide', async ({ page }) =>
   await expect(page.locator('[data-demo-link="design-skill-story"]')).toHaveAttribute('href', '/design-system/design-skill-story.html');
   await expect(page.getByText('Verified in behavior, layout, and focus states.')).toBeVisible();
 });
+
+test('switches component category, theme, and size independently', async ({ page }) => {
+  await page.goto('/design-system/components-preview.html');
+  const stage = page.locator('[data-component-stage]');
+  await expect(stage).toHaveAttribute('data-preview-category', 'actions');
+  await expect(stage).toHaveAttribute('data-preview-theme', 'paper');
+  await expect(stage).toHaveAttribute('data-preview-size', 'comfortable');
+  await page.locator('[data-control-group="category"] [data-control-value="feedback"]').click();
+  await page.locator('[data-control-group="theme"] [data-control-value="ink"]').click();
+  await page.locator('[data-control-group="size"] [data-control-value="compact"]').click();
+  await expect(stage).toHaveAttribute('data-preview-category', 'feedback');
+  await expect(stage).toHaveAttribute('data-preview-theme', 'ink');
+  await expect(stage).toHaveAttribute('data-preview-size', 'compact');
+  await expect(page.locator('[data-preview-component]')).toHaveCount(4);
+  await expect(page.locator('[aria-live="polite"]')).toContainText('Feedback, ink theme, compact size');
+});
+
+test('uses Arrow, Home, and End for component controls', async ({ page }) => {
+  await page.goto('/design-system/components-preview.html');
+  const actions = page.locator('[data-control-group="category"] [data-control-value="actions"]');
+  await actions.focus(); await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('[data-component-stage]')).toHaveAttribute('data-preview-category', 'navigation');
+  await page.keyboard.press('Home');
+  await expect(page.locator('[data-component-stage]')).toHaveAttribute('data-preview-category', 'actions');
+  await page.keyboard.press('End');
+  await expect(page.locator('[data-component-stage]')).toHaveAttribute('data-preview-category', 'navigation');
+});
+
+test('does not reset component settings on category changes or refresh persistence', async ({ page }) => {
+  await page.goto('/design-system/components-preview.html');
+  await page.locator('[data-control-group="theme"] [data-control-value="ink"]').click();
+  await page.locator('[data-control-group="size"] [data-control-value="compact"]').click();
+  await page.locator('[data-control-group="category"] [data-control-value="inputs"]').click();
+  const stage = page.locator('[data-component-stage]');
+  await expect(stage).toHaveAttribute('data-preview-theme', 'ink');
+  await expect(stage).toHaveAttribute('data-preview-size', 'compact');
+  await page.reload();
+  await expect(stage).toHaveAttribute('data-preview-category', 'actions');
+  await expect(stage).toHaveAttribute('data-preview-theme', 'paper');
+  await expect(stage).toHaveAttribute('data-preview-size', 'comfortable');
+});

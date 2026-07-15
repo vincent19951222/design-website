@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { COMPONENT_CATEGORIES, PREVIEW_SIZES, PREVIEW_THEMES, README_CATEGORIES, README_STATES } from '../../src/design-showcase/design-tokens.js';
 import { filterReadmeCards, moveControlValue, resolveAllowedValue } from '../../src/design-showcase/showcase-state.js';
 import { initialState as componentInitialState, reducer as reduceComponents } from '../../src/design-showcase/pages/components-preview.js';
+import { componentsByCategory } from '../../src/design-showcase/pages/components-preview.js';
 import { cards, initialState as readmeInitialState, reducer as reduceReadme } from '../../src/design-showcase/pages/readme-cards.js';
 
 describe('Showcase control state', () => {
@@ -36,6 +37,15 @@ describe('Showcase control state', () => {
     expect(size).toEqual({ activeCategory: 'feedback', activeTheme: 'ink', activeSize: 'compact' });
     expect(reduceComponents(size, { type: 'select-theme', value: 'neon' })).toBe(size);
     expect(reduceComponents(size, { type: 'unknown' })).toBe(size);
+  });
+  it('keeps four frozen samples in every component category', () => {
+    COMPONENT_CATEGORIES.forEach((category) => {
+      expect(componentsByCategory[category]).toHaveLength(4);
+      expect(Object.isFrozen(componentsByCategory[category])).toBe(true);
+    });
+    const before = structuredClone(componentInitialState);
+    reduceComponents(componentInitialState, { type: 'select-category', value: 'inputs' });
+    expect(componentInitialState).toEqual(before);
   });
   it('changes ReadMe filter and preview state independently', () => {
     const filtered = reduceReadme(readmeInitialState, { type: 'select-category', value: 'reference' });
