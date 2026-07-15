@@ -28,7 +28,9 @@
 - 实施 worktree：`E:\Projects\design-website\.worktrees\portfolio-design-showcase`。
 - 获批的 inherited preflight 修复 `5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78` 只稳定 `tests/visual/home.visual.spec.js` 的 Playwright clock：初始绝对时间暂停使用安全未来目标并恢复原墙钟，导航后使用相对 `fastForward(100)`；不修改 Home 产品代码、视觉基线或测试覆盖。
 - 该修复已通过 Home Visual 33/33、25% exit 5-worker 重复 5/5、连续三次 exact full Visual 84/84，以及完整 Unit、E2E、Canvas performance、build、inventory 和规则同源 gate。
-- 刷新后的 Spec 和 Plan 获批后，Monitor 必须从包含 `5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78` 的最新 `feature/works-portfolio` 重新执行 freshness 和 launch gate，再将 clean child 分支/worktree fast-forward 到新的 launch commit；不能从旧 launch 静默继续。
+- 获批的第二项 inherited preflight 修复 `bd900aaba17d1e85cf97d42dcc86303a624e9ff0` 仍只修改 `tests/visual/home.visual.spec.js`：25% exit case 在进入 Zoom 前等待 `window.__homeApp` controller ready，并在 `seekExit(0.25)` 后等待 100ms 让 transform 合成提交；不修改 Home 产品代码、视觉基线、阈值或测试覆盖。
+- 第二项修复通过 8-worker 重复 20/20、Home Visual 33/33、连续三次 exact full Visual 84/84，以及 inventory、28 文件 / 186 Unit、206 E2E、Canvas performance 8348.9ms（childList 0、long task 0ms）、十二入口 build 和规则同源 gate。
+- 刷新后的 Spec 和 Plan 获批后，Monitor 必须从同时包含 `5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78` 与 `bd900aaba17d1e85cf97d42dcc86303a624e9ff0` 的最新 `feature/works-portfolio` 重新执行 freshness 和 launch gate，再将 clean child 分支/worktree fast-forward 到新的 launch commit；不能从旧 launch 静默继续。
 - `S4-B5A` 集成后预计已有十二个 Vite 构建入口；本批新增四个入口，完成后预计十六个入口。实际 launch gate 必须以 Monitor 记录的 `S4-B5A` post-merge 证据为准。
 
 如果当前 route registry、Works 数据、Vite 输入、测试命令、视觉合同、clock 稳定化合同或规则与本规格假设不一致，先执行 freshness refresh，不直接实施。
@@ -745,7 +747,7 @@ works-item-focus-1440x900.png
 - 新 OS desktop icon、Design Skill folder、window type 或 window manager 能力。
 - 登录、后台、数据库、网络 API 或分析服务。
 - 修改 Article、Dashboard、Knowledge Network、Home、Canvas 或 reference loader 模块。
-- 在 child 中重新修改 inherited Home visual clock helper、Home 产品代码或非 Works 的 Home 视觉基线；`5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78` 是只读 launch-base 证据。
+- 在 child 中重新修改 inherited Home visual clock/exit synchronization、Home 产品代码或非 Works 的 Home 视觉基线；`5ff1fbda9bcdaee64c1e47a6fc65843c9a8daf78` 与 `bd900aaba17d1e85cf97d42dcc86303a624e9ff0` 是只读 launch-base 证据。
 
 ## 29. 建议任务拆分
 
