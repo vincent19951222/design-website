@@ -1,0 +1,25 @@
+.design-system-home { display: grid; gap: 72px; }
+.design-system-home section { scroll-margin-top: 24px; }
+.design-system-home h2 { font: 650 clamp(1.8rem,4vw,3.2rem)/1 'Fraunces Variable',serif; }
+.design-system-home .home-principles { display: grid; grid-template-columns: repeat(4,1fr); border-block: 1px solid var(--showcase-line); }
+.design-system-home .home-principle { padding: 28px 20px; border-right: 1px solid var(--showcase-line); }
+.design-system-home .home-principle:last-child { border-right: 0; }
+.design-system-home .home-principle__number { color: var(--showcase-coral); font-family: 'Fira Code Variable',monospace; }
+.design-system-home .home-token-grid,.design-system-home .home-type-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+.design-system-home .home-token { display:grid; grid-template-columns:42px 1fr; gap:4px 12px; align-items:center; padding:12px; background:var(--showcase-surface); border:1px solid var(--showcase-line); }
+.design-system-home .home-token__color { grid-row:1/3; width:42px; height:42px; border-radius:50%; background:var(--token-color); border:1px solid var(--showcase-line); }
+.design-system-home .home-token code { font-size:.72rem; }
+.design-system-home .home-type { padding:20px; border-bottom:3px solid var(--showcase-yellow); background:var(--showcase-cream); }
+.design-system-home .home-type p { font-size:1.35rem; }
+.design-system-home .home-type--display p { font-family:'Fraunces Variable',serif; }.design-system-home .home-type--mono p{font-family:'Fira Code Variable',monospace}.design-system-home .home-type--annotation p{font-family:'Caveat Variable',cursive}
+.design-system-home .home-scale { font-family:'Fira Code Variable',monospace; }
+.design-system-home .home-anatomy { display:grid; grid-template-columns:.7fr 1.3fr; gap:32px; align-items:center; padding:40px; background:var(--showcase-ink); color:white; }
+.design-system-home .home-anatomy__sample { padding:28px; background:var(--showcase-surface); color:var(--showcase-ink); border-left:8px solid var(--showcase-yellow); }
+.design-system-home .home-anatomy button { min-height:44px; padding:10px 16px; background:var(--showcase-yellow); border:0; }
+.design-system-home .home-demos { display:grid; grid-template-columns:1.2fr .8fr 1fr; gap:12px; }
+.design-system-home .home-demo { min-height:150px; display:flex; flex-direction:column; justify-content:space-between; padding:24px; color:var(--showcase-ink); background:var(--showcase-surface); border-top:5px solid var(--showcase-coral); text-decoration:none; }
+.design-system-home .home-demo:nth-child(2){border-color:var(--showcase-green)}.design-system-home .home-demo:nth-child(3){border-color:var(--showcase-yellow)}
+.design-system-home .home-verification { padding:32px; text-align:center; font:600 1rem/1.5 'Fira Code Variable',monospace; border:1px solid var(--showcase-line); }
+@media(max-width:1000px){.design-system-home .home-principles{grid-template-columns:repeat(2,1fr)}.design-system-home .home-demos{grid-template-columns:1fr}}
+@media(max-width:760px){.design-system-home .home-anatomy{grid-template-columns:1fr;padding:24px}}
+@media(max-width:620px){.design-system-home{gap:48px}.design-system-home .home-principles{grid-template-columns:1fr}.design-system-home .home-principle{border-right:0;border-bottom:1px solid var(--showcase-line)}}

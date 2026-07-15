@@ -40,3 +40,15 @@ test('renders a local error shell without console errors for an invalid route id
   await expect(page.locator('[data-back-to-works]')).toHaveAttribute('href', '/#works');
   expect(errors).toEqual([]);
 });
+
+test('presents the Design System overview as a field guide', async ({ page }) => {
+  await page.goto('/design-system/');
+  await expect(page.locator('[data-design-principle]')).toHaveCount(4);
+  await expect(page.locator('[data-token-swatch]')).toHaveCount(9);
+  await expect(page.locator('[data-type-specimen]')).toHaveCount(4);
+  await expect(page.locator('[data-demo-link]')).toHaveCount(3);
+  await expect(page.locator('[data-demo-link="components-preview"]')).toHaveAttribute('href', '/design-system/components-preview.html');
+  await expect(page.locator('[data-demo-link="readme-cards"]')).toHaveAttribute('href', '/design-system/readme-cards.html');
+  await expect(page.locator('[data-demo-link="design-skill-story"]')).toHaveAttribute('href', '/design-system/design-skill-story.html');
+  await expect(page.getByText('Verified in behavior, layout, and focus states.')).toBeVisible();
+});

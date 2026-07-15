@@ -77,6 +77,7 @@ describe('portfolio route registry', () => {
       'local-tool-builder',
       'personal-learning-dashboard',
       'architecture-to-ai',
+      'learning-design-system',
       'infinite-canvas',
     ]);
     expect(getPortfolioRoute('deployment-notes')).toMatchObject({
@@ -192,6 +193,13 @@ describe('portfolio route registry', () => {
     expect(validatePortfolioRoutes(invalid)).toContain(
       `route[${index}].started network must define dataModule`,
     );
+  });
+
+  it('requires matching data modules for started design showcase routes', () => {
+    const started = PORTFOLIO_ROUTES.filter((route) => route.pageType === 'design-showcase' && route.implementationStatus !== 'not-started');
+    expect(started).toHaveLength(1);
+    started.forEach((route) => expect(route.dataModule).toBe(route.id));
+    expect(getPortfolioRoute('learning-design-system')).toMatchObject({ implementationStatus: 'implemented', visualStatus: 'matched' });
   });
 
   it('includes data modules in the generated inventory', () => {
