@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Learning Portfolio</title><desc id="desc">A generic Learning Portfolio social preview with a nineteen-entry route grid.</desc>
+  <rect width="1200" height="630" fill="#f6efdf"/>
+  <rect x="54" y="54" width="1092" height="522" rx="34" fill="#fffdf8" stroke="#112a50" stroke-width="8"/>
+  <path d="M86 165h1028" stroke="#112a50" stroke-width="5"/>
+  <g fill="#f1c84a" stroke="#112a50" stroke-width="4">
+    <rect x="86" y="210" width="210" height="130" rx="18"/><rect x="326" y="210" width="210" height="130" rx="18"/><rect x="566" y="210" width="210" height="130" rx="18"/><rect x="806" y="210" width="308" height="130" rx="18"/>
+    <rect x="86" y="370" width="300" height="150" rx="18"/><rect x="416" y="370" width="300" height="150" rx="18"/><rect x="746" y="370" width="368" height="150" rx="18"/>
+  </g>
+  <g fill="#112a50" font-family="ui-monospace,monospace"><text x="92" y="126" font-size="30" font-weight="700">LEARNING PORTFOLIO / STAGE FOUR</text><text x="108" y="270" font-size="28">WORKS</text><text x="348" y="270" font-size="28">ARTICLES</text><text x="588" y="270" font-size="28">APPS</text><text x="828" y="270" font-size="28">SPECIAL PAGES</text><text x="108" y="440" font-size="26">OBSERVE</text><text x="438" y="440" font-size="26">BUILD</text><text x="768" y="440" font-size="26">REFLECT</text></g>
+</svg>

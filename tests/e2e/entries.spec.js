@@ -43,10 +43,10 @@ test('keeps the knowledge network available at its standalone entry', async ({ p
 });
 
 for (const [title, path] of [
-  ['Learning Design System', '/design-system/'],
-  ['Components Preview', '/design-system/components-preview.html'],
-  ['ReadMe Cards', '/design-system/readme-cards.html'],
-  ['Design Skill Story', '/design-system/design-skill-story.html'],
+  ['Learning Design System — Learning Portfolio', '/design-system/'],
+  ['Components Preview — Learning Portfolio', '/design-system/components-preview.html'],
+  ['ReadMe Cards — Learning Portfolio', '/design-system/readme-cards.html'],
+  ['Design Skill Story — Learning Portfolio', '/design-system/design-skill-story.html'],
 ]) {
   test(`keeps ${title} available at its static entry`, async ({ page }) => {
     await page.goto(path);

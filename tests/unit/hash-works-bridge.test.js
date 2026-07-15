@@ -59,11 +59,17 @@ describe('minimal Home/Works bridge', () => {
     home.bridge.start();
     expect(home.mountHome).toHaveBeenCalledTimes(1);
     expect(home.documentRef.title).toBe('Learning OS Home');
+    expect(home.description.content).toBe(
+      'A playful local learning operating system with projects, notes, and an independent Infinite Canvas.',
+    );
 
     const works = createHarness('#works');
     works.bridge.start();
     expect(works.mountWorks).toHaveBeenCalledWith(works.root, { mode: 'embedded' });
     expect(works.documentRef.title).toBe('Learning Portfolio');
+    expect(works.description.content).toBe(
+      'A portfolio of learning systems, interactive tools, visual experiments, and practical notes.',
+    );
   });
 
   it('destroys the previous controller before switching routes', () => {
