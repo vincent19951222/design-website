@@ -5,11 +5,11 @@ export function routeFromHash(hash) {
 const META = Object.freeze({
   home: {
     title: 'Learning OS Home',
-    description: 'A generic learning OS home experience built with Vanilla JavaScript.',
+    description: 'A playful local learning operating system with projects, notes, and an independent Infinite Canvas.',
   },
   works: {
     title: 'Learning Portfolio',
-    description: 'A local learning portfolio of systems, tools, visual experiments, and practical notes.',
+    description: 'A portfolio of learning systems, interactive tools, visual experiments, and practical notes.',
   },
 });
 
