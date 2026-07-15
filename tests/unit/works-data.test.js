@@ -114,4 +114,20 @@ describe('Works portfolio data', () => {
     expect(routeIds).not.toContain('live-sharing-notes');
     expect(routeIds).not.toContain('creator-workflow-notes');
   });
+
+  it('exposes Learning Design System as the Visual Experiments entry', () => {
+    const visualExperiments = WORKS_DIMENSIONS.find(({ id }) => id === 'visual-experiments');
+    const designSystem = visualExperiments.items.find(({ id }) => id === 'design-system');
+    expect(designSystem).toEqual({
+      id: 'design-system',
+      icon: 'DS',
+      title: 'Learning Design System',
+      kind: 'internal',
+      routeId: 'learning-design-system',
+    });
+    expect(resolveWorksItem(designSystem, PORTFOLIO_ROUTES)).toMatchObject({
+      href: '/design-system/', interactive: true,
+    });
+    expect(visualExperiments.items.some(({ id }) => id === 'components')).toBe(false);
+  });
 });

@@ -61,7 +61,7 @@ export function validatePortfolioRoutes(routes) {
     if (route.dataModule !== null && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(route.dataModule)) {
       errors.push(`${prefix}.dataModule must use lowercase kebab-case or be null`);
     }
-    const requiresDataModule = ['article', 'dashboard', 'network'].includes(route.pageType)
+    const requiresDataModule = ['article', 'dashboard', 'network', 'design-showcase'].includes(route.pageType)
       && route.implementationStatus !== 'not-started';
     if (requiresDataModule && !route.dataModule) {
       errors.push(`${prefix}.started ${route.pageType} must define dataModule`);

@@ -45,7 +45,7 @@ export const WORKS_DIMENSIONS = Object.freeze([
       { id: 'archive-v1', icon: 'V1', title: 'Interface Archive V1', kind: 'internal', routeId: 'interface-archive-v1' },
       { id: 'archive-v2', icon: 'V2', title: 'Interface Archive V2', kind: 'internal', routeId: 'interface-archive-v2' },
       { id: 'hero-playground', icon: 'HP', title: 'Hero Type Playground', kind: 'internal', routeId: 'hero-type-playground' },
-      { id: 'components', icon: 'CP', title: 'Components Preview', kind: 'internal', routeId: 'components-preview' },
+      { id: 'design-system', icon: 'DS', title: 'Learning Design System', kind: 'internal', routeId: 'learning-design-system' },
     ],
   }),
   dimension({

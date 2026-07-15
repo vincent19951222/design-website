@@ -1,0 +1,16 @@
+function node(documentRef, tag, className, text) { const element = documentRef.createElement(tag); if (className) element.className = className; if (text) element.textContent = text; return element; }
+function link(documentRef, text, href) { const element = node(documentRef, 'a', '', text); element.href = href; return element; }
+export function createShowcaseShell(root, { documentRef, page, routeId }) {
+  documentRef.body.classList.add('design-showcase-document');
+  const main = node(documentRef, 'main', 'design-showcase-page'); main.dataset.testid = 'design-showcase-page';
+  const skip = link(documentRef, 'Skip to showcase content', '#showcase-main'); skip.className = 'showcase-skip';
+  const masthead = node(documentRef, 'header', 'showcase-masthead'); const back = link(documentRef, 'Back to Works', '/#works'); back.dataset.backToWorks = ''; masthead.append(back, link(documentRef, 'Learning Design System', '/design-system/'));
+  const nav = node(documentRef, 'nav', 'showcase-group-nav'); nav.dataset.showcaseGroupNav = ''; nav.setAttribute('aria-label', 'Design System sections');
+  for (const item of page.groupNav) { const itemLink = link(documentRef, item.label, item.href); itemLink.dataset.routeId = item.routeId; if (item.routeId === routeId) itemLink.setAttribute('aria-current', 'page'); nav.append(itemLink); }
+  const hero = node(documentRef, 'header', 'showcase-hero'); const copy = node(documentRef, 'div', 'showcase-hero__copy'); copy.append(node(documentRef, 'p', 'showcase-eyebrow', page.eyebrow), node(documentRef, 'h1', '', page.title), node(documentRef, 'p', 'showcase-summary', page.summary)); const cover = node(documentRef, 'img', 'showcase-hero__cover'); cover.src = page.cover; cover.alt = ''; hero.append(copy, cover);
+  const contentRoot = node(documentRef, 'div', 'showcase-content'); contentRoot.id = 'showcase-main'; contentRoot.dataset.showcaseContent = '';
+  const live = node(documentRef, 'p', 'showcase-live'); live.setAttribute('aria-live', 'polite'); live.setAttribute('aria-atomic', 'true');
+  main.append(skip, masthead, nav, hero, contentRoot, live); root.replaceChildren(main);
+  return { contentRoot, announce(message) { live.textContent = ''; requestAnimationFrame(() => { live.textContent = message; }); }, setCurrentRoute(nextRouteId) { nav.querySelectorAll('a').forEach((item) => { if (item.dataset.routeId === nextRouteId) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current'); }); }, destroy() { root.replaceChildren(); documentRef.body.classList.remove('design-showcase-document'); } };
+}
+export function renderShowcaseError(root, { documentRef, message }) { documentRef.body.classList.add('design-showcase-document'); const main = node(documentRef, 'main', 'design-showcase-page showcase-error'); main.dataset.testid = 'design-showcase-page'; const back = link(documentRef, 'Back to Works', '/#works'); back.dataset.backToWorks = ''; main.append(back, node(documentRef, 'h1', '', 'Design showcase unavailable'), node(documentRef, 'p', '', message)); root.replaceChildren(main); return { getSnapshot: () => ({ routeId: null, state: {} }), destroy() { root.replaceChildren(); documentRef.body.classList.remove('design-showcase-document'); } }; }
