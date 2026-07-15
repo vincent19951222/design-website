@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getShowcasePage } from '../../src/design-showcase/pages/index.js';
+import { stages } from '../../src/design-showcase/pages/design-skill-story.js';
 
 describe('Showcase pages registry', () => {
   it('returns the four explicit page modules', () => {
@@ -12,5 +13,9 @@ describe('Showcase pages registry', () => {
       const module = getShowcasePage(id);
       expect(module.reducer(module.initialState, { type: 'anything' })).toBe(module.initialState);
     }
+  });
+  it('keeps the approved story stage order', () => {
+    expect(stages.map(({ id }) => id)).toEqual(['observe', 'name', 'compose', 'verify']);
+    expect(Object.isFrozen(stages)).toBe(true);
   });
 });

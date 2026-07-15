@@ -3,6 +3,7 @@ import './design-showcase.css';
 import './learning-design-system.css';
 import './components-preview.css';
 import './readme-cards.css';
+import './design-skill-story.css';
 import { getPortfolioRoute, PORTFOLIO_ROUTES } from '../portfolio/route-registry.js'; import { validateShowcasePage } from './showcase-page.js'; import { createShowcaseShell, renderShowcaseError } from './showcase-shell.js'; import { bindShowcaseInteractions } from './showcase-interactions.js'; import { getShowcasePage } from './pages/index.js';
 export function mountShowcasePage(root, { routeId, documentRef = document } = {}) {
   const route = getPortfolioRoute(routeId); const module = getShowcasePage(routeId);

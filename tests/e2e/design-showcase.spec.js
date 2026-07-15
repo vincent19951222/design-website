@@ -100,3 +100,12 @@ test('filters ReadMe cards and previews default, hover, and focus states', async
   await page.locator('[data-control-group="category"] [data-control-value="all"]').click(); await expect(page.locator('[data-readme-card]')).toHaveCount(6); await expect(page.locator('[data-readme-card]').first()).toHaveAttribute('data-preview-state','focus');
 });
 test('keeps real keyboard focus visible above simulated card state', async ({ page }) => { await page.goto('/design-system/readme-cards.html'); await page.locator('[data-control-group="state"] [data-control-value="hover"]').click(); const action=page.locator('[data-readme-card]').nth(1).getByRole('link'); await action.focus(); await expect(action).toBeFocused(); expect(await action.evaluate((element)=>getComputedStyle(element).outlineStyle)).not.toBe('none'); });
+test('tells the Design Skill Story in the approved four-stage order', async ({ page }) => {
+  await page.goto('/design-system/design-skill-story.html');
+  await expect(page.locator('[data-story-stage]')).toHaveCount(4);
+  expect(await page.locator('[data-story-stage]').evaluateAll((nodes)=>nodes.map((node)=>node.getAttribute('data-story-stage')))).toEqual(['observe','name','compose','verify']);
+  await expect(page.locator('[data-story-anatomy]')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'What stays local'})).toBeVisible();
+  await expect(page.locator('[data-story-next="components-preview"]')).toHaveAttribute('href','/design-system/components-preview.html');
+  await expect(page.locator('[data-story-next="readme-cards"]')).toHaveAttribute('href','/design-system/readme-cards.html');
+});
