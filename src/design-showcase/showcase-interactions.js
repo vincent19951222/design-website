@@ -1,0 +1,7 @@
+import { moveControlValue } from './showcase-state.js';
+const ACTION_BY_GROUP = Object.freeze({ category: 'select-category', theme: 'select-theme', size: 'select-size', state: 'select-preview-state' });
+export function bindShowcaseInteractions(root, { dispatch }) {
+  const click = (event) => { const button = event.target.closest('[data-control-group] [data-control-value]'); if (!button || !root.contains(button)) return; const group = button.closest('[data-control-group]').dataset.controlGroup; dispatch({ type: ACTION_BY_GROUP[group], value: button.dataset.controlValue }); };
+  const keydown = (event) => { const button = event.target.closest('[data-control-value]'); if (!button || !root.contains(button)) return; const group = button.closest('[data-control-group]'); const values = [...group.querySelectorAll('[data-control-value]')].map((item) => item.dataset.controlValue); const next = moveControlValue(values, button.dataset.controlValue, event.key); if (next === button.dataset.controlValue) return; event.preventDefault(); const nextButton = group.querySelector(`[data-control-value="${next}"]`); nextButton.focus(); dispatch({ type: ACTION_BY_GROUP[group.dataset.controlGroup], value: next }); };
+  root.addEventListener('click', click); root.addEventListener('keydown', keydown); return () => { root.removeEventListener('click', click); root.removeEventListener('keydown', keydown); };
+}
