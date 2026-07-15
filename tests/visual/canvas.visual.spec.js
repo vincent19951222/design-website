@@ -6,6 +6,7 @@ test.skip(
 );
 
 const viewports = [
+  { name: '390x844', width: 390, height: 844 },
   { name: '1024x720', width: 1024, height: 720 },
   { name: '1280x720', width: 1280, height: 720 },
   { name: '1440x900', width: 1440, height: 900 },
@@ -66,6 +67,32 @@ async function expectUsableCanvas(page, viewport) {
   expect(overflow.document).toBeLessThanOrEqual(0);
   expect(overflow.body).toBeLessThanOrEqual(0);
 
+  if (viewport.width === 390) {
+    const mobileTargets = [
+      page.locator('.brand'),
+      page.locator('.layers-panel'),
+      page.locator('.zoom-dock'),
+      ...criticalControls,
+    ];
+    for (const target of mobileTargets) {
+      const box = await target.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+    }
+    expect((await page.locator('.brand').boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const seededCards = page.locator('.canvas-card');
+    await expect(seededCards).toHaveCount(2);
+    for (let index = 0; index < 2; index += 1) {
+      const box = await seededCards.nth(index).boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+    }
+  }
+
   if (viewport.width === 1024) {
     for (const control of criticalControls.slice(0, 3)) {
       const box = await control.boundingBox();
@@ -109,6 +136,7 @@ for (const viewport of viewports) {
   test(`canvas at ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await openCleanCanvas(page);
+    if (viewport.width === 390) await page.locator('[data-action="zoom-fit"]').click();
     await expectUsableCanvas(page, viewport);
 
     await expect(page).toHaveScreenshot(`canvas-${viewport.name}.png`, {
