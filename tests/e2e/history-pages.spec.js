@@ -22,3 +22,33 @@ test('opens Interface Archive V2 as a distinct static system composition', async
   await expect(page.locator('[data-history-nav] a[aria-current="page"]')).toHaveText('Archive 02');
   await expect(page.locator('button, input, select, textarea')).toHaveCount(0);
 });
+
+test('switches all four Hero variants without persistence', async ({ page }) => {
+  await page.goto('/hero-type-playground.html');
+  const stage = page.locator('[data-hero-stage]');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('One idea, four typographic voices.');
+  await expect(page.getByRole('button', { name: 'Editorial' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(stage).toHaveAttribute('data-hero-variant', 'editorial');
+  for (const [label, id] of [['Index', 'index'], ['Signal', 'signal'], ['Quiet', 'quiet'], ['Editorial', 'editorial']]) {
+    await page.getByRole('button', { name: label }).click();
+    await expect(stage).toHaveAttribute('data-hero-variant', id);
+    await expect(page.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.getByRole('button', { name: 'Signal' }).click();
+  await page.reload();
+  await expect(stage).toHaveAttribute('data-hero-variant', 'editorial');
+});
+
+test('supports looping Hero keyboard navigation and focus', async ({ page }) => {
+  await page.goto('/hero-type-playground.html');
+  const editorial = page.getByRole('button', { name: 'Editorial' });
+  await editorial.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('button', { name: 'Quiet' })).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(editorial).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('button', { name: 'Quiet' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(editorial).toBeFocused();
+});

@@ -5,6 +5,7 @@ import {
   getHistoryPageLink,
   resolveHeroVariant,
 } from '../../src/history-pages/history-data.js';
+import { nextHeroVariantId } from '../../src/history-pages/hero-playground.js';
 
 describe('history page data', () => {
   it('defines the three approved history links in navigation order', () => {
@@ -35,5 +36,21 @@ describe('history page data', () => {
     expect(resolveHeroVariant(null).id).toBe('editorial');
     expect(resolveHeroVariant('').id).toBe('editorial');
     expect(resolveHeroVariant('unknown').id).toBe('editorial');
+  });
+});
+
+describe('Hero variant keyboard transitions', () => {
+  it('cycles forward and backward across the boundary', () => {
+    expect(nextHeroVariantId('quiet', 'ArrowRight')).toBe('editorial');
+    expect(nextHeroVariantId('editorial', 'ArrowLeft')).toBe('quiet');
+    expect(nextHeroVariantId('index', 'ArrowDown')).toBe('signal');
+    expect(nextHeroVariantId('signal', 'ArrowUp')).toBe('index');
+  });
+
+  it('supports Home and End and ignores unrelated keys', () => {
+    expect(nextHeroVariantId('signal', 'Home')).toBe('editorial');
+    expect(nextHeroVariantId('index', 'End')).toBe('quiet');
+    expect(nextHeroVariantId('index', 'Enter')).toBe('index');
+    expect(nextHeroVariantId('missing', 'ArrowRight')).toBe('index');
   });
 });
