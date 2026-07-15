@@ -32,9 +32,9 @@
 ## Monitor Status
 
 ```text
-monitorState: executing-child
-currentCursor: S4-B5B
-currentManagedUnit: S4-B5B
+monitorState: planning-next-child
+currentCursor: S4-B5C
+currentManagedUnit: none
 nextManagedUnit: S4-B5C
 integrationBranch: feature/works-portfolio
 integrationWorktree: E:\Projects\design-website\.worktrees\works-portfolio
@@ -57,7 +57,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 3 | `S4-B3` | `S4-B2` | `integrated` | approved | approved | `feature/portfolio-articles` | recorded | preserve evidence and evaluate S4-B4 |
 | 4 | `S4-B4` | `S4-B3` | `integrated` | approved | approved | `feature/portfolio-dashboards` | recorded | preserve evidence and evaluate S4-B5A |
 | 5 | `S4-B5A` | `S4-B4` | `integrated` | approved | approved | `feature/portfolio-knowledge-network` | recorded | preserve evidence and evaluate S4-B5B |
-| 6 | `S4-B5B` | `S4-B5A` | `verified` | approved | approved | `feature/portfolio-design-showcase` | recorded | merge verified child into `feature/works-portfolio` and run post-merge gate |
+| 6 | `S4-B5B` | `S4-B5A` | `integrated` | approved | approved | `feature/portfolio-design-showcase` | recorded | preserve evidence and evaluate S4-B5C |
 | 7 | `S4-B5C` | `S4-B5B` | `plan-approved` | approved | approved | `feature/portfolio-history` | not-recorded | wait for S4-B5B integration, then run freshness and launch gate |
 | 8 | `S4-B6` | `S4-B5C` | `plan-approved` | approved | approved | `feature/portfolio-finalization` | not-recorded | wait for S4-B5C integration, then run freshness and launch gate |
 
@@ -214,7 +214,7 @@ docs/superpowers/plans/2026-07-14-portfolio-knowledge-network-verification.md
 ### S4-B5B — Design System Showcase
 
 ```text
-status: verified
+status: integrated
 dependsOn: S4-B5A
 scopeSummary: implement the design-system route group, component preview, ReadMe cards, design story, approved switches, responsive behavior, and per-demo visual baselines
 specPath: docs/superpowers/specs/2026-07-14-portfolio-design-showcase-design.md
@@ -230,9 +230,9 @@ lastObservedCommit: 318620e267fa55ff77f1ee744520ce0628d7e820
 integrationBranch: feature/works-portfolio
 verificationPath: docs/superpowers/plans/2026-07-14-portfolio-design-showcase-verification.md
 verificationCommit: 318620e267fa55ff77f1ee744520ce0628d7e820
-mergeCommit: not-recorded
-postMergeGate: not-run
-nextAction: merge verified child into feature/works-portfolio and run post-merge gate
+mergeCommit: 9c9b1ca23860a6291df9341b5b6eb1e32f5a7f13
+postMergeGate: passed — inventory; 31 files / 202 Unit; 238 E2E + 1 Canvas performance at 8172.8ms with childList 0 and long task 0ms; 102 visual; sixteen-entry build; rules, scope, ancestry, visual review, diff, and clean gates passed
+nextAction: preserve evidence and evaluate S4-B5C
 ```
 
 Expected document slugs:
@@ -958,6 +958,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-15 | `S4-B5B` | refreshed `needs-refresh` → `plan-approved` | user explicitly approved refreshed Spec `28de059` and Plan `506de2b`; both inherited synchronization contracts, unchanged baselines, product scope, TDD tasks, visual matrix, and exclusions are authoritative | rerun freshness and launch gate; reuse only the registered clean child branch/worktree and fast-forward it to the new launch commit |
 | 2026-07-15 | `S4-B5B` | twice-refreshed `plan-approved` → `in-progress` | freshness passed at integration head `4461ed1b596f8a28249bb8953b26bc7b5dc90c3b`; both stabilization commits are ancestors and resolve to the sole path `tests/visual/home.visual.spec.js`, the four-line clock and three-line exit contracts matched, inventory and rule mirror passed, approved route/Works/Vite/package and twelve-entry baseline contracts remain unchanged, the child remained clean at old launch `2448f50eb50ea9a67bf8dbc5d07797675847f06c`, and no other managed row was active | launch recorded; fast-forward the registered child to this launch commit and execute only twice-refreshed S4-B5B |
 | 2026-07-15 | `S4-B5B` | `in-progress` → `verified` | child Verification `318620e`; inventory passed; 31 files / 202 Unit; final 238 E2E; final Canvas performance 8196.2ms with childList 0 and long task 0ms; 102 visual; sixteen-entry build; rules hash `CB3FB159EE05535B4466C94F74B918E15AE9FAA5E426DC8616297152407388C5`; 18 Showcase and four Works baselines reviewed; scope, diff, Monitor-zero-diff, ancestry, UTF-8 Verification, and both clean-worktree gates passed | Controller audit passed; non-fast-forward merge and post-merge gate are the only permitted next actions |
+| 2026-07-15 | `S4-B5B` | `verified` → `integrated` | non-fast-forward merge `9c9b1ca` with second parent `318620e`; post-merge inventory passed; 31 files / 202 Unit; 238 E2E; Canvas performance 8172.8ms with childList 0 and long task 0ms; 102 visual; sixteen-entry build; integration rule hash `6439693ECBD9C73F51AA8D478CF8F1F33B1551117DE74E58022D288B15DAA5A1`; scope, ancestry, 18 Showcase plus four Works visual review, merged visual hashes, diff, and clean gates passed | cursor advanced to S4-B5C planning |
 
 ## Monitor Completion Gate
 
