@@ -58,7 +58,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 4 | `S4-B4` | `S4-B3` | `integrated` | approved | approved | `feature/portfolio-dashboards` | recorded | preserve evidence and evaluate S4-B5A |
 | 5 | `S4-B5A` | `S4-B4` | `integrated` | approved | approved | `feature/portfolio-knowledge-network` | recorded | preserve evidence and evaluate S4-B5B |
 | 6 | `S4-B5B` | `S4-B5A` | `integrated` | approved | approved | `feature/portfolio-design-showcase` | recorded | preserve evidence and evaluate S4-B5C |
-| 7 | `S4-B5C` | `S4-B5B` | `needs-refresh` | needs-refresh | needs-refresh | `feature/portfolio-history` | not-recorded | refresh the Hero reference contract, then obtain explicit Spec and Plan approval before relaunch |
+| 7 | `S4-B5C` | `S4-B5B` | `needs-refresh` | needs-approval | needs-approval | `feature/portfolio-history` | not-recorded | approve refreshed Spec `bf7f601` and Plan `851fb02`, then rerun freshness and launch gate |
 | 8 | `S4-B6` | `S4-B5C` | `plan-approved` | approved | approved | `feature/portfolio-finalization` | not-recorded | wait for S4-B5C integration, then run freshness and launch gate |
 
 ## Detailed Registry
@@ -250,11 +250,11 @@ status: needs-refresh
 dependsOn: S4-B5B
 scopeSummary: implement both historical interface routes and the Hero playground with isolated CSS, approved variant switching, responsive behavior, and visual baselines
 specPath: docs/superpowers/specs/2026-07-14-portfolio-history-design.md
-specCommit: 26c4a17
-specApproval: needs-refresh
+specCommit: bf7f601cd99fcc8472c457fafdef8c9702f1626e
+specApproval: needs-approval
 planPath: docs/superpowers/plans/2026-07-14-portfolio-history.md
-planCommit: f7ae8b5
-planApproval: needs-refresh
+planCommit: 851fb023e359875005717907ec7a10ba5fd3adc3
+planApproval: needs-approval
 implementationBranch: feature/portfolio-history
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-history
 baseCommit: 980c6174288b7ce422a02aa85ed34edf846cf5d6
@@ -264,7 +264,7 @@ verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: refresh the Spec and Plan for the public Hero reference's five simultaneous directions and material scroll, hover-flip, and terminal-typing behaviors; obtain explicit approval before relaunch
+nextAction: obtain explicit user approval for refreshed Spec bf7f601 and Plan 851fb02; then rerun freshness, record a new launch commit, and fast-forward the clean child before reference audit or product implementation
 ```
 
 Expected document slugs:
@@ -961,6 +961,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-15 | `S4-B5B` | `verified` → `integrated` | non-fast-forward merge `9c9b1ca` with second parent `318620e`; post-merge inventory passed; 31 files / 202 Unit; 238 E2E; Canvas performance 8172.8ms with childList 0 and long task 0ms; 102 visual; sixteen-entry build; integration rule hash `6439693ECBD9C73F51AA8D478CF8F1F33B1551117DE74E58022D288B15DAA5A1`; scope, ancestry, 18 Showcase plus four Works visual review, merged visual hashes, diff, and clean gates passed | cursor advanced to S4-B5C planning |
 | 2026-07-15 | `S4-B5C` | `plan-approved` → `in-progress` | freshness passed at integration head `980c6174288b7ce422a02aa85ed34edf846cf5d6`; approved Spec/Plan blobs matched commits `26c4a17` and `f7ae8b5`; inventory, rule mirror, B5B Verification, 17-route registry, three pending history identities, Works ordering, sixteen Vite inputs, package scripts, target absence, and serial invariants passed | launch recorded; create the fresh child worktree from the launch commit and execute only S4-B5C with Inline Execution |
 | 2026-07-15 | `S4-B5C` | `in-progress` → `needs-refresh` during reference audit | child launch `9b8b7da0aa49ab2599c5dbf389afaa65c060201f` and inherited gate passed before product work; V1 and V2 were reachable at both approved viewports with zero horizontal overflow; the Hero reference was reachable at 1440×900 but exposed five simultaneous directions through anchor navigation, plus a scroll-shrinking full-screen title, hover-flip card, and terminal-typing sequence, with no discrete variant buttons | the approved exactly-four variant-switch contract is materially stale; child stopped immediately before audit documentation, tests, product changes, or commits; worktree clean; refresh and explicitly approve the Spec and Plan before relaunch |
+| 2026-07-15 | `S4-B5C` | refreshed `needs-refresh` documents ready | user selected the recommended reference-only interpretation; refreshed Spec `bf7f601cd99fcc8472c457fafdef8c9702f1626e` records the public five-direction long page and its anchor, scroll, flip, and typing behaviors as factual references while preserving the local four-variant contract; refreshed Plan `851fb023e359875005717907ec7a10ba5fd3adc3` adds clean-child fast-forward topology, the quoted PowerShell `@performance` filter, revised audit headings, and explicit scans preventing public interaction recreation; nine tasks, nine baselines, nineteen build entries, and all product boundaries remain unchanged | pause for explicit approval of Spec `bf7f601` and Plan `851fb02`; no child fast-forward, reference audit commit, or product implementation is permitted before approval |
 
 ## Monitor Completion Gate
 
