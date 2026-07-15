@@ -6,6 +6,8 @@ export const HISTORY_PAGE_LINKS = freezeList([
   { routeId: 'hero-type-playground', label: 'Hero Lab', href: '/hero-type-playground.html' },
 ]);
 
+export const HISTORY_ROUTE_IDS = Object.freeze(HISTORY_PAGE_LINKS.map(({ routeId }) => routeId));
+
 export const HERO_VARIANTS = freezeList([
   {
     id: 'editorial',

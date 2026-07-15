@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   HERO_VARIANTS,
   HISTORY_PAGE_LINKS,
+  HISTORY_ROUTE_IDS,
   getHistoryPageLink,
   resolveHeroVariant,
 } from '../../src/history-pages/history-data.js';
@@ -36,6 +37,15 @@ describe('history page data', () => {
     expect(resolveHeroVariant(null).id).toBe('editorial');
     expect(resolveHeroVariant('').id).toBe('editorial');
     expect(resolveHeroVariant('unknown').id).toBe('editorial');
+  });
+
+  it('keeps the approved renderer route IDs explicit', () => {
+    expect(HISTORY_ROUTE_IDS).toEqual([
+      'interface-archive-v1',
+      'interface-archive-v2',
+      'hero-type-playground',
+    ]);
+    expect(Object.isFrozen(HISTORY_ROUTE_IDS)).toBe(true);
   });
 });
 
