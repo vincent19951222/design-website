@@ -338,9 +338,11 @@ test('home desktop mobile stickers at 390x844', async ({ page }) => {
 
 test('home exit at 25 percent on 1440x900', async ({ page }) => {
   await openVisualHome(page, { width: 1440, height: 900 });
+  await expect.poll(() => page.evaluate(() => Boolean(window.__homeApp))).toBe(true);
   await enterVisualZoom(page);
   await page.locator('[data-desktop-icon="learning-notes"]').dblclick();
   await page.evaluate(() => window.__homeApp.seekExit(0.25));
+  await page.waitForTimeout(100);
   await expect(page).toHaveScreenshot('home-exit-25-1440x900.png', {
     animations: 'disabled',
     maxDiffPixels: 100,
