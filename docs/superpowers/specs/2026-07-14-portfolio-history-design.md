@@ -47,6 +47,18 @@
 
 本规格采用方案 A。用户已授权在无需中间确认时使用推荐方案，本选择视为预批准。
 
+### 公开 Hero 参考的刷新决策
+
+2026-07-15 的实施前审计确认，公开 `hero-playground.html` 并不是一个离散 variant switch：它在同一长页中同时展示 A–E 五个方向，通过页内锚点导航，并包含滚动缩小的大字 Hero、hover 翻转名片和终端打字序列。初始 DOM 没有用于切换方案的按钮或表单控件。
+
+针对这一事实有三种解释：
+
+1. **事实参考，保持本地四变体合同（采用）**：记录公开页的五方向结构、色彩、字阶和动态关系，但本地产品仍实现 `editorial`、`index`、`signal`、`quiet` 四个可访问离散变体。
+2. **完整恢复公开五方向长页（不采用）**：复制同时展示的五段信息架构以及滚动、翻转和打字能力。该方案会扩大产品、测试和视觉范围，并偏离已批准的 route registry 交互声明。
+3. **完全忽略公开 Hero 参考（不采用）**：只使用规格中的原创 fallback。该方案会丢失已经完成的事实审计价值。
+
+用户已明确批准方案 1。公开页只提供视觉关系和信息结构证据，不改变本地四变体数据合同、variant switch 交互、九张视觉基线或 19-entry 构建目标。
+
 ## 4. 范围
 
 ### 4.1 包含
@@ -69,6 +81,8 @@
 - Stage 5 Router、跨页面转场叙事或页面状态恢复。
 - Hero 自由文本编辑、颜色选择器、字体上传、拖拽布局、导出、分享链接或持久化。
 - URL query/hash 驱动的 Hero 变体状态。
+- 公开 Hero 参考的 A–E 五段长页信息架构和页内锚点导航。
+- 滚动缩小 Hero、hover 翻转名片、终端打字或其他参考页动态复刻。
 - CMS、后台、数据库、登录、同步或分析。
 - 新的 Home、OS、Works、Article、Dashboard、Knowledge Network、Design Showcase 或 Infinite Canvas 能力。
 - 修改已完成特殊页面组的产品模块。
@@ -90,7 +104,7 @@ https://hiesther.me/hero-playground.html
 - 页面可达性和最终 URL。
 - Header、Hero、主体区块和页尾的纵向顺序。
 - V1 与 V2 的网格、留白、字阶、色彩、边框和装饰差异。
-- Hero playground 的控件数量、控件语义、默认状态和切换后变化。
+- Hero playground 的方向数量、页内导航、同时展示结构、交互触发方式和初始 DOM 控件数量。
 - 移动端重排、折行、overflow 和交互目标尺寸。
 - 页面是否依赖图片、视频、第三方字体或远程脚本。
 
@@ -106,7 +120,7 @@ docs/learning/history-reference-audit.md
 .superpowers/reference/stage-four-history/
 ```
 
-不得把参考站的个人内容或资产复制到产品代码。Reference audit 只决定视觉关系和交互规模。若公开入口不可访问，则使用本规格第 8–10 节定义的原创 fallback 方向，不阻塞实施。若参考站展示的核心交互不止 variant switch，或需要新的产品能力才能合理恢复，则停止并请求 `needs-refresh`，不得自行扩展范围。
+不得把参考站的个人内容或资产复制到产品代码。Reference audit 只决定视觉关系和信息结构，不授权恢复公开页的个人内容或额外产品能力。已知 Hero 参考包含五个同时展示的方向、页内锚点、滚动缩小、hover 翻转和终端打字；这些已记录事实按本规格第 3 节的批准解释处理，不再触发 `needs-refresh`。若重新审计发现除此清单之外、会实质改变本地四变体合同的新核心能力，或三个 route identity 与现有 registry 不一致，则停止并请求 `needs-refresh`。若公开入口不可访问，则使用本规格第 8–10 节定义的原创 fallback 方向，不阻塞实施。
 
 ## 6. 架构
 
@@ -285,6 +299,8 @@ Closing system message + group navigation
 静态页面不模拟终端输入、窗口拖拽或 Dashboard 状态。
 
 ### 10.3 Hero Type Playground：四种离散排版变体
+
+本地四个 variant ID 不是公开参考 A–E 的一一复制。它们从公开页提取“方向差异应明显、排版关系可比较”的原则，以一个固定 live stage 和真实按钮组提供更紧凑、可访问、可测试的原创解释。公开页的长滚动、翻转和终端序列不进入 renderer 或状态模型。
 
 结构：
 
@@ -476,6 +492,7 @@ hero-playground-editorial-390x844.png
 - 三个 history route 都有真实静态入口并可独立打开。
 - V1 与 V2 视觉方向明显不同，同时共享一致的返回和组内导航体验。
 - Hero playground 恰好提供四个批准变体，点击和键盘合同全部通过。
+- Hero 页面不包含公开参考的五段长页、页内方案锚点、滚动缩放、翻转卡片或终端打字能力。
 - 没有自由编辑、持久化、URL 状态、通用 renderer 或 Stage 5 Router。
 - 三个页面在 1440×900、1280×720 和 390×844 无横向 overflow。
 - 九张视觉基线通过并完成人工审查。
