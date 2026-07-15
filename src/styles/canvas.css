@@ -890,7 +890,7 @@ input:focus-visible {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 400px) {
   .canvas-app {
     min-width: 0;
     grid-template-columns: minmax(0, 1fr);
