@@ -58,7 +58,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 4 | `S4-B4` | `S4-B3` | `integrated` | approved | approved | `feature/portfolio-dashboards` | recorded | preserve evidence and evaluate S4-B5A |
 | 5 | `S4-B5A` | `S4-B4` | `integrated` | approved | approved | `feature/portfolio-knowledge-network` | recorded | preserve evidence and evaluate S4-B5B |
 | 6 | `S4-B5B` | `S4-B5A` | `integrated` | approved | approved | `feature/portfolio-design-showcase` | recorded | preserve evidence and evaluate S4-B5C |
-| 7 | `S4-B5C` | `S4-B5B` | `needs-refresh` | needs-refresh | needs-refresh | `feature/portfolio-history` | not-recorded | explicitly authorize and review the two expected Works baseline updates, refresh the Spec and Plan, then obtain approval before relaunch |
+| 7 | `S4-B5C` | `S4-B5B` | `needs-refresh` | needs-approval | needs-approval | `feature/portfolio-history` | not-recorded | approve refreshed Spec `dd989e7` and Plan `22eb0ab`, then run the resume freshness and launch gate |
 | 8 | `S4-B6` | `S4-B5C` | `plan-approved` | approved | approved | `feature/portfolio-finalization` | not-recorded | wait for S4-B5C integration, then run freshness and launch gate |
 
 ## Detailed Registry
@@ -248,13 +248,13 @@ docs/superpowers/plans/2026-07-14-portfolio-design-showcase-verification.md
 ```text
 status: needs-refresh
 dependsOn: S4-B5B
-scopeSummary: implement both historical interface routes and the Hero playground with isolated CSS, approved variant switching, responsive behavior, and visual baselines
+scopeSummary: implement both historical interface routes and the Hero playground with isolated CSS, approved variant switching, responsive behavior, nine new History baselines, and the two required Works baseline refreshes
 specPath: docs/superpowers/specs/2026-07-14-portfolio-history-design.md
-specCommit: bf7f601cd99fcc8472c457fafdef8c9702f1626e
-specApproval: needs-refresh
+specCommit: dd989e7a59b6293a12c2ae2aae5e1629c9e61f86
+specApproval: needs-approval
 planPath: docs/superpowers/plans/2026-07-14-portfolio-history.md
-planCommit: 851fb023e359875005717907ec7a10ba5fd3adc3
-planApproval: needs-refresh
+planCommit: 22eb0ab9596fbc00aad018f43ce99b9dc1bf2fa3
+planApproval: needs-approval
 implementationBranch: feature/portfolio-history
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-history
 baseCommit: abc783d40728d43ff1c25a3fe9ba335351d5478f
@@ -264,7 +264,7 @@ verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: refresh the Spec and Plan to authorize review and replacement of only `works-390x844-chromium-win32.png` and `works-item-focus-1440x900-chromium-win32.png`, whose stable diffs are limited to the three approved history items changing from placeholder to real links; obtain explicit approval before resuming Task 9
+nextAction: obtain explicit user approval for refreshed Spec dd989e7 and Plan 22eb0ab; then run the resume freshness and launch gate, import only those approved documents into the clean child, execute Task 8A, and resume Task 9
 ```
 
 Expected document slugs:
@@ -965,6 +965,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-15 | `S4-B5C` | refreshed `needs-refresh` → `plan-approved` | user explicitly approved refreshed Spec `bf7f601` and Plan `851fb02`; the reference-only Hero interpretation, four-variant contract, clean-child reuse gate, TDD tasks, visual matrix, build count, and exclusions are authoritative | rerun freshness and launch gate; do not fast-forward or implement in the child before a new Monitor launch commit |
 | 2026-07-15 | `S4-B5C` | refreshed `plan-approved` → `in-progress` | freshness passed at integration head `abc783d40728d43ff1c25a3fe9ba335351d5478f`; inventory and rule mirror passed; refreshed Spec/Plan blobs matched `bf7f601` and `851fb02`; B5B Verification retained 31 files / 202 Unit, 238 E2E, 102 visual, and sixteen build entries; three history route identities remained `not-started + no-baseline`, Works order and Vite/package contracts matched, no other managed row was active, and the registered child was clean at old launch `9b8b7da0aa49ab2599c5dbf389afaa65c060201f` with only the three refreshed documents ahead | launch recorded; fast-forward the registered child to this launch commit and execute only S4-B5C with Inline Execution |
 | 2026-07-15 | `S4-B5C` | refreshed `in-progress` → `needs-refresh` during final Visual gate | child completed Tasks 1–8 through `eed6af6a256f5a735d864d11d13ba0ae220e257d`; inventory passed; 32 files / 211 Unit passed; the first 261-E2E run had two existing timeouts, both isolated reruns passed, and the unchanged complete rerun passed 261/261; Canvas performance passed at 8273.2ms with childList 0 and long task 0ms; all nine new History visuals passed; complete Visual reached 108/111, the existing Knowledge Network failure passed in isolation, while `works-390x844` and `works-item-focus-1440x900` failed identically in isolation with 4,231 changed pixels limited to the three history items changing from placeholder styling and `筹备中` to active styling and `Open` | approved Plan authorizes nine new History baselines but does not authorize modifying these two existing Works snapshots; Task 9 stopped before rule changes, Verification, build, or baseline updates; child worktree restored clean; refresh and explicitly approve this two-file visual-baseline scope before resuming |
+| 2026-07-15 | `S4-B5C` | refreshed `needs-refresh` documents ready | refreshed Spec `dd989e7a59b6293a12c2ae2aae5e1629c9e61f86` authorizes only the two named Works snapshots and forbids Home visual logic, threshold, coverage, product, or other baseline changes; refreshed Plan `22eb0ab9596fbc00aad018f43ce99b9dc1bf2fa3` preserves completed Tasks 1–8 at `eed6af6`, adds a conflict-stopping two-document cherry-pick resume gate and Task 8A with exact 4,231-pixel reproduction, two-file update, visual review, 2/2 focused gate, 111/111 complete Visual, and task-level commit; Task 9 remains otherwise unchanged | pause for explicit approval of Spec `dd989e7` and Plan `22eb0ab`; no child cherry-pick, baseline update, Verification, integration, or S4-B6 work is permitted before approval |
 
 ## Monitor Completion Gate
 
