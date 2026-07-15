@@ -109,3 +109,45 @@ test('tells the Design Skill Story in the approved four-stage order', async ({ p
   await expect(page.locator('[data-story-next="components-preview"]')).toHaveAttribute('href','/design-system/components-preview.html');
   await expect(page.locator('[data-story-next="readme-cards"]')).toHaveAttribute('href','/design-system/readme-cards.html');
 });
+
+for (const viewport of [
+  { name: '1440x900', width: 1440, height: 900 },
+  { name: '1280x720', width: 1280, height: 720 },
+  { name: '390x844', width: 390, height: 844 },
+]) {
+  for (const [, path] of routes) {
+    test(`keeps ${path} usable at ${viewport.name}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(path);
+      const overflow = await page.evaluate(() => ({
+        document: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        body: document.body.scrollWidth - document.body.clientWidth,
+      }));
+      expect(overflow.document).toBeLessThanOrEqual(0);
+      expect(overflow.body).toBeLessThanOrEqual(0);
+      const targetHeights = await page.locator('[data-back-to-works]:visible, [data-demo-link]:visible, [data-story-next]:visible, [data-showcase-group-nav] a:visible, button:visible').evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().height));
+      expect(Math.min(...targetHeights)).toBeGreaterThanOrEqual(40);
+    });
+  }
+}
+
+test('keeps core interactions usable with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/design-system/components-preview.html');
+  await page.locator('[data-control-value="ink"]').click();
+  await expect(page.locator('[data-component-stage]')).toHaveAttribute('data-preview-theme', 'ink');
+  await page.goto('/design-system/readme-cards.html');
+  await page.locator('[data-control-value="focus"]').click();
+  await expect(page.locator('[data-readme-card]').first()).toHaveAttribute('data-preview-state', 'focus');
+});
+
+test('reports zero page and console errors across Showcase routes', async ({ page }) => {
+  const pageErrors = [];
+  const consoleErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+  for (const [, path] of routes) await page.goto(path);
+  expect(pageErrors).toEqual([]);
+  expect(consoleErrors).toEqual([]);
+});

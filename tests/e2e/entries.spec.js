@@ -41,3 +41,16 @@ test('keeps the knowledge network available at its standalone entry', async ({ p
   await expect(page).toHaveTitle('Knowledge Library Network — Learning Portfolio');
   await expect(page.locator('[data-network-experience]')).toBeVisible();
 });
+
+for (const [title, path] of [
+  ['Learning Design System', '/design-system/'],
+  ['Components Preview', '/design-system/components-preview.html'],
+  ['ReadMe Cards', '/design-system/readme-cards.html'],
+  ['Design Skill Story', '/design-system/design-skill-story.html'],
+]) {
+  test(`keeps ${title} available at its static entry`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+    await expect(page.getByTestId('design-showcase-page')).toBeVisible();
+  });
+}

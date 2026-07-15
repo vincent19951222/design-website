@@ -63,6 +63,17 @@ test('opens the implemented knowledge network from Works and returns', async ({ 
   await expect(page.getByTestId('works-page')).toBeVisible();
 });
 
+test('opens the Learning Design System from Works', async ({ page }) => {
+  await page.goto('/works.html');
+  const item = page.locator('[data-work-item="design-system"]');
+  await expect(item).toContainText('Learning Design System');
+  await expect(item).toHaveAttribute('href', '/design-system/');
+  await expect(page.locator('[data-work-item="components"]')).toHaveCount(0);
+  await item.click();
+  await expect(page).toHaveURL(/\/design-system\/$/);
+  await expect(page.getByTestId('design-showcase-page')).toBeVisible();
+});
+
 test('mounts the same Works module at /#works', async ({ page }) => {
   await page.goto('/#works');
   await expect(page.getByTestId('works-page')).toBeVisible();
