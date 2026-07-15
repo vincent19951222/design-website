@@ -11,13 +11,14 @@
 ## Global Constraints
 
 - Execute only after the Stage 4 Monitor records `S4-B5B` as `integrated`, its post-merge gate as passed, and `currentCursor: S4-B5C`.
-- Create `feature/portfolio-history` at `E:\Projects\design-website\.worktrees\portfolio-history` from the literal Monitor launch commit on the then-current `feature/works-portfolio`.
-- Use `docs/superpowers/specs/2026-07-14-portfolio-history-design.md` at commit `26c4a17` as the batch authority.
+- Reuse the registered clean `feature/portfolio-history` worktree at `E:\Projects\design-website\.worktrees\portfolio-history`; it was paused at launch commit `9b8b7da0aa49ab2599c5dbf389afaa65c060201f` and may only be fast-forwarded after the Monitor records a refreshed launch.
+- Use `docs/superpowers/specs/2026-07-14-portfolio-history-design.md` at commit `bf7f601cd99fcc8472c457fafdef8c9702f1626e` as the batch authority.
 - Keep `docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md` unchanged inside the child branch; the integration Monitor owns status transitions.
 - If the S4-B5B post-merge route registry, Works data, Vite inputs, test commands, rule files, or visual conventions materially differ from this Plan, stop and refresh the Spec and Plan before product changes.
 - Implement and visually approve in this order: Interface Archive V1, Interface Archive V2, Hero Type Playground.
 - Keep `src/history-pages/**` isolated; do not create a universal renderer, client router, global store, persistence layer, arbitrary HTML content system, or runtime reference loader.
 - Hero Playground exposes exactly `editorial`, `index`, `signal`, and `quiet`; initial state is always `editorial` and refresh discards the current choice.
+- Treat the public Hero page's five simultaneous A–E directions, anchor navigation, scroll-shrinking title, hover-flip card, and terminal-typing sequence as factual visual and information-structure references only; do not implement those capabilities.
 - Commit only original generic learning content and CSS-generated decoration; do not commit public reference screenshots, copied personal content, third-party brand assets, or remote runtime dependencies.
 - Do not modify `src/home/**`, `src/canvas/**`, `src/content/**`, `src/dashboards/**`, `src/knowledge-network/**`, `src/design-showcase/**`, `src/styles/canvas.css`, or `src/portfolio/reference-loader.js`.
 - Do not implement S4-B6, Stage 5 routing, cross-page transitions, Hero text editing, color/font pickers, drag layout, export, sharing, URL state, or storage.
@@ -43,12 +44,20 @@ Select-String -Path $monitor -Pattern '^currentManagedUnit: S4-B5C$'
 Select-String -Path $monitor -Pattern '^status: in-progress$'
 Select-String -Path $monitor -Pattern '^dependsOn: S4-B5B$'
 Select-String -Path $monitor -Pattern '^baseCommit: [0-9a-f]{7,40}$'
+$launchCommit = git rev-parse HEAD
+$launchLine = (git rev-list --parents -n 1 $launchCommit).Trim().Split(' ', [System.StringSplitOptions]::RemoveEmptyEntries)
+if ($launchLine.Count -ne 2) { throw 'S4-B5C launch commit must have exactly one parent' }
+$b5cStart = (Select-String -Path $monitor -Pattern '^### S4-B5C').LineNumber
+$recordedBase = (((Get-Content $monitor | Select-Object -Skip $b5cStart | Select-String '^baseCommit:' | Select-Object -First 1).Line -split ':', 2)[1]).Trim()
+if ($launchLine[1] -ne $recordedBase) { throw "Launch parent $($launchLine[1]) does not match Monitor base $recordedBase" }
+$launchPaths = @(git diff --name-only $recordedBase $launchCommit)
+if ($launchPaths.Count -ne 1 -or $launchPaths[0] -ne $monitor) { throw "Unexpected launch diff: $($launchPaths -join ', ')" }
 $claude = (Get-FileHash CLAUDE.md -Algorithm SHA256).Hash
 $agents = (Get-FileHash AGENTS.md -Algorithm SHA256).Hash
 if ($claude -ne $agents) { throw 'CLAUDE.md and AGENTS.md differ before S4-B5C' }
 ```
 
-Expected: current branch is `feature/portfolio-history`, the worktree has no changes, the Monitor owns S4-B5C as the only in-progress unit, S4-B5B is integrated, and the rule hashes match.
+Expected: current branch is `feature/portfolio-history`, the worktree has no changes, the refreshed launch commit has one parent equal to the Monitor base and changes only the Monitor, the Monitor owns S4-B5C as the only in-progress unit, S4-B5B is integrated, and the rule hashes match.
 
 - [ ] **Step 2: Run the inherited S4-B5B gate**
 
@@ -56,7 +65,7 @@ Expected: current branch is `feature/portfolio-history`, the worktree has no cha
 npm.cmd install --package-lock=false
 npm.cmd run portfolio:inventory:check
 npm.cmd test
-npx.cmd playwright test tests/e2e --grep-invert @performance --workers=4
+npx.cmd playwright test tests/e2e --grep-invert '@performance' --workers=4
 npx.cmd playwright test tests/e2e/performance.spec.js --workers=1
 npm.cmd run test:visual
 npm.cmd run build
@@ -83,7 +92,7 @@ Expected: exactly `interface-archive-v1`, `interface-archive-v2`, and `hero-type
 **Interfaces:**
 
 - Consumes: the public V1, V2, and Hero Playground routes plus the approved fallback direction in the Spec.
-- Produces: committed evidence that the three references remain within the approved static-history and variant-switch scope.
+- Produces: committed evidence for the two static-history references and the approved reference-only interpretation of the public Hero page.
 
 - [ ] **Step 1: Capture structural evidence without committing source assets**
 
@@ -95,13 +104,13 @@ https://hiesther.me/website-ver2.html
 https://hiesther.me/hero-playground.html
 ```
 
-For each route record HTTP result, final URL, section order, grid, type hierarchy, color relationships, controls, default state, changed state, mobile rearrangement, touch-target pattern, overflow, and runtime dependencies. Store temporary screenshots only under:
+For V1 and V2 record HTTP result, final URL, section order, grid, type hierarchy, color relationships, controls, mobile rearrangement, touch-target pattern, overflow, and runtime dependencies. For Hero record the five A–E directions, page anchors, simultaneous section order, the scroll-shrinking title, hover-flip card, terminal-typing sequence, initial DOM controls, mobile rearrangement, overflow, and runtime dependencies. Store temporary screenshots only under:
 
 ```text
 .superpowers/reference/stage-four-history/
 ```
 
-Expected: the evidence either confirms the approved scope or records that a route is unavailable. If the Hero page exposes a material capability beyond a discrete variant switch, stop and have the Monitor mark S4-B5C `needs-refresh`.
+Expected: the evidence confirms the refreshed Spec's reference-only interpretation or records that a route is unavailable. The known five-direction, anchor, scroll, flip, and typing behaviors do not trigger another refresh. Stop and have the Monitor mark S4-B5C `needs-refresh` only if the route identities change or Hero exposes an additional core capability outside that approved known list which would materially change the local four-variant contract.
 
 - [ ] **Step 2: Write the audit document**
 
@@ -133,8 +142,8 @@ Create `docs/learning/history-reference-audit.md` with exactly these sections:
 ## Hero Type Playground
 
 ### Availability
-### Default state
-### Variant controls and changed state
+### Direction count and page navigation
+### Simultaneous compositions and dynamic behaviors
 ### Desktop composition
 ### Mobile composition
 ### Approved local interpretation
@@ -1475,7 +1484,7 @@ Expected: the two hashes are identical and only the authoritative rule change pl
 ```powershell
 npm.cmd run portfolio:inventory:check
 npm.cmd test
-npx.cmd playwright test tests/e2e --grep-invert @performance --workers=4
+npx.cmd playwright test tests/e2e --grep-invert '@performance' --workers=4
 npx.cmd playwright test tests/e2e/performance.spec.js --workers=1
 npm.cmd run test:visual
 npm.cmd run build
@@ -1499,11 +1508,12 @@ $base = $baseLine.Line.Split(':',2)[1].Trim()
 git diff --name-only "$base...HEAD"
 git diff --name-only "$base...HEAD" | Select-String '^(src/(home|canvas|content|dashboards|knowledge-network|design-showcase)/|src/styles/canvas\.css$|src/portfolio/reference-loader\.js$|docs/superpowers/plans/2026-07-14-stage-four-execution-monitor\.md$)'
 rg -n "localStorage|sessionStorage|indexedDB|document\.cookie|contenteditable|download=|URLSearchParams|setInterval|requestAnimationFrame" src/history-pages
+rg -n 'addEventListener.*scroll|scrollY|rotateY|typewriter|terminal|href=.*#[A-E]' src/history-pages hero-type-playground.html
 rg -n "Esther|hiesther|logo|avatar|portrait" src/history-pages interface-archive-v1.html interface-archive-v2.html hero-type-playground.html
 npm.cmd run portfolio:inventory:check
 ```
 
-Expected: changed paths are limited to the approved history module, three HTML entries, tests, Vite, registry/Works if necessary, generated inventory, audit, rule files, and Verification. Both forbidden-path and forbidden-capability scans return no matches. `hiesther.me` may appear only in the committed reference audit source URLs, not product files.
+Expected: changed paths are limited to the approved history module, three HTML entries, tests, Vite, registry/Works if necessary, generated inventory, audit, rule files, and Verification. The forbidden-path and forbidden-capability scans return no matches, including no public Hero scroll, flip, terminal, or A–E anchor recreation. `hiesther.me` may appear only in the committed reference audit source URLs, not product files.
 
 - [ ] **Step 5: Write the Verification document from observed evidence**
 
@@ -1577,7 +1587,7 @@ git status --short --branch
 git log -12 --oneline --decorate
 npm.cmd run portfolio:inventory:check
 npm.cmd test
-npx.cmd playwright test tests/e2e --grep-invert @performance --workers=4
+npx.cmd playwright test tests/e2e --grep-invert '@performance' --workers=4
 npx.cmd playwright test tests/e2e/performance.spec.js --workers=1
 npm.cmd run test:visual
 npm.cmd run build
