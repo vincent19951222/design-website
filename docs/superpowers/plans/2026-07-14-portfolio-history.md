@@ -11,8 +11,8 @@
 ## Global Constraints
 
 - Execute only after the Stage 4 Monitor records `S4-B5B` as `integrated`, its post-merge gate as passed, and `currentCursor: S4-B5C`.
-- Reuse the registered clean `feature/portfolio-history` worktree at `E:\Projects\design-website\.worktrees\portfolio-history`; it was paused at launch commit `9b8b7da0aa49ab2599c5dbf389afaa65c060201f` and may only be fast-forwarded after the Monitor records a refreshed launch.
-- Use `docs/superpowers/specs/2026-07-14-portfolio-history-design.md` at commit `bf7f601cd99fcc8472c457fafdef8c9702f1626e` as the batch authority.
+- Reuse the registered clean `feature/portfolio-history` worktree at `E:\Projects\design-website\.worktrees\portfolio-history`; Tasks 1–8 are complete at `eed6af6a256f5a735d864d11d13ba0ae220e257d`. Do not rerun or rewrite those task commits.
+- Use `docs/superpowers/specs/2026-07-14-portfolio-history-design.md` at commit `dd989e7a59b6293a12c2ae2aae5e1629c9e61f86` as the batch authority.
 - Keep `docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md` unchanged inside the child branch; the integration Monitor owns status transitions.
 - If the S4-B5B post-merge route registry, Works data, Vite inputs, test commands, rule files, or visual conventions materially differ from this Plan, stop and refresh the Spec and Plan before product changes.
 - Implement and visually approve in this order: Interface Archive V1, Interface Archive V2, Hero Type Playground.
@@ -24,7 +24,8 @@
 - Do not implement S4-B6, Stage 5 routing, cross-page transitions, Hero text editing, color/font pickers, drag layout, export, sharing, URL state, or storage.
 - Every product task starts with a failing test, implements the minimum approved behavior, runs related tests, reviews the diff, and creates a task-level commit.
 - Primary viewports are 1440×900, 1280×720, and 390×844. Document and body horizontal overflow must be zero, visible interactive targets at least 44px high, and reduced-motion operation complete.
-- Approve nine new Windows Chromium baselines: two for V1, two for V2, four desktop Hero variants, and one mobile default Hero.
+- Preserve the nine approved new Windows Chromium History baselines: two for V1, two for V2, four desktop Hero variants, and one mobile default Hero. Refresh exactly two existing Works baselines—`works-390x844-chromium-win32.png` and `works-item-focus-1440x900-chromium-win32.png`—only for the three history items changing from placeholder to active-link presentation.
+- Do not modify `tests/visual/home.visual.spec.js`, screenshot thresholds, test coverage, Works product code, or any baseline other than those two named Works PNGs. The complete Visual target is 111/111.
 - The finished build has nineteen HTML inputs: the S4-B5B sixteen-entry baseline plus three history entries. If the Monitor records a different passing S4-B5B count, refresh this literal expectation before implementation.
 - `CLAUDE.md` is authoritative. Never edit `AGENTS.md` directly; regenerate it only with `scripts/sync-agent-rules.ps1` in the final task.
 - Do not merge the child branch. The Monitor performs the verified non-fast-forward merge and post-merge gate.
@@ -1443,6 +1444,107 @@ Expected: the visual spec, nine reviewed snapshots, and only review-driven histo
 
 ---
 
+### Task 8A: Refresh the two Works baselines affected by route activation
+
+**Files:**
+
+- Modify: `tests/visual/home.visual.spec.js-snapshots/works-390x844-chromium-win32.png`
+- Modify: `tests/visual/home.visual.spec.js-snapshots/works-item-focus-1440x900-chromium-win32.png`
+- Must not modify: `tests/visual/home.visual.spec.js`, `src/works/**`, visual thresholds, or any other snapshot.
+
+**Interfaces:**
+
+- Consumes: Task 6's three `implemented + matched` history routes and the existing Works resolver.
+- Produces: two reviewed Works snapshots whose only material change is the three history rows becoming active links with `Open` status.
+
+- [ ] **Step 1: Verify the approved resume topology and import only the refreshed documents**
+
+Run from `E:\Projects\design-website\.worktrees\portfolio-history` after the Monitor records the refreshed approval and launch:
+
+```powershell
+$integration = 'feature/works-portfolio'
+$monitorPath = 'docs/superpowers/plans/2026-07-14-stage-four-execution-monitor.md'
+$specPath = 'docs/superpowers/specs/2026-07-14-portfolio-history-design.md'
+$planPath = 'docs/superpowers/plans/2026-07-14-portfolio-history.md'
+git status --short --branch
+if ((git rev-parse HEAD) -ne 'eed6af6a256f5a735d864d11d13ba0ae220e257d') { throw 'Unexpected S4-B5C resume head' }
+if (git status --porcelain) { throw 'S4-B5C child must be clean before resume' }
+$monitor = git show "$integration`:$monitorPath"
+if (-not ($monitor | Select-String '^monitorState: executing-child$')) { throw 'Monitor has not relaunched S4-B5C' }
+if (-not ($monitor | Select-String '^currentCursor: S4-B5C$')) { throw 'Monitor cursor is not S4-B5C' }
+if (-not ($monitor | Select-String '^currentManagedUnit: S4-B5C$')) { throw 'Monitor does not own S4-B5C' }
+$b5cStart = ($monitor | Select-String '^### S4-B5C ').LineNumber
+$b5cEnd = ($monitor | Select-String '^### S4-B6 ').LineNumber
+$b5c = $monitor[($b5cStart - 1)..($b5cEnd - 2)]
+$specCommit = (($b5c | Select-String '^specCommit: [0-9a-f]{40}$').Line -split ':', 2)[1].Trim()
+$planCommit = (($b5c | Select-String '^planCommit: [0-9a-f]{40}$').Line -split ':', 2)[1].Trim()
+if ($specCommit -ne 'dd989e7a59b6293a12c2ae2aae5e1629c9e61f86') { throw "Unexpected refreshed Spec commit $specCommit" }
+if ((git diff-tree --no-commit-id --name-only -r $specCommit) -ne $specPath) { throw 'Refreshed Spec commit changed an unexpected path' }
+if ((git diff-tree --no-commit-id --name-only -r $planCommit) -ne $planPath) { throw 'Refreshed Plan commit changed an unexpected path' }
+git cherry-pick $specCommit $planCommit
+```
+
+Expected: the clean child remains based on completed Task 8, the integration Monitor is the sole executing owner, and cherry-pick adds only the approved refreshed Spec and Plan as two documentation commits. A conflict stops execution and must be reported.
+
+- [ ] **Step 2: Reproduce the two stale Works snapshots without updating**
+
+```powershell
+npx.cmd playwright test tests/visual/home.visual.spec.js --grep "Works portfolio at 390x844|Works implemented item focus state at 1440x900" --workers=1
+```
+
+Expected: exactly two tests fail. Each reports 4,231 changed pixels; the received images show only `Interface Archive V1`, `Interface Archive V2`, and `Hero Type Playground` changing from gray placeholder styling and `筹备中` to active styling and `Open`. Any different count or changed region stops execution.
+
+- [ ] **Step 3: Generate only the two authorized candidate baselines**
+
+```powershell
+npx.cmd playwright test tests/visual/home.visual.spec.js --grep "Works portfolio at 390x844|Works implemented item focus state at 1440x900" --update-snapshots --workers=1
+$expected = @(
+  'tests/visual/home.visual.spec.js-snapshots/works-390x844-chromium-win32.png',
+  'tests/visual/home.visual.spec.js-snapshots/works-item-focus-1440x900-chromium-win32.png'
+)
+$changed = @(git status --short | ForEach-Object { $_.Substring(3) })
+if (Compare-Object $expected $changed) { throw "Unexpected baseline changes: $($changed -join ', ')" }
+```
+
+Expected: both update-mode tests pass and exactly the two named PNGs are modified.
+
+- [ ] **Step 4: Review both Works baselines**
+
+Open both PNGs and confirm:
+
+- The overall Works composition, dimensions, typography, cards, focus state, and all non-history items are unchanged.
+- Only the three history rows use the existing active-link icon, text color, and `Open` status treatment.
+- The mobile full-page screenshot has no clipping, overlap, horizontal overflow, fallback font, or debug artifact.
+- The desktop focus remains on `Infinite Canvas Lab`; the activated history rows do not receive accidental focus styling.
+
+If any condition fails, do not update product code or broaden the snapshot list; stop and report the mismatch.
+
+- [ ] **Step 5: Verify focused and complete Visual gates**
+
+```powershell
+npx.cmd playwright test tests/visual/home.visual.spec.js --grep "Works portfolio at 390x844|Works implemented item focus state at 1440x900" --workers=1
+npm.cmd run test:visual
+```
+
+Expected: focused Works Visual passes 2/2 and the complete Windows Chromium Visual suite passes 111/111 without changing any additional files.
+
+- [ ] **Step 6: Review and commit only the refreshed Works baselines**
+
+```powershell
+git diff --check
+git status --short
+git diff --numstat -- tests/visual/home.visual.spec.js-snapshots
+git diff --quiet -- tests/visual/home.visual.spec.js
+if ($LASTEXITCODE -ne 0) { throw 'Home visual test logic changed' }
+git add tests/visual/home.visual.spec.js-snapshots/works-390x844-chromium-win32.png tests/visual/home.visual.spec.js-snapshots/works-item-focus-1440x900-chromium-win32.png
+git diff --cached --name-only
+git commit -m "test: refresh activated history works visuals"
+```
+
+Expected: the commit contains exactly two binary snapshot replacements and no test, product, threshold, or coverage changes.
+
+---
+
 ### Task 9: Run full verification, synchronize rules, and create handoff evidence
 
 **Files:**
@@ -1492,7 +1594,7 @@ $htmlCount = (Get-ChildItem -Recurse dist -Filter *.html).Count
 if ($htmlCount -ne 19) { throw "Expected 19 built HTML entries, found $htmlCount" }
 ```
 
-Expected: inventory passes; all Unit, non-performance E2E, one Canvas performance test, and all visual tests pass; build succeeds with 19 HTML entries. Record the literal file/test counts and duration from each command.
+Expected: inventory passes; all Unit, non-performance E2E, one Canvas performance test, and all 111 visual tests pass; build succeeds with 19 HTML entries. Record the literal file/test counts and duration from each command.
 
 - [ ] **Step 4: Run scope and content audits**
 
@@ -1553,7 +1655,7 @@ The document must state:
 - All three route IDs, local routes, and `implemented + matched` status.
 - The four Hero variant IDs and keyboard behavior tested.
 - 1440×900, 1280×720, and 390×844 overflow and target-size results.
-- The names of all nine approved snapshots.
+- The names of all nine new approved History snapshots and both refreshed Works snapshots.
 - Literal Unit file/test totals, non-performance E2E total, performance total, visual total, build entry total, and command exit results.
 - Forbidden-path and forbidden-capability scan results.
 - Matching SHA-256 hashes for `CLAUDE.md` and `AGENTS.md`.
@@ -1606,7 +1708,7 @@ Expected: all commands pass at the committed child HEAD, rule hashes match, 19 H
 - [ ] V1 and V2 remain static, visually distinct, and free of false controls.
 - [ ] Hero exposes exactly four approved variants with click, Arrow, Home, End, focus, reduced-motion, and refresh behavior verified.
 - [ ] Three history routes are `implemented + matched`; Works links and generated inventory agree.
-- [ ] Nine Windows Chromium baselines were reviewed and approved.
+- [ ] Nine new History Windows Chromium baselines were reviewed and approved; exactly two existing Works baselines were refreshed for the approved history-link activation.
 - [ ] 1440×900, 1280×720, and 390×844 are overflow-free and controls meet the 44px target.
 - [ ] Infinite Canvas, Home, Works, articles, dashboards, knowledge network, and design showcase regressions pass.
 - [ ] Build contains 19 HTML entries.
