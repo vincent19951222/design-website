@@ -32,10 +32,10 @@
 ## Monitor Status
 
 ```text
-monitorState: planning-next-child
+monitorState: executing-child
 currentCursor: S4-B5B
-currentManagedUnit: none
-nextManagedUnit: S4-B5B
+currentManagedUnit: S4-B5B
+nextManagedUnit: S4-B5C
 integrationBranch: feature/works-portfolio
 integrationWorktree: E:\Projects\design-website\.worktrees\works-portfolio
 stageFiveRegistered: false
@@ -57,7 +57,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 3 | `S4-B3` | `S4-B2` | `integrated` | approved | approved | `feature/portfolio-articles` | recorded | preserve evidence and evaluate S4-B4 |
 | 4 | `S4-B4` | `S4-B3` | `integrated` | approved | approved | `feature/portfolio-dashboards` | recorded | preserve evidence and evaluate S4-B5A |
 | 5 | `S4-B5A` | `S4-B4` | `integrated` | approved | approved | `feature/portfolio-knowledge-network` | recorded | preserve evidence and evaluate S4-B5B |
-| 6 | `S4-B5B` | `S4-B5A` | `plan-approved` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | rerun freshness and launch gate from the twice-stabilized integration base |
+| 6 | `S4-B5B` | `S4-B5A` | `in-progress` | approved | approved | `feature/portfolio-design-showcase` | not-recorded | execute the twice-refreshed child Plan with Inline Execution |
 | 7 | `S4-B5C` | `S4-B5B` | `plan-approved` | approved | approved | `feature/portfolio-history` | not-recorded | wait for S4-B5B integration, then run freshness and launch gate |
 | 8 | `S4-B6` | `S4-B5C` | `plan-approved` | approved | approved | `feature/portfolio-finalization` | not-recorded | wait for S4-B5C integration, then run freshness and launch gate |
 
@@ -214,7 +214,7 @@ docs/superpowers/plans/2026-07-14-portfolio-knowledge-network-verification.md
 ### S4-B5B — Design System Showcase
 
 ```text
-status: plan-approved
+status: in-progress
 dependsOn: S4-B5A
 scopeSummary: implement the design-system route group, component preview, ReadMe cards, design story, approved switches, responsive behavior, and per-demo visual baselines
 specPath: docs/superpowers/specs/2026-07-14-portfolio-design-showcase-design.md
@@ -225,14 +225,14 @@ planCommit: 506de2bf3a275718023f60da1ce7b03f3ec7c54d
 planApproval: approved
 implementationBranch: feature/portfolio-design-showcase
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-design-showcase
-baseCommit: bd900aaba17d1e85cf97d42dcc86303a624e9ff0
-lastObservedCommit: 2448f50eb50ea9a67bf8dbc5d07797675847f06c
+baseCommit: 4461ed1b596f8a28249bb8953b26bc7b5dc90c3b
+lastObservedCommit: 4461ed1b596f8a28249bb8953b26bc7b5dc90c3b
 integrationBranch: feature/works-portfolio
 verificationPath: not-created
 verificationCommit: not-recorded
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: rerun freshness from the twice-stabilized integration base, record a new launch commit, and fast-forward the clean child before any reference audit or product implementation
+nextAction: execute the twice-refreshed child Plan with Inline Execution
 ```
 
 Expected document slugs:
@@ -956,6 +956,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-15 | `S4-B5B` | second restricted preflight repair approved and verified | user approved changes only to `tests/visual/home.visual.spec.js` for the 25% exit synchronization; commit `bd900aaba17d1e85cf97d42dcc86303a624e9ff0` waits for `window.__homeApp` before entering Zoom and waits 100ms after `seekExit(0.25)` for transform composition; no Home product code, baseline, threshold, coverage, rule, package, or inventory file changed; the case passed 20/20 at eight workers, Home Visual passed 33/33, exact full Visual passed 84/84 three consecutive times, inventory and 28 files / 186 Unit passed, 206 E2E and Canvas performance 8348.9ms with childList 0 and long task 0ms passed, and the twelve-entry build and rule hashes passed | inherited exit blocker resolved; launch base changed again, so refreshed Spec/Plan approval is required before relaunch |
 | 2026-07-15 | `S4-B5B` | refreshed `needs-refresh` documents ready | refreshed Spec `28de0590f8d8c12645a95554829d13f66b005db8` records both inherited stabilizations and forbids further child Home sync work; refreshed Plan `506de2bf3a275718023f60da1ce7b03f3ec7c54d` verifies both ancestries, their single changed path, the four-line clock contract, the three-line exit contract, clean child reuse from old launch `2448f50`, and the unchanged twelve-entry / 28-file / 186-Unit / 206-E2E / 1-performance / 84-Visual baseline | pause for explicit approval of Spec `28de059` and Plan `506de2b`; no reference audit or product implementation is permitted before refreshed launch |
 | 2026-07-15 | `S4-B5B` | refreshed `needs-refresh` → `plan-approved` | user explicitly approved refreshed Spec `28de059` and Plan `506de2b`; both inherited synchronization contracts, unchanged baselines, product scope, TDD tasks, visual matrix, and exclusions are authoritative | rerun freshness and launch gate; reuse only the registered clean child branch/worktree and fast-forward it to the new launch commit |
+| 2026-07-15 | `S4-B5B` | twice-refreshed `plan-approved` → `in-progress` | freshness passed at integration head `4461ed1b596f8a28249bb8953b26bc7b5dc90c3b`; both stabilization commits are ancestors and resolve to the sole path `tests/visual/home.visual.spec.js`, the four-line clock and three-line exit contracts matched, inventory and rule mirror passed, approved route/Works/Vite/package and twelve-entry baseline contracts remain unchanged, the child remained clean at old launch `2448f50eb50ea9a67bf8dbc5d07797675847f06c`, and no other managed row was active | launch recorded; fast-forward the registered child to this launch commit and execute only twice-refreshed S4-B5B |
 
 ## Monitor Completion Gate
 
