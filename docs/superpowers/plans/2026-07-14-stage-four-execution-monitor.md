@@ -59,7 +59,7 @@ S4-B1 → S4-B2 → S4-B3 → S4-B4 → S4-B5A → S4-B5B → S4-B5C → S4-B6 �
 | 5 | `S4-B5A` | `S4-B4` | `integrated` | approved | approved | `feature/portfolio-knowledge-network` | recorded | preserve evidence and evaluate S4-B5B |
 | 6 | `S4-B5B` | `S4-B5A` | `integrated` | approved | approved | `feature/portfolio-design-showcase` | recorded | preserve evidence and evaluate S4-B5C |
 | 7 | `S4-B5C` | `S4-B5B` | `integrated` | approved | approved | `feature/portfolio-history` | recorded | preserve completed evidence and evaluate S4-B6 |
-| 8 | `S4-B6` | `S4-B5C` | `in-progress` | approved | approved | `feature/portfolio-finalization` | not-recorded | create the registered child branch/worktree and execute the approved Plan with Inline Execution |
+| 8 | `S4-B6` | `S4-B5C` | `verified` | approved | approved | `feature/portfolio-finalization` | recorded | merge verified child into `feature/works-portfolio` and run the final post-merge gate |
 
 ## Detailed Registry
 
@@ -278,7 +278,7 @@ docs/superpowers/plans/2026-07-14-portfolio-history-verification.md
 ### S4-B6 — Stage Four Finalization
 
 ```text
-status: in-progress
+status: verified
 dependsOn: S4-B5C
 scopeSummary: audit the final 19-entry contract, close approved route and return-navigation wiring, complete SEO and OG metadata, verify the 38-item core visual matrix, and pass the final Stage 4 gate
 specPath: docs/superpowers/specs/2026-07-14-portfolio-finalization-design.md
@@ -290,13 +290,13 @@ planApproval: approved
 implementationBranch: feature/portfolio-finalization
 implementationWorktree: E:\Projects\design-website\.worktrees\portfolio-finalization
 baseCommit: 87fdd1c6cec0d138204615335a4f86c4940a83d3
-lastObservedCommit: 87fdd1c6cec0d138204615335a4f86c4940a83d3
+lastObservedCommit: 258574dc74bedc599893e61abdfaa670adbd7250
 integrationBranch: feature/works-portfolio
-verificationPath: not-created
-verificationCommit: not-recorded
+verificationPath: docs/superpowers/plans/2026-07-14-portfolio-finalization-verification.md
+verificationCommit: 258574dc74bedc599893e61abdfaa670adbd7250
 mergeCommit: not-recorded
 postMergeGate: not-run
-nextAction: create the registered child branch/worktree from this launch commit and execute the approved Plan with Inline Execution
+nextAction: merge verified child into feature/works-portfolio with a non-fast-forward merge commit, then run the final complete post-merge gate
 ```
 
 Expected document slugs:
@@ -971,6 +971,7 @@ Report the final integration commit, complete test and visual results, and remai
 | 2026-07-15 | `S4-B5C` | resumed `in-progress` → `verified` | child Verification `690cb3c074e3cb5a782e274642c36779240a5c93`; inventory passed; final committed-HEAD gate passed 32 files / 211 Unit, 261 E2E, Canvas performance 8939.2ms with childList 0 and long task 0ms, 111 visual, and nineteen-entry build; rule hash `C71C4DE5BA75361DAD713D23F563F1B4999A8BE4C42654D44BD7E416F13DED47`; nine History and two refreshed Works snapshots reviewed; Task 8A changed only the two approved PNGs; forbidden path/capability/personal-content scans returned zero; launch-to-child scope, Verification content, ancestry, and clean-worktree gates passed | Controller audit passed; non-fast-forward merge and post-merge gate are the only permitted next actions |
 | 2026-07-16 | `S4-B5C` | `verified` → `integrated` | non-fast-forward merge `d1f44815077c40007b985e4b089df720f9c78ce0` with second parent `690cb3c074e3cb5a782e274642c36779240a5c93`; post-merge inventory passed; 32 files / 211 Unit; 261 E2E; Canvas performance 8592.8ms with childList 0 and long task 0ms; 111 visual; nineteen-entry build; integration rule hash `C37A121AD6D61031B69E54993A58E047A8991ACD31A95CE9609D983885BAADDD`; scope, ancestry, nine History plus two Works visual review, diff, and clean gates passed | cursor advanced to S4-B6 freshness and launch |
 | 2026-07-16 | `S4-B6` | `plan-approved` → `in-progress` | freshness passed at integration head `87fdd1c6cec0d138204615335a4f86c4940a83d3`; B5C post-merge evidence retained 17 implemented + matched routes, 19 unique Vite inputs, 32 files / 211 Unit, 261 E2E, 111 visual, and nineteen-entry build; rule mirror passed; Canvas mobile baseline and Canvas Back to Works remained the two approved product gaps; 11 source entries lacked OG image; finalization branch/worktree did not exist; no owning-batch renderer or interaction gap was found | launch recorded; create the registered child branch/worktree and execute only S4-B6 with Inline Execution |
+| 2026-07-16 | `S4-B6` | `in-progress` → `verified` | child Verification `258574dc74bedc599893e61abdfaa670adbd7250`; inventory, 19-entry audit, and 38-baseline matrix passed; final committed-HEAD gate passed 33 files / 218 Unit, 280 E2E, Canvas performance 8711.1ms with childList 0 and long task 68.0ms, 112 visual, and nineteen-entry build; rule hash `37561E8E1E4443DFEBE5D406CB1CEE15DC84A2A4087462271A1F798CA9BCF1C5`; exactly one Canvas mobile PNG was added; no earlier baseline changed; scope, forbidden scan, ancestry, Monitor-zero-diff, Verification content, and clean-worktree gates passed | Controller audit passed; non-fast-forward merge and the final post-merge gate are the only permitted next actions |
 
 ## Monitor Completion Gate
 
