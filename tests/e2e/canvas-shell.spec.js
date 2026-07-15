@@ -13,6 +13,9 @@ test('renders the seeded infinite canvas shell', async ({ page }) => {
   await expect(page.locator('[data-zoom-label]')).toHaveText('85%');
   await expect(page.locator('[data-action="zoom-fit"]')).toBeVisible();
   await expect(page.locator('.canvas-card')).toHaveCount(2);
+  const backToWorks = page.locator('[data-back-to-works]');
+  await expect(backToWorks).toHaveAttribute('href', '/#works');
+  await expect(backToWorks).toHaveAttribute('aria-label', '返回 Works');
 });
 
 test('opens all six card templates from the add card button', async ({ page }) => {

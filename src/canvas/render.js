@@ -100,7 +100,7 @@ export function renderShell(root) {
     <main class="canvas-app">
       <input type="file" accept="image/*" data-image-input hidden>
       <header class="canvas-toolbar">
-        <a class="brand" href="#" aria-label="E Canvas Lab 首页">
+        <a class="brand" href="/#works" data-back-to-works aria-label="返回 Works">
           <span class="brand-mark">E</span>
           <span>E Canvas Lab</span>
         </a>
