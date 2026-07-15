@@ -9,7 +9,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test tests/e2e --grep-invert @performance --workers=4 && playwright test tests/e2e/performance.spec.js --workers=1",
-    "test:visual": "playwright test tests/visual"
+    "test:visual": "playwright test tests/visual",
+    "portfolio:inventory": "node scripts/write-route-inventory.mjs",
+    "portfolio:inventory:check": "node scripts/write-route-inventory.mjs --check",
+    "portfolio:stage-four:entries": "node scripts/check-stage-four-entries.mjs",
+    "portfolio:stage-four:report": "node scripts/check-stage-four-entries.mjs --write && node scripts/check-stage-four-visual-matrix.mjs --write",
+    "portfolio:stage-four:check": "node scripts/check-stage-four-entries.mjs && node scripts/check-stage-four-visual-matrix.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",

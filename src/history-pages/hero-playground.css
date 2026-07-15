@@ -1,0 +1,28 @@
+.history-page--hero-playground { background: #efe7d5; color: #14233f; }
+.history-page--hero-playground .hero-lab-intro { width: min(1100px, calc(100% - 48px)); margin: 0 auto; padding: 72px 0 44px; }
+.history-page--hero-playground .hero-lab-intro h1 { max-width: 900px; margin: 16px 0 20px; font-family: 'Fraunces Variable', serif; font-size: clamp(3rem, 6vw, 6rem); font-weight: 560; line-height: .96; letter-spacing: -.045em; }
+.history-page--hero-playground .hero-lab-intro > p:last-child { max-width: 680px; line-height: 1.7; }
+.history-page--hero-playground .hero-lab { width: min(1100px, calc(100% - 48px)); margin: 0 auto; padding-bottom: 96px; }
+.history-page--hero-playground .hero-lab-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.history-page--hero-playground [data-hero-variant-control] { min-height: 44px; padding: 0 18px; border: 1px solid #14233f; border-radius: 999px; color: #14233f; background: transparent; font: 600 .82rem 'Fira Code Variable', monospace; cursor: pointer; }
+.history-page--hero-playground [data-hero-variant-control][aria-pressed='true'] { background: #14233f; color: #fffaf0; }
+.history-page--hero-playground .hero-lab-stage { position: relative; min-height: 520px; padding: clamp(28px, 5vw, 72px); overflow: hidden; border: 1px solid #14233f; background: #f8f1e2; transition: background-color 220ms ease, color 220ms ease; }
+.history-page--hero-playground [data-hero-eyebrow] { margin: 0; font-family: 'Fira Code Variable', monospace; font-size: .78rem; letter-spacing: .13em; }
+.history-page--hero-playground [data-hero-title] { max-width: 850px; margin: 56px 0 24px; font-family: 'Fraunces Variable', serif; font-size: clamp(4rem, 8vw, 8rem); font-weight: 560; line-height: .88; letter-spacing: -.06em; }
+.history-page--hero-playground [data-hero-note] { max-width: 480px; margin: 0 0 0 auto; font-family: 'Caveat Variable', cursive; font-size: 2rem; line-height: 1.05; }
+.history-page--hero-playground .hero-lab-mark { position: absolute; right: 28px; top: 24px; font-size: 2rem; }
+.history-page--hero-playground [data-hero-variant='index'] { background: #fffaf0; }
+.history-page--hero-playground [data-hero-variant='index'] [data-hero-title] { max-width: none; font-family: 'Noto Sans SC Variable', sans-serif; font-size: clamp(3.6rem, 7vw, 7rem); text-transform: uppercase; }
+.history-page--hero-playground [data-hero-variant='index'] [data-hero-note] { margin-left: 0; font: 500 1rem/1.7 'Fira Code Variable', monospace; }
+.history-page--hero-playground [data-hero-variant='signal'] { background: #14233f; color: #fffaf0; }
+.history-page--hero-playground [data-hero-variant='signal'] [data-hero-eyebrow] { color: #75d2c8; }
+.history-page--hero-playground [data-hero-variant='signal'] [data-hero-title] { font-family: 'Noto Sans SC Variable', sans-serif; font-weight: 760; color: #f1c84b; }
+.history-page--hero-playground [data-hero-variant='signal'] [data-hero-note] { font-family: 'Fira Code Variable', monospace; font-size: 1rem; }
+.history-page--hero-playground [data-hero-variant='quiet'] { display: grid; align-content: center; background: #fbf8f0; }
+.history-page--hero-playground [data-hero-variant='quiet'] [data-hero-title] { max-width: 680px; margin: 32px auto; text-align: center; font-size: clamp(3rem, 6vw, 6rem); }
+.history-page--hero-playground [data-hero-variant='quiet'] [data-hero-eyebrow], .history-page--hero-playground [data-hero-variant='quiet'] [data-hero-note] { margin-left: auto; margin-right: auto; text-align: center; }
+.history-page--hero-playground .hero-lab-anatomy { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 22px 0; border-bottom: 1px solid #14233f; }
+.history-page--hero-playground .hero-lab-anatomy span, .history-page--hero-playground .hero-lab-hint { font-family: 'Fira Code Variable', monospace; font-size: .75rem; letter-spacing: .08em; }
+.history-page--hero-playground .hero-lab-anatomy p, .history-page--hero-playground .hero-lab-hint { margin: 0; }
+.history-page--hero-playground .hero-lab-hint { padding-top: 14px; }
+@media (max-width: 760px) { .history-page--hero-playground .hero-lab-intro, .history-page--hero-playground .hero-lab { width: min(100% - 32px, 1100px); } .history-page--hero-playground .hero-lab-intro { padding-top: 56px; } .history-page--hero-playground .hero-lab-stage { min-height: 470px; padding: 28px 20px; } .history-page--hero-playground [data-hero-title] { margin-top: 48px; font-size: clamp(3.1rem, 17vw, 5rem); } .history-page--hero-playground [data-hero-note] { margin-top: 42px; } .history-page--hero-playground .hero-lab-anatomy { grid-template-columns: 1fr; gap: 8px; } }

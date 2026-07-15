@@ -1,0 +1,344 @@
+:root {
+  --works-paper: #f3efe5;
+  --works-card: #fffdf8;
+  --works-cream: #f5edda;
+  --works-ink: #112a50;
+  --works-muted: #6f7681;
+  --works-line: #d8d1c4;
+  --works-yellow: #f1c84a;
+}
+
+.works-document {
+  margin: 0;
+  min-width: 320px;
+  color: var(--works-ink);
+  background: var(--works-paper);
+  font-family: 'Noto Sans SC Variable', system-ui, sans-serif;
+  scroll-behavior: smooth;
+}
+
+.works-page,
+.works-page *,
+.works-page *::before,
+.works-page *::after {
+  box-sizing: border-box;
+}
+
+.works-skip {
+  position: fixed;
+  z-index: 100;
+  left: 12px;
+  top: 12px;
+  translate: 0 -180%;
+  padding: 10px 14px;
+  color: #fff;
+  background: var(--works-ink);
+}
+
+.works-skip:focus {
+  translate: 0 0;
+}
+
+.works-page {
+  min-height: 100svh;
+  overflow-x: clip;
+}
+
+.works-masthead {
+  width: min(1100px, calc(100% - 40px));
+  min-height: 58px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid rgb(17 42 80 / 14%);
+  font: 600 0.68rem/1 'Fira Code Variable', monospace;
+  letter-spacing: 0.09em;
+}
+
+.works-masthead a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.works-masthead__marker {
+  color: rgb(17 42 80 / 52%);
+}
+
+.workflow-screen,
+.works-introduction,
+.works-grid {
+  width: min(1100px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.workflow-screen {
+  min-height: min(820px, calc(100svh - 58px));
+  display: grid;
+  align-content: center;
+  padding-block: clamp(70px, 12vh, 132px) clamp(62px, 10vh, 110px);
+}
+
+.workflow-screen__eyebrow,
+.works-section-label,
+.workflow-column__label,
+.works-dimension__number,
+.works-dimension__status {
+  font-family: 'Fira Code Variable', monospace;
+  letter-spacing: 0.13em;
+}
+
+.workflow-screen__eyebrow,
+.works-section-label {
+  margin: 0 0 18px;
+  color: rgb(17 42 80 / 54%);
+  font-size: 0.68rem;
+  font-weight: 650;
+}
+
+.workflow-screen__title {
+  max-width: 940px;
+  margin: 0;
+  color: var(--works-ink);
+  font: 520 clamp(4.8rem, 10vw, 9.4rem)/0.83 'Caveat Variable', cursive;
+  letter-spacing: -0.045em;
+}
+
+.workflow-screen__subtitle {
+  max-width: 720px;
+  margin: 32px 0 0;
+  color: var(--works-muted);
+  font: 520 clamp(0.78rem, 1.1vw, 0.92rem)/1.7 'Fira Code Variable', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(30px, 5vw, 72px);
+  margin-top: clamp(62px, 10vh, 108px);
+}
+
+.workflow-column {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  align-content: start;
+}
+
+.workflow-column__label {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.workflow-column__rule {
+  width: 42px;
+  height: 4px;
+  margin: 16px 0 22px;
+  background: var(--works-yellow);
+}
+
+.workflow-column__title {
+  margin: 0;
+  color: var(--works-ink);
+  font: 620 clamp(1.2rem, 2vw, 1.55rem)/1.2 'Fraunces Variable', serif;
+}
+
+.workflow-column__description {
+  margin: 13px 0 0;
+  color: var(--works-muted);
+  font-size: 0.91rem;
+  line-height: 1.72;
+}
+
+.works-introduction {
+  padding-block: clamp(86px, 12vw, 150px) clamp(42px, 6vw, 72px);
+  border-top: 1px solid rgb(17 42 80 / 14%);
+}
+
+.works-introduction__title {
+  max-width: 820px;
+  margin: 0;
+  font: 650 clamp(2.45rem, 5vw, 4.6rem)/1.02 'Fraunces Variable', serif;
+}
+
+.works-introduction__description {
+  max-width: 670px;
+  margin: 22px 0 0;
+  color: var(--works-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+  padding-bottom: clamp(90px, 12vw, 150px);
+}
+
+.works-dimension {
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid rgb(17 42 80 / 9%);
+  border-radius: 14px;
+  background: var(--works-card);
+  box-shadow: 0 12px 30px rgb(28 42 61 / 7%);
+}
+
+.works-dimension__header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+
+.works-dimension__number,
+.works-dimension__status {
+  font-size: 0.66rem;
+  font-weight: 650;
+}
+
+.works-dimension__status {
+  color: rgb(17 42 80 / 46%);
+}
+
+.works-dimension__title {
+  grid-column: 1 / -1;
+  margin: 28px 0 0;
+  font: 630 1.65rem/1.15 'Fraunces Variable', serif;
+}
+
+.works-dimension__description {
+  grid-column: 1 / -1;
+  min-height: 3.2em;
+  margin: 12px 0 0;
+  color: var(--works-muted);
+  line-height: 1.6;
+}
+
+.works-dimension__items {
+  display: grid;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.work-item {
+  min-width: 0;
+  min-height: 52px;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--works-ink);
+  background: var(--works-cream);
+  text-decoration: none;
+  transition: background 150ms ease, border-color 150ms ease, translate 150ms ease;
+}
+
+a.work-item:hover,
+a.work-item:focus-visible {
+  translate: 0 -2px;
+  border-color: rgb(17 42 80 / 18%);
+  background: #f8f0d7;
+  outline: none;
+}
+
+.work-item__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--works-ink);
+  font: 650 0.66rem/1 'Fira Code Variable', monospace;
+}
+
+.work-item__title {
+  overflow: hidden;
+  font-size: 0.84rem;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.work-item__status {
+  color: rgb(17 42 80 / 48%);
+  font: 600 0.58rem/1 'Fira Code Variable', monospace;
+  letter-spacing: 0.04em;
+}
+
+.work-item--placeholder {
+  cursor: default;
+  opacity: 0.72;
+}
+
+@media (max-width: 760px) {
+  .works-masthead,
+  .workflow-screen,
+  .works-introduction,
+  .works-grid {
+    width: min(100% - 28px, 1100px);
+  }
+
+  .works-masthead__marker {
+    display: none;
+  }
+
+  .workflow-screen {
+    min-height: 0;
+    padding-block: 66px 86px;
+  }
+
+  .workflow-screen__title {
+    font-size: clamp(4rem, 22vw, 6rem);
+  }
+
+  .workflow-screen__subtitle {
+    margin-top: 24px;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+
+  .workflow-grid {
+    grid-template-columns: 1fr;
+    gap: 38px;
+    margin-top: 58px;
+  }
+
+  .workflow-column__description {
+    max-width: 38rem;
+  }
+
+  .works-introduction {
+    padding-block: 76px 38px;
+  }
+
+  .works-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .works-dimension {
+    padding: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .works-document {
+    scroll-behavior: auto;
+  }
+
+  .work-item {
+    transition: none;
+  }
+
+  a.work-item:hover,
+  a.work-item:focus-visible {
+    translate: 0 0;
+  }
+}
