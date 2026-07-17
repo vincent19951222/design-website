@@ -940,10 +940,13 @@ input:focus-visible {
 
   .toolbar-button {
     min-width: 0;
-    min-height: 44px;
     flex: 1 1 0;
     justify-content: center;
     padding-inline: 6px;
+  }
+
+  .is-site-embedded .toolbar-button {
+    min-height: 44px;
   }
 
   .save-status {
