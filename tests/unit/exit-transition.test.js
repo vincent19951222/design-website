@@ -177,4 +177,17 @@ describe('exit transition controller', () => {
     );
     expect(harness.root.classList.remove).toHaveBeenCalledWith('is-exit-enabled');
   });
+
+  it('disconnects global listeners while the Home route is inactive', () => {
+    const harness = createExitHarness();
+    const transition = createExitTransition({ ...harness });
+    transition.activate();
+    expect(harness.listeners.has('scroll')).toBe(true);
+    transition.setActive(false);
+    expect(harness.listeners.has('scroll')).toBe(false);
+    expect(transition.getSnapshot()).toMatchObject({ active: true, siteActive: false });
+    transition.setActive(true);
+    expect(harness.listeners.has('scroll')).toBe(true);
+    expect(transition.getSnapshot()).toMatchObject({ active: true, siteActive: true });
+  });
 });

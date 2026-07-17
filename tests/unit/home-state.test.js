@@ -5,6 +5,7 @@ import {
   VISITED_KEY,
   readVisited,
   transitionHomeState,
+  transitionHomeStateWithEffect,
   writeVisited,
 } from '../../src/home/home.js';
 
@@ -28,6 +29,33 @@ describe('home state', () => {
     expect(transitionHomeState(HOME_STATES.LAUNCHING, HOME_EVENTS.LAUNCH)).toBe(
       HOME_STATES.LAUNCHING,
     );
+  });
+
+  it('notifies exactly once for a legal transition', () => {
+    const onStateChange = vi.fn();
+    expect(
+      transitionHomeStateWithEffect(
+        HOME_STATES.INTRO_READY,
+        HOME_EVENTS.LAUNCH,
+        onStateChange,
+      ),
+    ).toBe(HOME_STATES.LAUNCHING);
+    expect(onStateChange).toHaveBeenCalledWith(
+      HOME_STATES.LAUNCHING,
+      HOME_STATES.INTRO_READY,
+    );
+  });
+
+  it('does not notify for a repeated or illegal event', () => {
+    const onStateChange = vi.fn();
+    expect(
+      transitionHomeStateWithEffect(
+        HOME_STATES.LAUNCHING,
+        HOME_EVENTS.LAUNCH,
+        onStateChange,
+      ),
+    ).toBe(HOME_STATES.LAUNCHING);
+    expect(onStateChange).not.toHaveBeenCalled();
   });
 
   it('keeps the current state for unknown events', () => {

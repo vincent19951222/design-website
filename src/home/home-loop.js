@@ -137,6 +137,7 @@ export function createHomeLoop({
 }) {
   const tracker = createLoopIntentTracker();
   const timers = new Set();
+  let siteActive = true;
   let goodbyeActive = false;
   let requested = false;
   let ready = false;
@@ -180,7 +181,7 @@ export function createHomeLoop({
   };
 
   const request = () => {
-    if (destroyed || !goodbyeActive || requested) return false;
+    if (destroyed || !siteActive || !goodbyeActive || requested) return false;
     requested = true;
     tracker.lock();
     backButton.disabled = true;
@@ -191,7 +192,7 @@ export function createHomeLoop({
   };
 
   const confirm = () => {
-    if (destroyed || !ready || confirming) return false;
+    if (destroyed || !siteActive || !ready || confirming) return false;
     confirming = true;
     onConfirm();
     overlay.classList.add('is-covering');
@@ -209,16 +210,16 @@ export function createHomeLoop({
   const onBackClick = () => request();
   const onReturnClick = () => confirm();
   const onWheel = (event) => {
-    if (!goodbyeActive || requested) return;
+    if (!siteActive || !goodbyeActive || requested) return;
     if (tracker.addWheel(event.deltaY, event.timeStamp)) request();
   };
   const onPointerDown = (event) => {
-    if (!goodbyeActive || requested || event.pointerType !== 'touch') return;
+    if (!siteActive || !goodbyeActive || requested || event.pointerType !== 'touch') return;
     if (event.target.closest?.('button, a, input, textarea, select, iframe')) return;
     tracker.startTouch(event.clientY, event.timeStamp);
   };
   const onPointerMove = (event) => {
-    if (!goodbyeActive || requested || event.pointerType !== 'touch') return;
+    if (!siteActive || !goodbyeActive || requested || event.pointerType !== 'touch') return;
     if (tracker.moveTouch(event.clientY, event.timeStamp)) request();
   };
 
@@ -254,6 +255,11 @@ export function createHomeLoop({
   };
 
   return {
+    setActive(nextActive) {
+      if (destroyed) return false;
+      siteActive = Boolean(nextActive);
+      return true;
+    },
     setGoodbyeActive(active) {
       goodbyeActive = Boolean(active) && !requested;
       backButton.disabled = !goodbyeActive;
@@ -271,6 +277,7 @@ export function createHomeLoop({
     confirm,
     getSnapshot() {
       return {
+        siteActive,
         goodbyeActive,
         requested,
         ready,

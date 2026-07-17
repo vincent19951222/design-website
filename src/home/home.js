@@ -81,6 +81,16 @@ export function transitionHomeState(state, event) {
   return state;
 }
 
+export function transitionHomeStateWithEffect(
+  state,
+  event,
+  onStateChange = () => {},
+) {
+  const next = transitionHomeState(state, event);
+  if (next !== state) onStateChange(next, state);
+  return next;
+}
+
 export function readVisited(storage) {
   try {
     return storage?.getItem(VISITED_KEY) === '1';
@@ -243,7 +253,9 @@ export function createHomeApp(root, options = {}) {
   }
   const reducedMotion =
     options.reducedMotion ?? window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const onStateChange = options.onStateChange ?? (() => {});
   let state = HOME_STATES.INTRO_TYPING;
+  let siteActive = true;
   let destroyed = false;
   let autoLaunchTimer = null;
   let launchProgress = null;
@@ -253,8 +265,10 @@ export function createHomeApp(root, options = {}) {
   let desktop = null;
 
   const setState = (next) => {
+    const previous = state;
     state = next;
     elements.app.dataset.homeState = state;
+    onStateChange(state, previous);
   };
 
   const applyHomeEvent = (event) => {
@@ -288,7 +302,7 @@ export function createHomeApp(root, options = {}) {
     }
     if (!applyHomeEvent(HOME_EVENTS.EXIT_REWIND)) return false;
     elements.exitCue.hidden = false;
-    desktop?.setInteractive(true);
+    desktop?.setInteractive(siteActive);
     return true;
   };
 
@@ -364,13 +378,15 @@ export function createHomeApp(root, options = {}) {
     return true;
   };
 
-  const onMacBookClick = () => finishIntro();
+  const onMacBookClick = () => {
+    if (siteActive) finishIntro();
+  };
   const onLaunchClick = (event) => {
     event.stopPropagation();
-    requestLaunch();
+    if (siteActive) requestLaunch();
   };
   const onExitCueClick = () => {
-    if (state !== HOME_STATES.DESKTOP) return;
+    if (!siteActive || state !== HOME_STATES.DESKTOP) return;
     const rect = elements.exitScene.getBoundingClientRect();
     const distance = Math.max(0, rect.height - window.innerHeight);
     window.scrollTo({
@@ -379,6 +395,7 @@ export function createHomeApp(root, options = {}) {
     });
   };
   const onKeyDown = (event) => {
+    if (!siteActive) return;
     if (state === HOME_STATES.INTRO_TYPING) {
       if (event.key !== 'Enter') finishIntro();
       return;
@@ -422,7 +439,7 @@ export function createHomeApp(root, options = {}) {
     if (next === state) return false;
     setState(next);
     zoomTransition?.destroy();
-    desktop?.setInteractive(true);
+    desktop?.setInteractive(siteActive);
     elements.exitCue.hidden = false;
     exitTransition = createExitTransition({
       root: elements.app,
@@ -435,6 +452,7 @@ export function createHomeApp(root, options = {}) {
       onComplete: onExitComplete,
     });
     exitTransition.activate();
+    exitTransition.setActive(siteActive);
     return true;
   };
 
@@ -472,8 +490,8 @@ export function createHomeApp(root, options = {}) {
       if (!applyHomeEvent(HOME_EVENTS.LOOP_COMPLETE)) return;
       homeLoop.reset();
       exitTransition?.setLocked(false);
-      desktop?.setInteractive(true);
-      desktop?.focusSurface();
+      desktop?.setInteractive(siteActive);
+      if (siteActive) desktop?.focusSurface();
       elements.exitCue.hidden = false;
     },
   });
@@ -484,6 +502,7 @@ export function createHomeApp(root, options = {}) {
   elements.app.addEventListener('home:launch-complete', onLaunchComplete);
   elements.app.addEventListener('home:zoom-complete', onZoomComplete);
   root.ownerDocument.addEventListener('keydown', onKeyDown);
+  onStateChange(state, null);
   if (readVisited(storage)) {
     terminalSequence.finish();
     autoLaunchTimer = window.setTimeout(requestLaunch, 700);
@@ -495,6 +514,17 @@ export function createHomeApp(root, options = {}) {
 
   return {
     getState: () => state,
+    setActive(nextActive) {
+      if (destroyed) return false;
+      const normalized = Boolean(nextActive);
+      if (normalized === siteActive) return false;
+      siteActive = normalized;
+      exitTransition?.setActive(siteActive);
+      homeLoop?.setActive(siteActive);
+      if (siteActive) exitTransition?.remeasure();
+      desktop?.setInteractive(siteActive && state === HOME_STATES.DESKTOP);
+      return true;
+    },
     finishIntro,
     startLaunch: requestLaunch,
     seekZoom: (progress) => zoomTransition?.seek(progress) ?? false,

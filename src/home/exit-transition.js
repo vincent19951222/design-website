@@ -76,6 +76,8 @@ export function createExitTransition({
   onComplete = () => {},
 }) {
   let active = false;
+  let siteActive = true;
+  let listening = false;
   let destroyed = false;
   let locked = false;
   let frameId = null;
@@ -117,7 +119,7 @@ export function createExitTransition({
 
   const renderFromScroll = () => {
     frameId = null;
-    if (!active || destroyed || locked) return;
+    if (!active || !siteActive || destroyed || locked) return;
     const rect = scene.getBoundingClientRect();
     applyFrame(
       calculateExitProgress({
@@ -129,18 +131,34 @@ export function createExitTransition({
   };
 
   const schedule = () => {
-    if (!active || destroyed || locked || frameId !== null) return;
+    if (!active || !siteActive || destroyed || locked || frameId !== null) return;
     frameId = windowRef.requestAnimationFrame(renderFromScroll);
   };
 
   const onScroll = () => schedule();
   const onResize = () => {
-    if (!active || destroyed || frameId !== null) return;
+    if (!active || !siteActive || destroyed || locked || frameId !== null) return;
     frameId = windowRef.requestAnimationFrame(() => {
       frameId = null;
       measure();
       applyFrame(progress);
     });
+  };
+
+  const connect = () => {
+    if (destroyed || !active || !siteActive || listening) return false;
+    listening = true;
+    windowRef.addEventListener('scroll', onScroll, { passive: true });
+    windowRef.addEventListener('resize', onResize);
+    return true;
+  };
+
+  const disconnect = () => {
+    if (!listening) return false;
+    listening = false;
+    windowRef.removeEventListener('scroll', onScroll);
+    windowRef.removeEventListener('resize', onResize);
+    return true;
   };
 
   return {
@@ -149,10 +167,23 @@ export function createExitTransition({
       active = true;
       scene.hidden = false;
       root.classList.add('is-exit-enabled');
-      windowRef.addEventListener('scroll', onScroll, { passive: true });
-      windowRef.addEventListener('resize', onResize);
+      connect();
       measure();
       applyFrame(progress);
+      return true;
+    },
+    setActive(nextActive) {
+      if (destroyed) return false;
+      siteActive = Boolean(nextActive);
+      if (frameId !== null) windowRef.cancelAnimationFrame(frameId);
+      frameId = null;
+      if (siteActive) {
+        connect();
+        measure();
+        applyFrame(progress);
+      } else {
+        disconnect();
+      }
       return true;
     },
     seek(nextProgress) {
@@ -179,6 +210,7 @@ export function createExitTransition({
     getSnapshot() {
       return {
         active,
+        siteActive,
         progress,
         phase,
         framePending: frameId !== null,
@@ -198,8 +230,7 @@ export function createExitTransition({
       active = false;
       if (frameId !== null) windowRef.cancelAnimationFrame(frameId);
       frameId = null;
-      windowRef.removeEventListener('scroll', onScroll);
-      windowRef.removeEventListener('resize', onResize);
+      disconnect();
       root.classList.remove('is-exit-enabled');
       [
         '--exit-progress',

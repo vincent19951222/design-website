@@ -183,4 +183,17 @@ describe('home loop controller', () => {
     loop.destroy();
     expect(harness.windowRef.cancelAnimationFrame).toHaveBeenCalledWith(17);
   });
+
+  it('ignores restart input while the Home route is inactive', () => {
+    const onRequest = vi.fn();
+    const harness = createLoopHarness();
+    const loop = createHomeLoop({ ...harness, onRequest });
+    loop.setGoodbyeActive(true);
+    loop.setActive(false);
+    expect(loop.request()).toBe(false);
+    harness.windowListeners.get('wheel')({ deltaY: 120, timeStamp: 10 });
+    expect(onRequest).not.toHaveBeenCalled();
+    loop.setActive(true);
+    expect(loop.request()).toBe(true);
+  });
 });
