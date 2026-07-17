@@ -890,6 +890,28 @@ input:focus-visible {
   }
 }
 
+@media (max-width: 900px) {
+  .canvas-app {
+    min-width: 0;
+    grid-template-columns: 180px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .canvas-toolbar {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    width: 150px;
+  }
+
+  .toolbar-button {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 400px) {
   .canvas-app {
     min-width: 0;
@@ -977,6 +999,10 @@ input:focus-visible {
     bottom: 10px;
     height: 34px;
     padding: 3px;
+  }
+
+  .is-site-embedded .zoom-dock {
+    bottom: 76px;
   }
 
   .zoom-dock button,

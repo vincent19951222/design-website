@@ -1,3 +1,5 @@
+import { createSiteIframeBridge } from './iframe-bridge.js';
+
 export function createSystemPageController({ iframe, loading, failure, retry }) {
   let loaded = false;
   let loadingState = false;
@@ -65,6 +67,56 @@ export function createSystemPageController({ iframe, loading, failure, retry }) 
       iframe.removeEventListener('load', handleLoad);
       iframe.removeEventListener('error', handleError);
       retry.removeEventListener('click', onRetry);
+    },
+  };
+}
+
+export function renderSystemPage(root) {
+  root.innerHTML = `
+    <main class="system-page" data-testid="system-page">
+      <p class="system-page__loading" data-system-loading role="status">Loading Infinite Canvas…</p>
+      <div class="system-page__failure" data-system-failure role="alert" hidden>
+        <p>Infinite Canvas could not be loaded in the integrated view.</p>
+        <div>
+          <button type="button" data-system-retry>Retry</button>
+          <a href="/infinite-canvas.html" target="_blank" rel="noopener">Open standalone</a>
+        </div>
+      </div>
+      <iframe
+        class="system-page__frame"
+        data-system-frame
+        data-src="/infinite-canvas.html?embed=site"
+        title="Infinite Canvas System"
+      ></iframe>
+    </main>
+  `;
+  return {
+    iframe: root.querySelector('[data-system-frame]'),
+    loading: root.querySelector('[data-system-loading]'),
+    failure: root.querySelector('[data-system-failure]'),
+    retry: root.querySelector('[data-system-retry]'),
+  };
+}
+
+export function mountSystemPage(root, {
+  windowRef = window,
+  onNavigate = () => {},
+} = {}) {
+  const elements = renderSystemPage(root);
+  const controller = createSystemPageController(elements);
+  const bridge = createSiteIframeBridge({
+    windowRef,
+    iframe: elements.iframe,
+    onNavigate,
+  });
+  return {
+    setActive: (active) => controller.setActive(active),
+    getSnapshot: () => controller.getSnapshot(),
+    getFrame: () => elements.iframe,
+    destroy() {
+      bridge.destroy();
+      controller.destroy();
+      root.replaceChildren();
     },
   };
 }
