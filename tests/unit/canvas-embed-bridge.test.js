@@ -1,5 +1,8 @@
+import fs from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { createCanvasEmbedBridge, isSiteEmbed } from '../../src/canvas/embed-bridge.js';
+
+const canvasCss = fs.readFileSync(new URL('../../src/styles/canvas.css', import.meta.url), 'utf8');
 
 function createLink() {
   const listeners = new Map();
@@ -15,6 +18,18 @@ function createLink() {
 }
 
 describe('Canvas Site embed bridge', () => {
+  it('scopes the medium-width Canvas layout to Site embed mode', () => {
+    const mediumLayout = canvasCss.match(
+      /@media \(min-width: 401px\) and \(max-width: 900px\) \{([\s\S]*?)\n\}\n\n@media \(max-width: 400px\)/,
+    )?.[1];
+
+    expect(mediumLayout).toBeDefined();
+    expect(mediumLayout).toContain('.is-site-embedded .canvas-app');
+    expect(mediumLayout).toContain('.is-site-embedded .canvas-toolbar');
+    expect(mediumLayout).toContain('.is-site-embedded .brand');
+    expect(mediumLayout).toContain('.is-site-embedded .toolbar-button');
+  });
+
   it('recognizes only embed=site', () => {
     expect(isSiteEmbed('?embed=site')).toBe(true);
     expect(isSiteEmbed('?embed=other')).toBe(false);
