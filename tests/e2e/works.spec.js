@@ -91,10 +91,12 @@ test('navigates from the OS Project Library and browser Back returns Home', asyn
   await expect(page.getByTestId('home-experience')).toBeVisible();
 });
 
-test('returns to Home from the embedded and standalone mastheads', async ({ page }) => {
-  await page.goto('/#works');
+test('returns to the persistent Home from embedded Works and to / from standalone Works', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => window.__homeApp.finishIntro());
+  await page.locator('[data-site-route="works"]').click();
   await page.locator('.works-masthead__home').click();
-  await expect(page).not.toHaveURL(/#works$/);
+  await expect(page).toHaveURL(/\/$/);
   await expect(page.getByTestId('home-experience')).toBeVisible();
 
   await page.goto('/works.html');

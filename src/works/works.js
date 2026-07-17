@@ -62,7 +62,8 @@ export function createWorksPage(root, {
   routes = PORTFOLIO_ROUTES,
 } = {}) {
   const documentRef = root.ownerDocument;
-  documentRef.body.classList.add('works-document');
+  const documentClassTarget = mode === 'standalone' ? documentRef.body : root;
+  documentClassTarget.classList.add('works-document');
   const fragment = documentRef.createDocumentFragment();
   const page = node(documentRef, 'main', 'works-page');
   page.dataset.testid = 'works-page';
@@ -72,7 +73,7 @@ export function createWorksPage(root, {
   skip.href = '#portfolio-content';
   const masthead = node(documentRef, 'header', 'works-masthead');
   const homeLink = node(documentRef, 'a', 'works-masthead__home', '← Learning OS');
-  homeLink.href = mode === 'embedded' ? '#' : '/';
+  homeLink.href = '/';
   const marker = node(documentRef, 'span', 'works-masthead__marker', 'PORTFOLIO / LOCAL');
   masthead.append(homeLink, marker);
 
@@ -110,10 +111,21 @@ export function createWorksPage(root, {
   fragment.append(skip, page);
   root.replaceChildren(fragment);
 
+  const onHomeClick = (event) => {
+    if (mode !== 'embedded') return;
+    event.preventDefault();
+    homeLink.dispatchEvent(new CustomEvent('site:navigation-intent', {
+      bubbles: true,
+      detail: { route: 'home' },
+    }));
+  };
+  homeLink.addEventListener('click', onHomeClick);
+
   return {
     destroy() {
+      homeLink.removeEventListener('click', onHomeClick);
       root.replaceChildren();
-      documentRef.body.classList.remove('works-document');
+      documentClassTarget.classList.remove('works-document');
     },
     getSnapshot() {
       return {
