@@ -1,11 +1,13 @@
+@import '../styles/tokens.css';
+
 :root {
-  --works-paper: #f3efe5;
+  --works-paper: var(--site-paper);
   --works-card: #fffdf8;
-  --works-cream: #f5edda;
-  --works-ink: #112a50;
-  --works-muted: #6f7681;
-  --works-line: #d8d1c4;
-  --works-yellow: #f1c84a;
+  --works-cream: var(--site-cream);
+  --works-ink: var(--site-navy);
+  --works-muted: var(--site-muted);
+  --works-line: var(--site-line);
+  --works-yellow: var(--site-yellow);
 }
 
 .works-document {

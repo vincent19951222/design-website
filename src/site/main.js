@@ -1,4 +1,6 @@
 import '@fontsource-variable/caveat';
+import '../styles/tokens.css';
+import '../styles/tokens.personal.css';
 import '../works/works.css';
 import { mountHome } from '../home/main.js';
 import { createWorksPage } from '../works/works.js';

@@ -1,7 +1,7 @@
 :root {
   color: #f6f1e8;
   background: #0d1d39;
-  font-family: 'Noto Sans SC Variable', system-ui, sans-serif;
+  font-family: var(--site-font-body);
   font-synthesis: none;
 }
 
@@ -21,7 +21,7 @@ body {
   overflow-x: hidden;
   background:
     radial-gradient(circle at 50% 42%, rgb(40 83 145 / 42%), transparent 34rem),
-    linear-gradient(150deg, #071126 0%, #112a50 58%, #09162b 100%);
+    linear-gradient(150deg, #071126 0%, var(--site-navy) 58%, #09162b 100%);
 }
 
 button,
@@ -79,14 +79,14 @@ select {
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  background: #1768e5;
+  background: var(--site-blue);
 }
 
 .desktop-host {
   position: fixed;
   z-index: 10;
   inset: 0;
-  background: #1768e5;
+  background: var(--site-blue);
   overflow: hidden;
 }
 
@@ -96,7 +96,7 @@ select {
   height: 100svh;
   overflow: hidden;
   color: #f8fbff;
-  background: #1768e5;
+  background: var(--site-blue);
 }
 
 .desktop-menubar {
@@ -143,7 +143,7 @@ select {
     linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px),
     radial-gradient(circle at 24% 20%, rgb(100 205 255 / 32%), transparent 24rem),
     radial-gradient(circle at 72% 76%, rgb(13 45 150 / 30%), transparent 32rem),
-    linear-gradient(145deg, #1682f3 0%, #1768e5 48%, #1855cf 100%);
+    linear-gradient(145deg, #1682f3 0%, var(--site-blue) 48%, #1855cf 100%);
   background-size: 42px 42px, 42px 42px, auto, auto, auto;
 }
 

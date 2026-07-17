@@ -1,0 +1,17 @@
+:root {
+  --site-navy: #112a50;
+  --site-blue: #1768e5;
+  --site-yellow: #f1c84a;
+  --site-red: #dd554d;
+  --site-paper: #f3efe5;
+  --site-cream: #f5edda;
+  --site-ink: #192137;
+  --site-muted: #6f7681;
+  --site-line: #d8d1c4;
+  --site-font-display: 'Fraunces Variable', serif;
+  --site-font-body: 'Noto Sans SC Variable', system-ui, sans-serif;
+  --site-font-mono: 'Fira Code Variable', monospace;
+  --site-radius-pill: 999px;
+  --site-shadow-floating: 0 18px 50px rgb(4 30 79 / 24%);
+  --site-focus-ring: #fff3a8;
+}

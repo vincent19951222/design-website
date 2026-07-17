@@ -1,7 +1,7 @@
 .exit-scene {
   position: relative;
   height: 340svh;
-  background: linear-gradient(180deg, #1768e5 0%, #0b1830 72%, #071126 100%);
+  background: linear-gradient(180deg, var(--site-blue) 0%, #0b1830 72%, #071126 100%);
 }
 
 .home-experience.is-exit-enabled {
@@ -111,7 +111,7 @@
 .exit-screen-blue {
   position: absolute;
   inset: 0;
-  background: #1768e5;
+  background: var(--site-blue);
   opacity: var(--exit-goodbye-opacity, 0);
 }
 
@@ -177,7 +177,7 @@
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  background: #1768e5;
+  background: var(--site-blue);
   transition: opacity 220ms ease;
 }
 
